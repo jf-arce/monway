@@ -1,0 +1,83 @@
+# Arquitectura
+
+## Estado actual
+
+Del frontend está la pantalla de acceso, sin autenticación conectada. `backend/` todavía no existe, así que lo que se describe del backend es lo previsto.
+
+Del stack del frontend, `zod` y `zustand` están instalados pero no se usan. react-hook-form, date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
+
+## Estructura
+
+Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la API y la pantalla va en un solo commit.
+
+## Stack
+
+**Frontend:** PWA con Vite, React, TypeScript, React Router (modo Data: `createBrowserRouter`), TanStack Query, Zustand para estado global del cliente, Tailwind v4 y shadcn/ui sobre Base UI. Formularios con react-hook-form y Zod, fechas con date-fns, sin conexión con `vite-plugin-pwa` y Dexie. Pruebas con Vitest y Playwright. Después de la V1 se empaqueta con Capacitor.
+
+**Backend:** Django con Django Ninja y django-allauth (headless). Pruebas con pytest.
+
+**Infraestructura:** Neon Postgres, Cloudflare R2 para archivos y Railway para el backend y las tareas programadas.
+
+## Decisiones
+
+- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que se crea junto con el backend. Los tipos de la API no se escriben a mano.
+- **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. CORS limitado al dominio de la app.
+- **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El frontend manda el espacio en `X-Space` y el backend lo valida en cada pedido.
+- **Cálculos del mes:** viven en `backend/calculos`, única fuente para Inicio, Resumen y Excel.
+- **Archivos:** bucket privado. Se suben y se leen con URLs firmadas, sin pasar por el servidor.
+- **Sin conexión:** las escrituras van a una cola en IndexedDB con un `client_id` generado en el cliente. El backend ignora los repetidos.
+- **Tareas programadas:** comandos de Django ejecutados por el cron de Railway. Correrlos dos veces no puede duplicar nada.
+- **Detalles y formularios:** cada uno tiene URL propia (rutas anidadas) y se muestra en un `Overlay` que elige hoja, diálogo o panel.
+
+## Convenciones del frontend
+
+- `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver `DESIGN.md`). Los componentes propios van en `src/components/`, fuera de `ui/`.
+- `cn` viene del paquete `cn`. El alias `@/` apunta a `src/`.
+- Los tokens son variables CSS en `src/index.css`, no hay `tailwind.config`.
+- La app usa el tema oscuro (`class="dark"` en `index.html`). `:root` conserva la paleta neutra de shadcn.
+- `primary` es el verde, `accent` el verde profundo y `chart-4` el ámbar (falta un token de aviso propio).
+
+## Organización del frontend
+
+Sigue [Bulletproof React](https://github.com/alan2207/bulletproof-react): el código se agrupa por funcionalidad y las dependencias van en un solo sentido, de lo compartido a las features y de las features a `app/`.
+
+```
+src/
+├── app/              # armado de la app: providers, router, layouts y páginas
+├── components/       # componentes compartidos propios
+│   └── ui/           # solo shadcn
+├── config/           # rutas (paths.ts) y, cuando hagan falta, env y constantes
+├── features/<nombre>/ # todo lo propio de una funcionalidad
+├── lib/              # librerías configuradas (query-client, cn)
+├── testing/          # lo compartido entre tests
+└── main.tsx          # solo monta <App />
+```
+
+Dentro de una feature se crean solo las carpetas que se usan: `components/`, `hooks/`, `api/`, `schemas/`, `stores/`, `types/`, `utils/`. Lo mismo vale en `src/` para `hooks/`, `stores/`, `types/` y `utils/` cuando algo lo usa más de una feature.
+
+- Una feature no importa de otra ni de `app/`. Si una pantalla necesita dos (Gastos con medios de pago, por ejemplo), se componen desde `app/` con props o slots.
+- El código compartido no importa de `features/` ni de `app/`.
+- No hay ciclos. ESLint controla estas tres reglas.
+- Sin archivos índice que reexporten: se importa el archivo directo.
+- Archivos y carpetas en kebab-case, exports con nombre.
+- Las URL van en inglés y se escriben en `config/paths.ts`. Las rutas se declaran en `app/router.tsx`.
+- Sin valores hardcodeados: los textos visibles, números y strings con significado van en constantes con nombre. Si son de una feature, en `features/<nombre>/constants.ts`; si los usa más de una, en `config/`. Las clases de Tailwind no cuentan.
+- Zustand es para estado del cliente. Lo que viene del servidor va en TanStack Query.
+- Zod valida formularios y variables de entorno. No redefine las respuestas de la API, que se tipan con lo generado desde OpenAPI.
+
+## Pruebas del frontend
+
+`npm run test` corre una vez y termina; `npm run test:watch` queda escuchando.
+
+Los tests van en `__tests__/` al lado de lo que prueban. No se prueba todo: la mayoría son de integración, los unitarios quedan para componentes compartidos y lógica compleja, y los e2e (Playwright, en `frontend/e2e/`) para flujos completos.
+
+Para que sigan siendo rápidos:
+
+- Sin esperas fijas (`setTimeout`, sleeps). Usar `findBy` o `waitFor`.
+- Con TanStack Query, `retry: false`.
+- Los de lógica pura (`.test.ts`) llevan `// @vitest-environment node` para no levantar jsdom.
+- No importar `index.css`, sin snapshots, sin cobertura por defecto.
+- No repetir en un nivel lo que ya cubre otro.
+- Pocos e2e, solo flujos principales.
+- No tocar `pool` ni `isolate` hasta que una medición muestre que hace falta.
+- No hay globals de Vitest: se importan `test` y `expect`. El `cleanup` está en `testing/setup.ts`.
