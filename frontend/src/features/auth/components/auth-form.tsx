@@ -41,7 +41,7 @@ function AuthForm() {
             <Label htmlFor="login-password">Contraseña</Label>
             <PasswordInput id="login-password" name="password" autoComplete="current-password" required />
             {/* Sin la altura de botón porque se lee como texto; el área táctil se extiende con after: */}
-            <Button type="button" variant="link" className="relative h-auto justify-self-end p-0 after:absolute after:inset-x-0 after:-top-2 after:-bottom-4">
+            <Button type="button" variant="link" className="relative h-auto justify-self-end p-0 focus-visible:ring-1 after:absolute after:inset-x-0 after:-top-2 after:-bottom-4">
               ¿Olvidaste tu contraseña?
             </Button>
           </div>

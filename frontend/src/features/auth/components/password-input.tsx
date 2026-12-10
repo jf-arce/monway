@@ -15,7 +15,7 @@ function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "t
         type="button"
         variant="ghost"
         size="icon"
-        className="absolute inset-y-0 right-0.5 my-auto"
+        className="absolute inset-y-0 right-0.5 my-auto focus-visible:ring-1"
         aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
         onClick={() => setVisible(!visible)}
       >
