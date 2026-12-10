@@ -1,15 +1,21 @@
 import pytest
 from django.test import Client
 
-from apps.users.models import User
-
 THIRTY_DAYS = 60 * 60 * 24 * 30
 
 
 @pytest.mark.django_db
-def test_every_request_renews_the_session_for_30_days(client: Client) -> None:
-    client.force_login(User.objects.create(email='ana@example.com'))
+def test_session_lasts_30_days_and_is_not_renewed(client: Client) -> None:
+    data = {
+        'email': 'ana@example.com',
+        'password': 'Una-clave-larga-93',
+        'first_name': 'Ana',
+        'last_name': 'Paz',
+    }
+    signup = client.post('/_allauth/browser/v1/auth/signup', data, content_type='application/json')
 
-    response = client.get('/_allauth/browser/v1/auth/session')
+    later = client.get('/_allauth/browser/v1/auth/session')
 
-    assert response.cookies['sessionid']['max-age'] == THIRTY_DAYS
+    assert signup.cookies['sessionid']['max-age'] == THIRTY_DAYS
+    assert later.status_code == 200
+    assert 'sessionid' not in later.cookies
