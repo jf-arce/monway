@@ -18,7 +18,6 @@ test("cambia entre iniciar sesión y registrarse", async () => {
   await user.click(screen.getByRole("link", { name: "Registrate" }))
   expect(await screen.findByRole("heading", { name: "Creá tu cuenta" })).toBeInTheDocument()
   expect(screen.getByRole("textbox", { name: "Nombre" })).toBeInTheDocument()
-  expect(screen.getByRole("switch", { name: /Acepto los términos/ })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(paths.auth.register)
 
   await user.click(screen.getByRole("link", { name: "Iniciá sesión" }))

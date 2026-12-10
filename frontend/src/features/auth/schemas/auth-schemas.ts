@@ -31,7 +31,6 @@ const signupSchema = z.object({
   email,
   phone,
   password: z.string().min(1, ERRORS.passwordRequired).regex(PASSWORD_PATTERN, PASSWORD_RULE),
-  terms: z.boolean().refine(Boolean, ERRORS.termsRequired),
 })
 
 type LoginValues = z.output<typeof loginSchema>

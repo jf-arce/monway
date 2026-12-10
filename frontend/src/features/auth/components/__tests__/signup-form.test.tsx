@@ -19,7 +19,6 @@ function renderForm() {
       await user.type(this.field("Apellido"), "Paz")
       await user.type(this.field("Email"), "ana@example.com")
       await user.type(screen.getByLabelText("Contraseña"), "Clave-larga-93")
-      await user.click(screen.getByRole("switch", { name: /Acepto los términos/ }))
     },
   }
 }
@@ -31,7 +30,6 @@ test("marca lo que falta y no envía", async () => {
 
   expect(await screen.findByText(ERRORS.firstNameRequired)).toBeInTheDocument()
   expect(screen.getByText(ERRORS.emailRequired)).toBeInTheDocument()
-  expect(screen.getByText(ERRORS.termsRequired)).toBeInTheDocument()
   expect(field("Nombre")).toHaveFocus()
   expect(field("Teléfono (opcional)")).not.toHaveAttribute("aria-invalid")
   expect(onSubmit).not.toHaveBeenCalled()

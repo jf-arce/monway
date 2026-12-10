@@ -3,14 +3,13 @@ import { Controller, useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
 import { PasswordInput } from "@/features/auth/components/password-input"
 import { PhoneField } from "@/features/auth/components/phone-field"
 import { NAME_MAX_LENGTH, PASSWORD_RULE } from "@/features/auth/constants"
 import { signupSchema, type SignupValues } from "@/features/auth/schemas/auth-schemas"
 import { fieldErrorProps } from "@/features/auth/utils/field-error-props"
 
-const DEFAULT_VALUES = { first_name: "", last_name: "", email: "", phone: "", password: "", terms: false }
+const DEFAULT_VALUES = { first_name: "", last_name: "", email: "", phone: "", password: "" }
 
 function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | Promise<void> }) {
   const {
@@ -62,26 +61,6 @@ function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | P
           <FieldDescription className="text-xs">{PASSWORD_RULE}</FieldDescription>
         )}
       </Field>
-      <Controller
-        name="terms"
-        control={control}
-        render={({ field }) => (
-          <Field>
-            <div className="flex min-h-11 items-center gap-3">
-              <Switch
-                id="signup-terms"
-                ref={field.ref}
-                checked={field.value}
-                onCheckedChange={field.onChange}
-                onBlur={field.onBlur}
-                {...fieldErrorProps("signup-terms", errors.terms)}
-              />
-              <FieldLabel htmlFor="signup-terms">Acepto los términos y la política de privacidad</FieldLabel>
-            </div>
-            <FieldError id="signup-terms-error" errors={[errors.terms]} />
-          </Field>
-        )}
-      />
       <Button type="submit" size="lg" disabled={isSubmitting}>Crear cuenta</Button>
     </form>
   )

@@ -10,6 +10,7 @@ Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vit
 
 ## Pendientes
 
+- **Términos y privacidad:** antes de que se registre la primera persona de afuera hay que escribir los textos, pedir la aceptación en el registro (con links a ambos) y guardar la fecha en el usuario. También los pide Google para "Continuar con Google".
 - **Errores del servidor:** al conectar el registro, mostrarlos en cada campo. El backend rechaza contraseñas comunes o parecidas a los datos de la cuenta, y eso el formulario no lo controla.
 
 ## Estructura

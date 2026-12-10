@@ -14,5 +14,4 @@ export const ERRORS = {
   passwordRequired: "Escribí tu contraseña.",
   phoneInvalid: "Revisá el número de teléfono.",
   phoneAreaCode: "Incluí la característica, por ejemplo 11 o 381.",
-  termsRequired: "Tenés que aceptar los términos para crear la cuenta.",
 }
