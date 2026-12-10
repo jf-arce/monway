@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'corsheaders',
     'allauth',
     'allauth.account',
     'allauth.headless',
@@ -55,6 +56,7 @@ AUTH_USER_MODEL = 'users.User'
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -74,6 +76,15 @@ ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*']
 ACCOUNT_SIGNUP_FORM_CLASS = 'apps.users.forms.SignupForm'
 ACCOUNT_EMAIL_VERIFICATION = 'none'  # por ahora, hasta tener la pantalla de verificación
 HEADLESS_ONLY = True
+
+# Solo hace falta si el frontend se publica en otro origen. Vacío, no habilita nada.
+# Tienen que ser subdominios del mismo dominio: el frontend lee la cookie CSRF.
+CORS_ALLOWED_ORIGINS = env.list('FRONTEND_ORIGINS', default=[])
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
+CORS_ALLOW_CREDENTIALS = True
+CSRF_COOKIE_DOMAIN = env.str('COOKIE_DOMAIN', default=None)
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
 
 ROOT_URLCONF = 'config.urls'
 
