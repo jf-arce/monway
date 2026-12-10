@@ -60,7 +60,7 @@ uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
 
-La documentación de la API queda en `http://127.0.0.1:8000/api/docs` y el panel en `http://127.0.0.1:8000/admin/`. Las pruebas se corren con `uv run pytest`.
+La documentación de la API queda en `http://127.0.0.1:8000/api/docs` y el panel en `http://127.0.0.1:8000/admin/`. Las pruebas se corren con `uv run pytest` y la revisión de tipos con `uv run mypy .`.
 
 ## Documentación
 

@@ -4,7 +4,7 @@
 
 Del frontend está la pantalla de acceso, sin autenticación conectada.
 
-Del backend está la base: el proyecto, el usuario propio, `/api/health` y SQLite en local. django-allauth, Postgres, el resto de la API y el deploy todavía son lo previsto.
+Del backend está la base: el proyecto, el usuario propio, `/api/health`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
 
 Del stack del frontend, `zod` y `zustand` están instalados pero no se usan. react-hook-form, date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
 
@@ -16,7 +16,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 **Frontend:** PWA con Vite, React, TypeScript, React Router (modo Data: `createBrowserRouter`), TanStack Query, Zustand para estado global del cliente, Tailwind v4 y shadcn/ui sobre Base UI. Formularios con react-hook-form y Zod, fechas con date-fns, sin conexión con `vite-plugin-pwa` y Dexie. Pruebas con Vitest y Playwright. Después de la V1 se empaqueta con Capacitor.
 
-**Backend:** Python 3.15 con uv, Django con Django Ninja y django-allauth (headless), configuración con django-environ. Pruebas con pytest y lint con Ruff.
+**Backend:** Python 3.15 con uv, Django con Django Ninja y django-allauth (headless), configuración con django-environ. Pruebas con pytest, lint con Ruff y tipos con mypy y django-stubs.
 
 **Infraestructura:** Neon Postgres, Cloudflare R2 para archivos y Railway para el backend y las tareas programadas.
 
@@ -38,6 +38,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 - El usuario es `users.User`: ingresa con correo y no tiene `username`. En relaciones se usa `settings.AUTH_USER_MODEL`.
 - Las variables de entorno se leen solo en `config/settings.py`. Cada una nueva se suma a `.env.example`.
 - Las pruebas van en archivos `test_*.py`.
+- Las funciones nuevas llevan tipos en parámetros y retorno. `uv run mypy .` tiene que pasar sin errores.
 
 ## Convenciones del frontend
 
