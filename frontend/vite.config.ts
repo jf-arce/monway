@@ -16,4 +16,10 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/testing/setup.ts',
   },
+  server: {
+    proxy: {
+      '/_allauth': { target: 'http://127.0.0.1:8000' },
+      '/api': { target: 'http://127.0.0.1:8000' },
+    }
+  }
 })
