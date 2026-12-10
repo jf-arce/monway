@@ -8,15 +8,20 @@ import { paths } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { queryClient } from "@/lib/query-client"
 
+// "static": usa la sesión en caché y solo la pide si no está
+function getCachedSession() {
+  return queryClient.query({ ...sessionQuery, staleTime: "static" })
+}
+
 async function requireSession() {
-  const user = await queryClient.ensureQueryData(sessionQuery)
+  const user = await getCachedSession()
   if (!user) throw replace(paths.auth.login)
   return null
 }
 
 async function requireGuest() {
   // Si el servidor no responde, igual se muestra el formulario
-  const user = await queryClient.ensureQueryData(sessionQuery).catch(() => null)
+  const user = await getCachedSession().catch(() => null)
   if (user) throw replace(paths.home)
   return null
 }
