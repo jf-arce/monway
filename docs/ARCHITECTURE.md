@@ -27,7 +27,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 ## Decisiones
 
 - **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/auth-api.ts`), que no está en el OpenAPI de Ninja.
-- **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. En local el frontend llega a la API por el proxy de Vite, en el mismo origen. Si se publican por separado, van en subdominios del mismo dominio, con `VITE_API_URL`, `FRONTEND_ORIGINS` y `COOKIE_DOMAIN`. CORS limitado al dominio de la app.
+- **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. La sesión dura 30 días y se renueva con cada pedido. En local el frontend llega a la API por el proxy de Vite, en el mismo origen. Si se publican por separado, van en subdominios del mismo dominio, con `VITE_API_URL`, `FRONTEND_ORIGINS` y `COOKIE_DOMAIN`. CORS limitado al dominio de la app.
 - **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El frontend manda el espacio en `X-Space` y el backend lo valida en cada pedido.
 - **Cálculos del mes:** viven en `backend/apps/calculations`, única fuente para Inicio, Resumen y Excel.
 - **Archivos:** bucket privado. Se suben y se leen con URLs firmadas, sin pasar por el servidor.

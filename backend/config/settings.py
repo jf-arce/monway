@@ -77,6 +77,10 @@ ACCOUNT_SIGNUP_FORM_CLASS = 'apps.users.forms.SignupForm'
 ACCOUNT_EMAIL_VERIFICATION = 'none'  # por ahora, hasta tener la pantalla de verificación
 HEADLESS_ONLY = True
 
+# 30 días que se renuevan con cada pedido: la sesión vence recién tras 30 días sin usar la app.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
+SESSION_SAVE_EVERY_REQUEST = True
+
 # Solo hace falta si el frontend se publica en otro origen. Vacío, no habilita nada.
 # Tienen que ser subdominios del mismo dominio: el frontend lee la cookie CSRF.
 CORS_ALLOWED_ORIGINS = env.list('FRONTEND_ORIGINS', default=[])
