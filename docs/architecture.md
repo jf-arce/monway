@@ -48,7 +48,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 ## Convenciones del frontend
 
-- `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver `DESIGN.md`). Los componentes propios van en `src/components/`, fuera de `ui/`. Lo instalado desde otros registros va en su carpeta (`components/reui/`).
+- `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver `design.md`). Los componentes propios van en `src/components/`, fuera de `ui/`. Lo instalado desde otros registros va en su carpeta (`components/reui/`).
 - `cn` viene del paquete `cn`. El alias `@/` apunta a `src/`.
 - Los tokens son variables CSS en `src/index.css`, no hay `tailwind.config`.
 - La app usa el tema oscuro (`class="dark"` en `index.html`). `:root` conserva la paleta neutra de shadcn.

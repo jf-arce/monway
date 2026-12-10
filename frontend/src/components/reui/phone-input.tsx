@@ -1,5 +1,5 @@
 // Basado en @reui/phone-input, ajustado: textos en español, búsqueda por código
-// y las medidas de DESIGN.md. Reinstalarlo pisa estos cambios.
+// y las medidas de design.md. Reinstalarlo pisa estos cambios.
 import { GlobeIcon } from "lucide-react"
 import * as BasePhoneInput from "react-phone-number-input"
 import flags from "react-phone-number-input/flags"

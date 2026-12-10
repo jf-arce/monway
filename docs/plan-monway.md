@@ -548,7 +548,7 @@ El diseño es oscuro y en verde, negro y blanco. La hoja **Componentes** del lie
 
 ## 9. Tecnología y estructura del proyecto
 
-> Es la propuesta inicial. Lo vigente está en [ARCHITECTURE.md](ARCHITECTURE.md); si no coinciden, vale ese.
+> Es la propuesta inicial. Lo vigente está en [architecture.md](architecture.md); si no coinciden, vale ese.
 
 **Tipo de app:** PWA (aplicación web instalable) con un backend propio. Se usa desde el navegador en cualquier dispositivo y se puede agregar a la pantalla de inicio. Más adelante se empaqueta con **Capacitor** para publicarla como app móvil, usando el mismo código del frontend.
 

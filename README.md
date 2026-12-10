@@ -64,7 +64,7 @@ La documentación de la API queda en `http://127.0.0.1:8000/api/docs` y el panel
 
 ## Documentación
 
-- [Arquitectura](docs/ARCHITECTURE.md): stack, estructura, decisiones técnicas y convenciones
-- [Diseño](docs/DESIGN.md): medidas de los controles y componentes de la interfaz
+- [Arquitectura](docs/architecture.md): stack, estructura, decisiones técnicas y convenciones
+- [Diseño](docs/design.md): medidas de los controles y componentes de la interfaz
 - [Plan de la aplicación](docs/plan-monway.md): referencia inicial de vistas, reglas de negocio e hitos, no es documentación oficial
 - [Guía para agentes](AGENTS.md): reglas del dominio y de la interfaz
