@@ -2,7 +2,11 @@
 
 ## Estado actual
 
-Del frontend está la pantalla de acceso, sin autenticación conectada. `backend/` todavía no existe, así que lo que se describe del backend es lo previsto.
+Del frontend está la pantalla de acceso, sin autenticación conectada.
+
+Del backend está la base: proyecto Django en `backend/config/`, usuario con ingreso por correo en `backend/apps/users/`, `/api/health` y SQLite en local. django-allauth, Postgres, el resto de la API y el deploy todavía son lo previsto.
+
+En `backend/`, con `.env` copiado de `.env.example`: `uv run python manage.py migrate`, `uv run python manage.py runserver` y `uv run pytest`.
 
 Del stack del frontend, `zod` y `zustand` están instalados pero no se usan. react-hook-form, date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
 
