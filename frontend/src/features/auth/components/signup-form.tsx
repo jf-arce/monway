@@ -1,10 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Controller, useForm } from "react-hook-form"
-import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/features/auth/components/password-input"
 import { PhoneField } from "@/features/auth/components/phone-field"
+import { SubmitButton } from "@/features/auth/components/submit-button"
 import { NAME_MAX_LENGTH, PASSWORD_RULE } from "@/features/auth/constants"
 import { signupSchema, type SignupValues } from "@/features/auth/schemas/auth-schemas"
 import { fieldErrorProps } from "@/features/auth/utils/field-error-props"
@@ -74,7 +74,7 @@ function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | P
         )}
       </Field>
       <FieldError errors={[errors.root]} />
-      <Button type="submit" size="lg" disabled={isSubmitting}>Crear cuenta</Button>
+      <SubmitButton loading={isSubmitting}>Crear cuenta</SubmitButton>
     </form>
   )
 }

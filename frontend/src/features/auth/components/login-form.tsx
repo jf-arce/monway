@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { GoogleIcon } from "@/features/auth/components/google-icon"
 import { PasswordInput } from "@/features/auth/components/password-input"
+import { SubmitButton } from "@/features/auth/components/submit-button"
 import { loginSchema, type LoginValues } from "@/features/auth/schemas/auth-schemas"
 import { fieldErrorProps } from "@/features/auth/utils/field-error-props"
 import { showServerErrors } from "@/features/auth/utils/show-server-errors"
@@ -45,7 +46,7 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => void | Pro
         </Button>
       </Field>
       <FieldError errors={[errors.root]} />
-      <Button type="submit" size="lg" disabled={isSubmitting}>Ingresar</Button>
+      <SubmitButton loading={isSubmitting}>Ingresar</SubmitButton>
       <div className="flex items-center gap-3">
         <Separator className="flex-1" />
         <span className="text-xs text-muted-foreground">o</span>
