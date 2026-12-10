@@ -4,9 +4,7 @@
 
 Del frontend está la pantalla de acceso, sin autenticación conectada.
 
-Del backend está la base: proyecto Django en `backend/config/`, usuario con ingreso por correo en `backend/apps/users/`, `/api/health` y SQLite en local. django-allauth, Postgres, el resto de la API y el deploy todavía son lo previsto.
-
-En `backend/`, con `.env` copiado de `.env.example`: `uv run python manage.py migrate`, `uv run python manage.py runserver` y `uv run pytest`.
+Del backend está la base: el proyecto, el usuario propio, `/api/health` y SQLite en local. django-allauth, Postgres, el resto de la API y el deploy todavía son lo previsto.
 
 Del stack del frontend, `zod` y `zustand` están instalados pero no se usan. react-hook-form, date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
 
@@ -18,20 +16,28 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 **Frontend:** PWA con Vite, React, TypeScript, React Router (modo Data: `createBrowserRouter`), TanStack Query, Zustand para estado global del cliente, Tailwind v4 y shadcn/ui sobre Base UI. Formularios con react-hook-form y Zod, fechas con date-fns, sin conexión con `vite-plugin-pwa` y Dexie. Pruebas con Vitest y Playwright. Después de la V1 se empaqueta con Capacitor.
 
-**Backend:** Django con Django Ninja y django-allauth (headless). Pruebas con pytest.
+**Backend:** Python 3.15 con uv, Django con Django Ninja y django-allauth (headless), configuración con django-environ. Pruebas con pytest y lint con Ruff.
 
 **Infraestructura:** Neon Postgres, Cloudflare R2 para archivos y Railway para el backend y las tareas programadas.
 
 ## Decisiones
 
-- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que se crea junto con el backend. Los tipos de la API no se escriben a mano.
+- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano.
 - **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. CORS limitado al dominio de la app.
 - **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El frontend manda el espacio en `X-Space` y el backend lo valida en cada pedido.
-- **Cálculos del mes:** viven en `backend/calculos`, única fuente para Inicio, Resumen y Excel.
+- **Cálculos del mes:** viven en `backend/apps/calculations`, única fuente para Inicio, Resumen y Excel.
 - **Archivos:** bucket privado. Se suben y se leen con URLs firmadas, sin pasar por el servidor.
 - **Sin conexión:** las escrituras van a una cola en IndexedDB con un `client_id` generado en el cliente. El backend ignora los repetidos.
 - **Tareas programadas:** comandos de Django ejecutados por el cron de Railway. Correrlos dos veces no puede duplicar nada.
 - **Detalles y formularios:** cada uno tiene URL propia (rutas anidadas) y se muestra en un `Overlay` que elige hoja, diálogo o panel.
+
+## Convenciones del backend
+
+- `config/` es solo la configuración del proyecto. Toda funcionalidad o módulo es una app de Django en `apps/<nombre>/`, creada con `startapp` y registrada en `INSTALLED_APPS` como `apps.<nombre>`. Los nombres van en inglés.
+- Cada app define sus endpoints con un `Router` en su `api.py`, y `config/api.py` los registra.
+- El usuario es `users.User`: ingresa con correo y no tiene `username`. En relaciones se usa `settings.AUTH_USER_MODEL`.
+- Las variables de entorno se leen solo en `config/settings.py`. Cada una nueva se suma a `.env.example`.
+- Las pruebas van en archivos `test_*.py`.
 
 ## Convenciones del frontend
 

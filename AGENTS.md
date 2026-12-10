@@ -2,7 +2,7 @@
 
 App de finanzas personales y del hogar para Argentina.
 
-Leer `docs/ARCHITECTURE.md` antes de tocar código, y `docs/DESIGN.md` antes de tocar la interfaz o agregar componentes. Los comandos están en `frontend/package.json`.
+Leer `docs/ARCHITECTURE.md` antes de tocar código, y `docs/DESIGN.md` antes de tocar la interfaz o agregar componentes. Los comandos del frontend están en `frontend/package.json` y los del backend en el `README.md`.
 
 ## Reglas de dominio
 

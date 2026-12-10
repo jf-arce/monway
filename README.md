@@ -30,13 +30,16 @@ Monway es una aplicación para administrar el dinero personal y del hogar. Permi
 
 - [x] Proyecto frontend y pantalla de acceso
 - [ ] Sistema de diseño
-- [ ] Backend, cuentas y espacios
+- [x] Base del backend y usuario con correo
+- [ ] Cuentas y espacios
 - [ ] Gastos, ingresos e inicio
 - [ ] Facturas, monotributo y reportes
 
 ## Cómo empezar
 
-Necesitás **Node.js 22.22.2 o superior**.
+Necesitás **Node.js 22.22.2 o superior** y [**uv**](https://docs.astral.sh/uv/) (instala Python solo).
+
+### Frontend
 
 ```bash
 cd frontend
@@ -45,6 +48,19 @@ npm run dev
 ```
 
 La app queda disponible en `http://localhost:5173`.
+
+### Backend
+
+```bash
+cd backend
+cp .env.example .env   # completá SECRET_KEY
+uv sync
+uv run python manage.py migrate
+uv run python manage.py createsuperuser
+uv run python manage.py runserver
+```
+
+La documentación de la API queda en `http://127.0.0.1:8000/api/docs` y el panel en `http://127.0.0.1:8000/admin/`. Las pruebas se corren con `uv run pytest`.
 
 ## Documentación
 
