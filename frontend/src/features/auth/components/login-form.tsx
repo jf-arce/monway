@@ -3,8 +3,6 @@ import { useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Separator } from "@/components/ui/separator"
-import { GoogleIcon } from "@/features/auth/components/google-icon"
 import { PasswordInput } from "@/features/auth/components/password-input"
 import { SubmitButton } from "@/features/auth/components/submit-button"
 import { loginSchema, type LoginValues } from "@/features/auth/schemas/auth-schemas"
@@ -47,15 +45,6 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => void | Pro
       </Field>
       <FieldError errors={[errors.root]} />
       <SubmitButton loading={isSubmitting}>Ingresar</SubmitButton>
-      <div className="flex items-center gap-3">
-        <Separator className="flex-1" />
-        <span className="text-xs text-muted-foreground">o</span>
-        <Separator className="flex-1" />
-      </div>
-      <Button type="button" variant="outline" size="lg">
-        <GoogleIcon data-icon="inline-start" />
-        Continuar con Google
-      </Button>
     </form>
   )
 }

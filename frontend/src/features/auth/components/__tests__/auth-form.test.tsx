@@ -105,3 +105,26 @@ test.each([
   expect(await screen.findByRole("alert")).toHaveTextContent(SERVER_ERRORS[code] ?? "")
   expect(screen.getByLabelText(label)).toHaveAccessibleDescription(SERVER_ERRORS[code])
 })
+
+test("Continuar con Google envía el formulario que pide allauth", () => {
+  renderAt(paths.auth.login)
+
+  const form = screen.getByRole("button", { name: "Continuar con Google" }).closest("form")
+
+  expect(form).toHaveAttribute("method", "post")
+  expect(form).toHaveAttribute("action", "/_allauth/browser/v1/auth/provider/redirect")
+  expect(form).toHaveFormValues({
+    provider: "google",
+    process: "login",
+    callback_url: `${window.location.origin}${paths.auth.login}`,
+  })
+})
+
+test.each([
+  ["cancelled", ERRORS.googleCancelled],
+  ["unknown", ERRORS.googleFailed],
+])("avisa si Google vuelve con el error %s", (code, message) => {
+  renderAt(`${paths.auth.login}?error=${code}`)
+
+  expect(screen.getByRole("alert")).toHaveTextContent(message)
+})

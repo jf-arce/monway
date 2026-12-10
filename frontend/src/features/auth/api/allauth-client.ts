@@ -4,6 +4,8 @@ import { getCsrfToken } from "@/lib/csrf"
 
 const BASE_URL = `${env.VITE_API_URL}/_allauth/browser/v1/auth`
 
+const PROVIDER_REDIRECT_URL = `${BASE_URL}/provider/redirect`
+
 const STATUS = {
   ok: 200,
   unauthorized: 401,
@@ -33,5 +35,5 @@ function request(path: string, method = "GET", values?: LoginValues | SignupValu
   })
 }
 
-export { AuthRequestError, request, STATUS }
+export { AuthRequestError, PROVIDER_REDIRECT_URL, request, STATUS }
 export type { AuthBody }

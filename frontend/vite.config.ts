@@ -19,6 +19,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/_allauth': { target: 'http://127.0.0.1:8000' },
+      '/accounts': { target: 'http://127.0.0.1:8000' }, // vuelta de Google
       '/api': { target: 'http://127.0.0.1:8000' },
     }
   }

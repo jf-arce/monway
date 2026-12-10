@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useMatch, useNavigate } from "react-router"
 import { login, sessionQuery, signup } from "@/features/auth/api/auth-api"
+import { GoogleSignIn } from "@/features/auth/components/google-sign-in"
 import { LoginForm } from "@/features/auth/components/login-form"
 import { SignupForm } from "@/features/auth/components/signup-form"
 import { paths } from "@/config/paths"
@@ -30,7 +31,10 @@ function AuthForm() {
       ) : (
         <>
           <AuthHeader title="Hola de nuevo" question="¿No tenés cuenta?" linkText="Registrate" to={paths.auth.register} />
-          <LoginForm onSubmit={loginMutation.mutateAsync} />
+          <div className="flex flex-col gap-4">
+            <GoogleSignIn />
+            <LoginForm onSubmit={loginMutation.mutateAsync} />
+          </div>
         </>
       )}
     </div>

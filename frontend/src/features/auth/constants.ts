@@ -16,6 +16,8 @@ export const ERRORS = {
   phoneAreaCode: "Incluí la característica, por ejemplo 11 o 381.",
   unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
   tooManyAttempts: "Demasiados intentos. Probá de nuevo más tarde.",
+  googleCancelled: "Cancelaste el ingreso con Google.",
+  googleFailed: "No pudimos ingresar con Google. Probá de nuevo.",
 }
 
 // allauth responde en español de España o de usted: estos se reemplazan según el código

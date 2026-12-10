@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.headless',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
     # Local apps
     'apps.users',
 ]
@@ -77,6 +79,25 @@ ACCOUNT_SIGNUP_FORM_CLASS = 'apps.users.forms.SignupForm'
 ACCOUNT_EMAIL_VERIFICATION = 'none'  # por ahora, hasta tener la pantalla de verificación
 HEADLESS_ONLY = True
 
+# Sin credenciales no se registra la app y el resto del acceso funciona igual.
+GOOGLE_CLIENT_ID = env.str('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = env.str('GOOGLE_CLIENT_SECRET', default='')
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APPS': [{'client_id': GOOGLE_CLIENT_ID, 'secret': GOOGLE_CLIENT_SECRET}]
+        if GOOGLE_CLIENT_ID
+        else [],
+        'SCOPE': ['profile', 'email'],
+        'OAUTH_PKCE_ENABLED': True,
+        # Si el email ya tiene cuenta, entra a esa y la deja vinculada. Como no se verificó,
+        # allauth le borra la contraseña: pudo haberla creado otra persona.
+        'EMAIL_AUTHENTICATION': True,
+    },
+}
+# allauth solo lee esta opción acá, no dentro del proveedor.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+
 # 30 días fijos desde que se inicia sesión, sin renovación: una sesión robada no dura más que eso.
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
 
@@ -88,6 +109,12 @@ CORS_ALLOW_CREDENTIALS = True
 CSRF_COOKIE_DOMAIN = env.str('COOKIE_DOMAIN', default=None)
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+
+# A dónde vuelve el navegador si falla Google y se perdió la URL que mandó el frontend.
+# Sin FRONTEND_ORIGINS queda relativa, porque el frontend está en el mismo origen.
+HEADLESS_FRONTEND_URLS = {
+    'socialaccount_login_error': f'{next(iter(CORS_ALLOWED_ORIGINS), "")}/auth/login',
+}
 
 ROOT_URLCONF = 'config.urls'
 

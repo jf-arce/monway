@@ -55,6 +55,15 @@ Las reglas están en `backend/apps/users/validators.py` y los campos extra en `b
 
 La comparación con los datos de la cuenta se hace en `forms.py`, porque el registro headless de allauth valida la contraseña sin usuario y el validador de Django solo no alcanza.
 
+## Google
+
+El navegador manda un formulario (no un `fetch`, porque se va a Google) a `/_allauth/browser/v1/auth/provider/redirect` con `provider=google`, `process=login`, `callback_url` y `csrfmiddlewaretoken`. Google vuelve a `/accounts/google/login/callback/`, el backend abre la sesión y redirige a `callback_url`. Si falla o se cancela, agrega `?error=` a esa URL y el login muestra el aviso (`features/auth/components/google-sign-in.tsx`). El botón está solo en el login y sirve también para registrarse.
+
+- Quien entra por primera vez queda registrado con el nombre y apellido de Google, sin teléfono ni contraseña.
+- Si el email ya tenía cuenta, entra a esa, queda vinculada y **se le borra la contraseña**, porque sin verificación de email pudo haberla creado otra persona. Vale también para el usuario del panel.
+
+Para activarlo hay que crear en Google Cloud Console un ID de cliente OAuth de tipo "Aplicación web", con la URI de redirección `http://localhost:5173/accounts/google/login/callback/`, y cargar `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `backend/.env`.
+
 ## Errores del servidor
 
 allauth responde con `{ code, param, message }`. `frontend/src/features/auth/utils/show-server-errors.ts` muestra cada error en el campo que indica `param`, o arriba del botón si no hay campo.
@@ -63,13 +72,13 @@ Los mensajes propios, en voseo, están en `SERVER_ERRORS` de `frontend/src/featu
 
 ## Publicar
 
-En local el proxy de Vite (`frontend/vite.config.ts`) reenvía `/_allauth` y `/api` al backend, así que todo es un mismo origen y no hay que configurar nada.
+En local el proxy de Vite (`frontend/vite.config.ts`) reenvía `/_allauth`, `/accounts` y `/api` al backend, así que todo es un mismo origen y no hay que configurar nada.
 
 En producción hay dos formas:
 
 | | Subdominios del mismo dominio | Proxy en el hosting del frontend |
 |---|---|---|
-| Ejemplo | `app.tudominio.com` y `api.tudominio.com` | El hosting reenvía `/_allauth` y `/api` al backend |
+| Ejemplo | `app.tudominio.com` y `api.tudominio.com` | El hosting reenvía `/_allauth`, `/accounts` y `/api` al backend |
 | `VITE_API_URL` | URL de la API | Vacía |
 | `FRONTEND_ORIGINS` | Origen del frontend | Origen del frontend |
 | `COOKIE_DOMAIN` | `.tudominio.com` | Vacía |
@@ -79,7 +88,8 @@ Dos dominios distintos sin proxy no funcionan: el frontend no puede leer `csrfto
 
 ## Lo que falta
 
-- Recuperar contraseña y "Continuar con Google": los botones están, no hacen nada.
+- Recuperar contraseña: el botón está, no hace nada.
+- Google en producción: sumar la URI de redirección del dominio real y comprobar que Django la arme con `https` detrás del proxy.
 - Verificación del email (`ACCOUNT_EMAIL_VERIFICATION = 'none'`).
 - Si la sesión vence con la app abierta, el frontend no se entera hasta recargar. Cuando haya más pedidos, un 401 tiene que llevar al login.
 - Token en lugar de cookies para Capacitor.
