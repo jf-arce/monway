@@ -88,10 +88,24 @@ Dos dominios distintos sin proxy no funcionan: el frontend no puede leer `csrfto
 
 ## Lo que falta
 
+Antes de que se registre alguien de afuera:
+
+- Enviar correos de verdad: elegir proveedor (hoy `MAILERS` escribe en la consola). Lo necesitan los dos puntos siguientes.
 - Recuperar contraseña: el botón está, no hace nada.
-- Google en producción: sumar la URI de redirección del dominio real y comprobar que Django la arme con `https` detrás del proxy.
 - Verificación del email (`ACCOUNT_EMAIL_VERIFICATION = 'none'`).
-- Si la sesión vence con la app abierta, el frontend no se entera hasta recargar. Cuando haya más pedidos, un 401 tiene que llevar al login.
-- Token en lugar de cookies para Capacitor.
-- Al armar la pantalla de cuenta: pedir la contraseña de nuevo para cambios sensibles (como el email) y agregar "Cerrar sesión en todos los dispositivos".
 - Términos y privacidad, en los pendientes de [architecture.md](architecture.md#pendientes).
+
+Al publicar:
+
+- Google: sumar la URI de redirección del dominio real y comprobar que Django la arme con `https` detrás del proxy.
+- Dominios y variables, como dice [Publicar](#publicar).
+
+Más adelante:
+
+- Si la sesión vence con la app abierta, el frontend no se entera hasta recargar. Cuando haya más pedidos, un 401 tiene que llevar al login.
+- Al armar la pantalla de cuenta: pedir la contraseña de nuevo para cambios sensibles (como el email) y agregar "Cerrar sesión en todos los dispositivos". Quien entra con Google no tiene contraseña, así que necesita otra forma de confirmar.
+- Token en lugar de cookies para Capacitor.
+
+Sin comprobar:
+
+- El ingreso con Google contra Google real. Las pruebas simulan sus respuestas.
