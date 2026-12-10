@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-Del frontend está la pantalla de acceso, con los formularios validados pero sin autenticación conectada.
+Del frontend está el acceso (registro, login y cierre de sesión) y un Inicio provisorio. Recuperar contraseña y Google todavía no funcionan.
 
 Del backend está la base: el proyecto, el usuario propio, `/api/health`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
 
@@ -11,7 +11,6 @@ Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vit
 ## Pendientes
 
 - **Términos y privacidad:** antes de que se registre la primera persona de afuera hay que escribir los textos, pedir la aceptación en el registro (con links a ambos) y guardar la fecha en el usuario. También los pide Google para "Continuar con Google".
-- **Errores del servidor:** al conectar el registro, mostrarlos en cada campo. El backend rechaza contraseñas comunes o parecidas a los datos de la cuenta, y eso el formulario no lo controla.
 
 ## Estructura
 
@@ -27,8 +26,8 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 ## Decisiones
 
-- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano.
-- **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. CORS limitado al dominio de la app.
+- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/auth-api.ts`), que no está en el OpenAPI de Ninja.
+- **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. En local el frontend llega a la API por el proxy de Vite, en el mismo origen. Si se publican por separado, van en subdominios del mismo dominio, con `VITE_API_URL`, `FRONTEND_ORIGINS` y `COOKIE_DOMAIN`. CORS limitado al dominio de la app.
 - **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El frontend manda el espacio en `X-Space` y el backend lo valida en cada pedido.
 - **Cálculos del mes:** viven en `backend/apps/calculations`, única fuente para Inicio, Resumen y Excel.
 - **Archivos:** bucket privado. Se suben y se leen con URLs firmadas, sin pasar por el servidor.

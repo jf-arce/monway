@@ -28,7 +28,7 @@ Monway es una aplicación para administrar el dinero personal y del hogar. Permi
 
 ## Estado
 
-- [x] Proyecto frontend y pantalla de acceso
+- [x] Proyecto frontend y acceso conectado (registro, login y cierre de sesión)
 - [ ] Sistema de diseño
 - [x] Base del backend y usuario con correo
 - [ ] Cuentas y espacios
@@ -47,7 +47,7 @@ npm install
 npm run dev
 ```
 
-La app queda disponible en `http://localhost:5173`.
+La app queda disponible en `http://localhost:5173`. Para registrarte y entrar tiene que estar corriendo el backend en el puerto 8000.
 
 ### Backend
 
