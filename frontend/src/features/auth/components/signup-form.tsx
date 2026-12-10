@@ -21,7 +21,7 @@ function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | P
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ mode: "onTouched", resolver: zodResolver(signupSchema), defaultValues: DEFAULT_VALUES })
+  } = useForm({ resolver: zodResolver(signupSchema), defaultValues: DEFAULT_VALUES })
 
   async function submit(values: SignupValues) {
     try {

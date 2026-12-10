@@ -35,7 +35,7 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 
 - Se arman con react-hook-form, un esquema de Zod y `Field`, `FieldLabel` y `FieldError`. El control con error lleva `aria-invalid` y `aria-describedby`.
 - Los campos se separan con `gap-4`.
-- `mode: "onTouched"`: no avisa mientras se completa un campo por primera vez, valida al salir y saca el error apenas se corrige.
+- Se usa el modo por defecto de react-hook-form: valida recién al enviar y, desde ahí, saca cada error apenas se corrige. Validar al salir del campo marcaba errores con solo hacer clic afuera.
 - El teléfono usa `PhoneInput` (`components/reui/phone-input.tsx`). Está modificado, no reinstalarlo.
 - Entre iniciar sesión y registrarse se pasa con un enlace debajo del título, no con tabs, para que el registro entre sin scroll.
 

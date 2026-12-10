@@ -65,12 +65,13 @@ test("pide la característica si el celular empieza con 15", async () => {
   expect(form.onSubmit).not.toHaveBeenCalled()
 })
 
-test("avisa al salir del campo y saca el aviso apenas se corrige", async () => {
-  const { user, field } = renderForm()
+test("avisa recién al enviar y saca el aviso apenas se corrige", async () => {
+  const { user, field, submit } = renderForm()
   await user.type(field("Email"), "ana@")
+  await user.tab()
   expect(screen.queryByText(ERRORS.emailInvalid)).not.toBeInTheDocument()
 
-  await user.tab()
+  await submit()
   expect(await screen.findByText(ERRORS.emailInvalid)).toBeInTheDocument()
 
   await user.type(field("Email"), "example.com")

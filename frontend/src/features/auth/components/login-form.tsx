@@ -17,7 +17,7 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => void | Pro
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm({ mode: "onTouched", resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } })
+  } = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } })
 
   async function submit(values: LoginValues) {
     try {
