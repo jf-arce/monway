@@ -8,6 +8,10 @@ Del backend está la base: el proyecto, el usuario propio, `/api/health`, django
 
 Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
 
+## Pendientes
+
+- **Errores del servidor:** al conectar el registro, mostrarlos en cada campo. El backend rechaza contraseñas comunes o parecidas a los datos de la cuenta, y eso el formulario no lo controla.
+
 ## Estructura
 
 Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la API y la pantalla va en un solo commit.
@@ -35,7 +39,8 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 - `config/` es solo la configuración del proyecto. Toda funcionalidad o módulo es una app de Django en `apps/<nombre>/`, creada con `startapp` y registrada en `INSTALLED_APPS` como `apps.<nombre>`. Los nombres van en inglés.
 - Cada app define sus endpoints con un `Router` en su `api.py`, y `config/api.py` los registra.
-- El usuario es `users.User`: ingresa con correo y no tiene `username`. El teléfono es opcional, se guarda en formato E.164 y no está verificado. En relaciones se usa `settings.AUTH_USER_MODEL`.
+- El usuario es `users.User`: ingresa con correo y no tiene `username`. La contraseña lleva al menos 8 caracteres, una mayúscula y un número. El teléfono es opcional, se valida con `phonenumbers`, se guarda en formato E.164 y no está verificado. En relaciones se usa `settings.AUTH_USER_MODEL`.
+- El backend es el que valida; Zod solo adelanta los errores. Si cambia una regla del registro, cambia en `apps/users/validators.py` y en `features/auth/`.
 - Las variables de entorno se leen solo en `config/settings.py`. Cada una nueva se suma a `.env.example`.
 - Las pruebas van en archivos `test_*.py`.
 - Las funciones nuevas llevan tipos en parámetros y retorno. `uv run mypy .` tiene que pasar sin errores.

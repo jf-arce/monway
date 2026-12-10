@@ -1,7 +1,7 @@
 // Mismo máximo que first_name y last_name en el backend
 export const NAME_MAX_LENGTH = 150
 
-// El backend no exige mayúscula ni número, pero sí rechaza claves muy comunes
+// Misma regla que el backend, que además rechaza claves comunes o parecidas a los datos de la cuenta
 export const PASSWORD_PATTERN = /^(?=.*[A-Z])(?=.*\d).{8,}$/
 export const PASSWORD_RULE = "Mínimo 8 caracteres, una mayúscula y un número."
 

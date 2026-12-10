@@ -1,6 +1,7 @@
 from django import forms
 
-from .models import User, phone_validator
+from .models import User
+from .validators import normalize_mobile_number
 
 
 class SignupForm(forms.Form):
@@ -10,10 +11,8 @@ class SignupForm(forms.Form):
     phone = forms.CharField(max_length=30, required=False)
 
     def clean_phone(self) -> str:
-        phone = self.cleaned_data['phone'].replace(' ', '').replace('-', '')
-        if phone:
-            phone_validator(phone)
-        return phone
+        phone = self.cleaned_data['phone']
+        return normalize_mobile_number(phone) if phone else ''
 
     def signup(self, request, user: User) -> None:
         user.first_name = self.cleaned_data['first_name']
