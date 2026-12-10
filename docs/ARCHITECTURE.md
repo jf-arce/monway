@@ -2,11 +2,11 @@
 
 ## Estado actual
 
-Del frontend está la pantalla de acceso, sin autenticación conectada.
+Del frontend está la pantalla de acceso, con los formularios validados pero sin autenticación conectada.
 
 Del backend está la base: el proyecto, el usuario propio, `/api/health`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
 
-Del stack del frontend, `zod` y `zustand` están instalados pero no se usan. react-hook-form, date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
+Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
 
 ## Estructura
 
@@ -35,14 +35,14 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 - `config/` es solo la configuración del proyecto. Toda funcionalidad o módulo es una app de Django en `apps/<nombre>/`, creada con `startapp` y registrada en `INSTALLED_APPS` como `apps.<nombre>`. Los nombres van en inglés.
 - Cada app define sus endpoints con un `Router` en su `api.py`, y `config/api.py` los registra.
-- El usuario es `users.User`: ingresa con correo y no tiene `username`. En relaciones se usa `settings.AUTH_USER_MODEL`.
+- El usuario es `users.User`: ingresa con correo y no tiene `username`. El teléfono es opcional, se guarda en formato E.164 y no está verificado. En relaciones se usa `settings.AUTH_USER_MODEL`.
 - Las variables de entorno se leen solo en `config/settings.py`. Cada una nueva se suma a `.env.example`.
 - Las pruebas van en archivos `test_*.py`.
 - Las funciones nuevas llevan tipos en parámetros y retorno. `uv run mypy .` tiene que pasar sin errores.
 
 ## Convenciones del frontend
 
-- `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver `DESIGN.md`). Los componentes propios van en `src/components/`, fuera de `ui/`.
+- `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver `DESIGN.md`). Los componentes propios van en `src/components/`, fuera de `ui/`. Lo instalado desde otros registros va en su carpeta (`components/reui/`).
 - `cn` viene del paquete `cn`. El alias `@/` apunta a `src/`.
 - Los tokens son variables CSS en `src/index.css`, no hay `tailwind.config`.
 - La app usa el tema oscuro (`class="dark"` en `index.html`). `:root` conserva la paleta neutra de shadcn.

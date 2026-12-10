@@ -26,6 +26,17 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 - Si un control se dibuja más chico que el área táctil mínima, se extiende el área con un pseudoelemento (ver `TabsTrigger` y `Switch`).
 - No usar los tamaños `xs`, `sm`, `icon-xs`, `icon-sm` ni `icon-lg` del botón: no llegan a 44 px.
 
+## Foco y errores
+
+- El foco y el error cambian solo el color del borde, sin ring. Los componentes recién instalados traen `ring-3`: sacarlo.
+- En modo oscuro, `dark:border-input` le gana al borde de foco o de error. Hay que repetirlo con `dark:`.
+
+## Formularios
+
+- Se arman con react-hook-form, un esquema de Zod y `Field`, `FieldLabel` y `FieldError`. El control con error lleva `aria-invalid` y `aria-describedby`.
+- `mode: "onTouched"`: no avisa mientras se completa un campo por primera vez, valida al salir y saca el error apenas se corrige.
+- El teléfono usa `PhoneInput` (`components/reui/phone-input.tsx`). Está modificado, no reinstalarlo.
+
 ## Componentes nuevos
 
 Antes de crear un componente, revisar siempre la documentación actual de shadcn (no la de memoria) para ver si ya existe uno o alguno que sirva de base. Desde `frontend/`:
