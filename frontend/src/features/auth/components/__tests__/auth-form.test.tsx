@@ -15,13 +15,13 @@ test("cambia entre iniciar sesión y registrarse", async () => {
   expect(screen.getByRole("textbox", { name: "Correo" })).toBeInTheDocument()
   expect(screen.queryByRole("textbox", { name: "Nombre" })).not.toBeInTheDocument()
 
-  await user.click(screen.getByRole("tab", { name: "Registrarse" }))
+  await user.click(screen.getByRole("link", { name: "Registrate" }))
   expect(await screen.findByRole("heading", { name: "Creá tu cuenta" })).toBeInTheDocument()
   expect(screen.getByRole("textbox", { name: "Nombre" })).toBeInTheDocument()
   expect(screen.getByRole("switch", { name: /Acepto los términos/ })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(paths.auth.register)
 
-  await user.click(screen.getByRole("tab", { name: "Iniciar sesión" }))
+  await user.click(screen.getByRole("link", { name: "Iniciá sesión" }))
   expect(await screen.findByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument()
   expect(screen.queryByRole("textbox", { name: "Nombre" })).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe(paths.auth.login)

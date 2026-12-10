@@ -21,8 +21,8 @@ function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | P
   } = useForm({ mode: "onTouched", resolver: zodResolver(signupSchema), defaultValues: DEFAULT_VALUES })
 
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
-      <div className="grid gap-5 sm:grid-cols-2 sm:items-start sm:gap-3">
+    <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
+      <div className="grid grid-cols-2 items-start gap-3">
         <Field>
           <FieldLabel htmlFor="signup-first-name">Nombre</FieldLabel>
           <Input id="signup-first-name" autoComplete="given-name" maxLength={NAME_MAX_LENGTH} {...register("first_name")} {...fieldErrorProps("signup-first-name", errors.first_name)} />

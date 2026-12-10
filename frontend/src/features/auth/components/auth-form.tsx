@@ -1,7 +1,6 @@
-import { useMatch, useNavigate } from "react-router"
+import { Link, useMatch } from "react-router"
 import { LoginForm } from "@/features/auth/components/login-form"
 import { SignupForm } from "@/features/auth/components/signup-form"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Title } from "@/components/title"
 import { paths } from "@/config/paths"
 import type { LoginValues, SignupValues } from "@/features/auth/schemas/auth-schemas"
@@ -10,33 +9,38 @@ import type { LoginValues, SignupValues } from "@/features/auth/schemas/auth-sch
 const handleLogin: (values: LoginValues) => void = () => {}
 const handleSignup: (values: SignupValues) => void = () => {}
 
+function AuthHeader({ title, question, linkText, to }: { title: string; question: string; linkText: string; to: string }) {
+  return (
+    <header>
+      <Title as="h2">{title}</Title>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {question}{" "}
+        {/* Se lee como texto; el área táctil se extiende con after: */}
+        <Link to={to} className="relative font-medium text-primary underline-offset-4 outline-none after:absolute after:inset-x-0 after:-inset-y-3 hover:underline focus-visible:underline">
+          {linkText}
+        </Link>
+      </p>
+    </header>
+  )
+}
+
 function AuthForm() {
-  const navigate = useNavigate()
-  const tab = useMatch(paths.auth.register) ? paths.auth.register : paths.auth.login
+  const isRegister = useMatch(paths.auth.register)
 
   return (
-    <Tabs value={tab} onValueChange={(path: string) => navigate(path)} className="w-full max-w-sm gap-7">
-      <TabsList className="w-full">
-        <TabsTrigger value={paths.auth.login}>Iniciar sesión</TabsTrigger>
-        <TabsTrigger value={paths.auth.register}>Registrarse</TabsTrigger>
-      </TabsList>
-
-      <TabsContent value={paths.auth.login} className="flex flex-col gap-7">
-        <header>
-          <Title as="h2">Hola de nuevo</Title>
-          <p className="mt-2 text-muted-foreground">Ingresá con tu correo o cuenta de Google.</p>
-        </header>
-        <LoginForm onSubmit={handleLogin} />
-      </TabsContent>
-
-      <TabsContent value={paths.auth.register} className="flex flex-col gap-7">
-        <header>
-          <Title as="h2">Creá tu cuenta</Title>
-          <p className="mt-2 text-muted-foreground">Completá tus datos para empezar</p>
-        </header>
-        <SignupForm onSubmit={handleSignup} />
-      </TabsContent>
-    </Tabs>
+    <div className="flex w-full max-w-sm flex-col gap-5">
+      {isRegister ? (
+        <>
+          <AuthHeader title="Creá tu cuenta" question="¿Ya tenés cuenta?" linkText="Iniciá sesión" to={paths.auth.login} />
+          <SignupForm onSubmit={handleSignup} />
+        </>
+      ) : (
+        <>
+          <AuthHeader title="Hola de nuevo" question="¿No tenés cuenta?" linkText="Registrate" to={paths.auth.register} />
+          <LoginForm onSubmit={handleLogin} />
+        </>
+      )}
+    </div>
   )
 }
 

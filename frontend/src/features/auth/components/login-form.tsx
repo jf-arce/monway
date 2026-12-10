@@ -17,7 +17,7 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => void | Pro
   } = useForm({ mode: "onTouched", resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } })
 
   return (
-    <form noValidate className="flex flex-col gap-5" onSubmit={handleSubmit(onSubmit)}>
+    <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
       <Field>
         <FieldLabel htmlFor="login-email">Correo</FieldLabel>
         <Input id="login-email" type="email" autoComplete="email" {...register("email")} {...fieldErrorProps("login-email", errors.email)} />
