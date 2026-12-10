@@ -9,10 +9,15 @@ function name(requiredMessage: string) {
 
 const email = z.string().trim().min(1, ERRORS.emailRequired).pipe(z.email(ERRORS.emailInvalid))
 
+// Las características argentinas empiezan con 11, 2 o 3. Sin esto, "15 2345 6789"
+// pasa como válido aunque le falte la característica
+const MISSING_AREA_CODE = /^\+549(?!11|2|3)/
+
 const phone = z
   .string()
   .transform(toMobileNumber)
-  .refine((value) => value === "" || isValidPhoneNumber(value), ERRORS.phoneInvalid)
+  .refine((value) => value === "" || isValidPhoneNumber(value), { error: ERRORS.phoneInvalid, abort: true })
+  .refine((value) => !MISSING_AREA_CODE.test(value), ERRORS.phoneAreaCode)
 
 const loginSchema = z.object({
   email,

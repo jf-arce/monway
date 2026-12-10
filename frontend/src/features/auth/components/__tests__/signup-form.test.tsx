@@ -56,6 +56,17 @@ test("envía el celular argentino con el 9", async () => {
   expect(form.onSubmit.mock.calls[0]?.[0]).toMatchObject({ phone: "+5491123456789" })
 })
 
+test("pide la característica si el celular empieza con 15", async () => {
+  const form = renderForm()
+  await form.fillRequired()
+  await form.user.type(form.field("Teléfono (opcional)"), "1523456789")
+
+  await form.submit()
+
+  expect(await screen.findByText(ERRORS.phoneAreaCode)).toBeInTheDocument()
+  expect(form.onSubmit).not.toHaveBeenCalled()
+})
+
 test("avisa al salir del campo y saca el aviso apenas se corrige", async () => {
   const { user, field } = renderForm()
   await user.type(field("Correo"), "ana@")
