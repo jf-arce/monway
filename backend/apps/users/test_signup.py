@@ -45,3 +45,24 @@ def test_signup_rejects_invalid_data(client: Client, extra: dict[str, str]) -> N
 
     assert response.status_code == 400
     assert not User.objects.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    'extra',
+    [
+        {'email': 'maximiliano@example.com', 'password': 'Maximiliano1'},
+        {'first_name': 'Maximiliano', 'password': 'Maximiliano1'},
+        {'last_name': 'Etcheverry', 'password': 'Etcheverry1'},
+    ],
+)
+def test_signup_rejects_password_similar_to_account_data(
+    client: Client, extra: dict[str, str]
+) -> None:
+    response = client.post(SIGNUP_URL, {**DATA, **extra}, content_type='application/json')
+
+    assert response.status_code == 400
+    assert [(e['code'], e['param']) for e in response.json()['errors']] == [
+        ('password_too_similar', 'password')
+    ]
+    assert not User.objects.exists()
