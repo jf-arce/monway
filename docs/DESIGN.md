@@ -23,7 +23,7 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 
 - Inputs y botones miden lo mismo para que queden alineados en un formulario. La altura se define solo en `--input-button-height` (`src/index.css`).
 - La variable cambia con `pointer: coarse` y no con el ancho de pantalla, porque lo que importa es si se toca con el dedo.
-- Si un control se dibuja más chico que el área táctil mínima, se extiende el área con un pseudoelemento (ver `TabsTrigger` y `Switch`).
+- Si un control se dibuja más chico que el área táctil mínima, se extiende el área con un pseudoelemento (ver `TabsTrigger` y `Switch`). Lo mismo con los enlaces dentro de un texto.
 - No usar los tamaños `xs`, `sm`, `icon-xs`, `icon-sm` ni `icon-lg` del botón: no llegan a 44 px.
 
 ## Foco y errores
@@ -34,8 +34,11 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 ## Formularios
 
 - Se arman con react-hook-form, un esquema de Zod y `Field`, `FieldLabel` y `FieldError`. El control con error lleva `aria-invalid` y `aria-describedby`.
+- Los campos se separan con `gap-4`.
 - `mode: "onTouched"`: no avisa mientras se completa un campo por primera vez, valida al salir y saca el error apenas se corrige.
 - El teléfono usa `PhoneInput` (`components/reui/phone-input.tsx`). Está modificado, no reinstalarlo.
+- A un celular argentino se le agrega el 9 si falta y se le exige la característica (`features/auth/schemas/auth-schemas.ts`).
+- Entre iniciar sesión y registrarse se pasa con un enlace debajo del título, no con tabs, para que el registro entre sin scroll.
 
 ## Componentes nuevos
 
