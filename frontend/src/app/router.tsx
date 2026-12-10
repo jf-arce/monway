@@ -1,18 +1,35 @@
 import { createBrowserRouter, replace, type RouteObject } from "react-router"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
+import { HomePage } from "@/app/pages/home"
 import { NotFoundPage } from "@/app/pages/not-found"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { paths } from "@/config/paths"
+import { sessionQuery } from "@/features/auth/api/auth-api"
+import { queryClient } from "@/lib/query-client"
+
+async function requireSession() {
+  const user = await queryClient.ensureQueryData(sessionQuery)
+  if (!user) throw replace(paths.auth.login)
+  return null
+}
+
+async function requireGuest() {
+  // Si el servidor no responde, igual se muestra el formulario
+  const user = await queryClient.ensureQueryData(sessionQuery).catch(() => null)
+  if (user) throw replace(paths.home)
+  return null
+}
 
 const routes: RouteObject[] = [
   {
     ErrorBoundary: RouteErrorPage,
+    HydrateFallback: () => null,
     children: [
-      // Hasta que exista Inicio, la raíz lleva al acceso
-      { path: paths.home, loader: () => replace(paths.auth.login) },
+      { path: paths.home, loader: requireSession, Component: HomePage },
       {
         Component: AuthLayout,
+        loader: requireGuest,
         children: [
           { path: paths.auth.login, Component: AuthPage },
           { path: paths.auth.register, Component: AuthPage },

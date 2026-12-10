@@ -1,10 +1,24 @@
 import { QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
-import { expect, test } from "vitest"
+import { afterEach, expect, test, vi } from "vitest"
 import { routes } from "@/app/router"
+import { ERRORS } from "@/features/auth/constants"
 import { queryClient } from "@/lib/query-client"
+import { mockFetch } from "@/testing/mock-fetch"
+
+const SESSION = "/_allauth/browser/v1/auth/session"
+const EMAIL = "ana@example.com"
+
+const guest = () => Response.json({}, { status: 401 })
+const member = () => Response.json({ data: { user: { email: EMAIL } } })
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  queryClient.clear()
+})
 
 function renderAt(path: string) {
   render(
@@ -18,10 +32,52 @@ test.each([
   ["/", "Hola de nuevo"],
   ["/auth/login", "Hola de nuevo"],
   ["/auth/register", "Creá tu cuenta"],
-])("%s muestra el acceso", async (path, heading) => {
+])("sin sesión, %s muestra el acceso", async (path, heading) => {
+  mockFetch({ [`GET ${SESSION}`]: guest })
+
   renderAt(path)
 
   expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
+})
+
+test.each(["/", "/auth/login"])("con sesión, %s muestra Inicio", async (path) => {
+  mockFetch({ [`GET ${SESSION}`]: member })
+
+  renderAt(path)
+
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  expect(screen.getByText(EMAIL)).toBeInTheDocument()
+})
+
+test("cerrar sesión vuelve al acceso", async () => {
+  const user = userEvent.setup()
+  let session = member
+  mockFetch({
+    [`GET ${SESSION}`]: () => session(),
+    [`DELETE ${SESSION}`]: () => {
+      session = guest
+      return guest()
+    },
+  })
+  renderAt("/")
+
+  await user.click(await screen.findByRole("button", { name: "Cerrar sesión" }))
+
+  expect(await screen.findByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument()
+})
+
+test("si cerrar sesión falla, avisa y se queda en Inicio", async () => {
+  const user = userEvent.setup()
+  mockFetch({
+    [`GET ${SESSION}`]: member,
+    [`DELETE ${SESSION}`]: () => new Response("Error", { status: 500 }),
+  })
+  renderAt("/")
+
+  await user.click(await screen.findByRole("button", { name: "Cerrar sesión" }))
+
+  expect(await screen.findByRole("alert")).toHaveTextContent(ERRORS.unexpected)
+  expect(screen.getByRole("heading", { name: "Inicio" })).toBeInTheDocument()
 })
 
 test("una ruta inexistente muestra la página no encontrada", async () => {
