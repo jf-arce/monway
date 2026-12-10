@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form"
-import { AuthRequestError } from "@/features/auth/api/auth-api"
+import { AuthRequestError } from "@/features/auth/api/allauth-client"
 import { ERRORS, SERVER_ERRORS } from "@/features/auth/constants"
 
 function showServerErrors<T extends FieldValues>(error: unknown, fields: readonly Path<T>[], setError: UseFormSetError<T>) {

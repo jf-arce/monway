@@ -26,7 +26,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 ## Decisiones
 
-- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/auth-api.ts`), que no está en el OpenAPI de Ninja.
+- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/allauth-client.ts`), que no está en el OpenAPI de Ninja.
 - **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. CORS limitado al dominio de la app. El detalle está en [auth.md](auth.md).
 - **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El frontend manda el espacio en `X-Space` y el backend lo valida en cada pedido.
 - **Cálculos del mes:** viven en `backend/apps/calculations`, única fuente para Inicio, Resumen y Excel.
@@ -64,7 +64,7 @@ src/
 │   └── ui/           # solo shadcn
 ├── config/           # rutas (paths.ts) y, cuando hagan falta, env y constantes
 ├── features/<nombre>/ # todo lo propio de una funcionalidad
-├── lib/              # librerías configuradas (query-client, cn)
+├── lib/              # librerías configuradas y lo ligado a ellas (query-client, cn, csrf)
 ├── testing/          # lo compartido entre tests
 └── main.tsx          # solo monta <App />
 ```

@@ -9,7 +9,7 @@ Sesión de Django con cookies, servida por django-allauth en modo headless. No h
 | `sessionid` | Identifica la sesión. Es un valor al azar, los datos están en la base | No (`HttpOnly`) |
 | `csrftoken` | Prueba que el pedido salió de la app | Sí |
 
-El frontend (`frontend/src/features/auth/api/auth-api.ts`) copia `csrftoken` en el header `X-CSRFToken`. Django lo exige en los `POST` y `DELETE`, para que otro sitio no pueda usar la sesión: puede hacer que el navegador mande las cookies, pero no leerlas.
+El frontend lee `csrftoken` (`frontend/src/lib/csrf.ts`) y la copia en el header `X-CSRFToken`. Django lo exige en los `POST` y `DELETE`, para que otro sitio no pueda usar la sesión: puede hacer que el navegador mande las cookies, pero no leerlas.
 
 Con `DEBUG` apagado las dos son `Secure`. Las cookies, CORS y la duración se configuran en `backend/config/settings.py`.
 
