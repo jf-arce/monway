@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-Del frontend está el acceso (registro, login y cierre de sesión) y un Inicio provisorio. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
+Del frontend está el acceso (registro, login, Google y cierre de sesión) y un Inicio provisorio. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
 
 Del backend está la base: el proyecto, el usuario propio, `/api/health`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
 

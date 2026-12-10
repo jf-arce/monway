@@ -28,7 +28,7 @@ Monway es una aplicación para administrar el dinero personal y del hogar. Permi
 
 ## Estado
 
-- [x] Proyecto frontend y acceso conectado (registro, login y cierre de sesión)
+- [x] Proyecto frontend y acceso conectado (registro, login, Google y cierre de sesión)
 - [ ] Sistema de diseño
 - [x] Base del backend y usuario con correo
 - [ ] Cuentas y espacios
@@ -53,7 +53,7 @@ La app queda disponible en `http://localhost:5173`. Para registrarte y entrar ti
 
 ```bash
 cd backend
-cp .env.example .env   # completá SECRET_KEY
+cp .env.example .env   # completá SECRET_KEY; para Google, ver docs/auth.md
 uv sync
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
