@@ -11,6 +11,7 @@ Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vit
 ## Pendientes
 
 - **Términos y privacidad:** antes de que se registre la primera persona de afuera hay que escribir los textos, pedir la aceptación en el registro (con links a ambos) y guardar la fecha en el usuario. También los pide Google para "Continuar con Google".
+- **Seguridad de la cuenta:** al armar la pantalla de cuenta, pedir la contraseña de nuevo para cambios sensibles (como el email) y agregar "Cerrar sesión en todos los dispositivos".
 
 ## Estructura
 
