@@ -4,12 +4,12 @@ import { expect, test, vi } from "vitest"
 import { LoginForm } from "@/features/auth/components/login-form"
 import { ERRORS } from "@/features/auth/constants"
 
-test("valida el correo antes de enviar", async () => {
+test("valida el email antes de enviar", async () => {
   const onSubmit = vi.fn()
   const user = userEvent.setup()
   render(<LoginForm onSubmit={onSubmit} />)
 
-  await user.type(screen.getByRole("textbox", { name: "Correo" }), "ana@")
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "ana@")
   await user.type(screen.getByLabelText("Contraseña"), "x")
   await user.click(screen.getByRole("button", { name: "Ingresar" }))
 

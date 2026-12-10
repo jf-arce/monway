@@ -17,7 +17,7 @@ function renderForm() {
     async fillRequired() {
       await user.type(this.field("Nombre"), "Ana")
       await user.type(this.field("Apellido"), "Paz")
-      await user.type(this.field("Correo"), "ana@example.com")
+      await user.type(this.field("Email"), "ana@example.com")
       await user.type(screen.getByLabelText("Contraseña"), "Clave-larga-93")
       await user.click(screen.getByRole("switch", { name: /Acepto los términos/ }))
     },
@@ -69,13 +69,13 @@ test("pide la característica si el celular empieza con 15", async () => {
 
 test("avisa al salir del campo y saca el aviso apenas se corrige", async () => {
   const { user, field } = renderForm()
-  await user.type(field("Correo"), "ana@")
+  await user.type(field("Email"), "ana@")
   expect(screen.queryByText(ERRORS.emailInvalid)).not.toBeInTheDocument()
 
   await user.tab()
   expect(await screen.findByText(ERRORS.emailInvalid)).toBeInTheDocument()
 
-  await user.type(field("Correo"), "example.com")
+  await user.type(field("Email"), "example.com")
   expect(screen.queryByText(ERRORS.emailInvalid)).not.toBeInTheDocument()
 })
 

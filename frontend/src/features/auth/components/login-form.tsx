@@ -19,7 +19,7 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => void | Pro
   return (
     <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
       <Field>
-        <FieldLabel htmlFor="login-email">Correo</FieldLabel>
+        <FieldLabel htmlFor="login-email">Email</FieldLabel>
         <Input id="login-email" type="email" autoComplete="email" {...register("email")} {...fieldErrorProps("login-email", errors.email)} />
         <FieldError id="login-email-error" errors={[errors.email]} />
       </Field>

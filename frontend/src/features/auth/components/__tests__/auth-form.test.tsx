@@ -12,7 +12,7 @@ test("cambia entre iniciar sesión y registrarse", async () => {
   render(<RouterProvider router={router} />)
 
   expect(screen.getByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument()
-  expect(screen.getByRole("textbox", { name: "Correo" })).toBeInTheDocument()
+  expect(screen.getByRole("textbox", { name: "Email" })).toBeInTheDocument()
   expect(screen.queryByRole("textbox", { name: "Nombre" })).not.toBeInTheDocument()
 
   await user.click(screen.getByRole("link", { name: "Registrate" }))

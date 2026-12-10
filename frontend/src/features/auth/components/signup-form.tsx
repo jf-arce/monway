@@ -35,7 +35,7 @@ function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | P
         </Field>
       </div>
       <Field>
-        <FieldLabel htmlFor="signup-email">Correo</FieldLabel>
+        <FieldLabel htmlFor="signup-email">Email</FieldLabel>
         <Input id="signup-email" type="email" autoComplete="email" {...register("email")} {...fieldErrorProps("signup-email", errors.email)} />
         <FieldError id="signup-email-error" errors={[errors.email]} />
       </Field>
