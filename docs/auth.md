@@ -1,0 +1,87 @@
+# Autenticación
+
+Sesión de Django con cookies, servida por django-allauth en modo headless. No hay JWT ni refresh tokens, y el frontend no guarda nada en `localStorage`.
+
+## Cookies
+
+| Cookie | Para qué | La lee JavaScript |
+|---|---|---|
+| `sessionid` | Identifica la sesión. Es un valor al azar, los datos están en la base | No (`HttpOnly`) |
+| `csrftoken` | Prueba que el pedido salió de la app | Sí |
+
+El frontend (`frontend/src/features/auth/api/auth-api.ts`) copia `csrftoken` en el header `X-CSRFToken`. Django lo exige en los `POST` y `DELETE`, para que otro sitio no pueda usar la sesión: puede hacer que el navegador mande las cookies, pero no leerlas.
+
+Con `DEBUG` apagado las dos son `Secure`. Las cookies, CORS y la duración se configuran en `backend/config/settings.py`.
+
+## Flujo
+
+Las rutas cuelgan de `/_allauth/browser/v1/auth/`.
+
+```mermaid
+sequenceDiagram
+    participant F as Frontend
+    participant B as Backend
+    F->>B: GET session
+    B-->>F: 401 y cookie csrftoken
+    F->>B: POST login o signup (X-CSRFToken)
+    B-->>F: 200, cookie sessionid y csrftoken nuevo
+    F->>B: GET session
+    B-->>F: 200 con el usuario
+    F->>B: DELETE session (X-CSRFToken)
+    B-->>F: 401, sesión borrada
+```
+
+- Un 401 en `GET session` significa que no hay sesión. En `DELETE session` es la respuesta de éxito.
+- Un 409 en `login` o `signup` significa que ya había una sesión abierta, y se sigue adelante.
+- El router pide la sesión antes de mostrar una pantalla (`frontend/src/app/router.tsx`): `/` exige sesión y las pantallas de acceso redirigen a `/` si ya hay una.
+- La respuesta queda en caché hasta entrar o salir. Al salir se vacía toda la caché.
+
+## Duración
+
+30 días desde que se inicia sesión, sin renovarse con el uso (`SESSION_COOKIE_AGE`). Así una sesión robada no dura más que eso, y se sigue la recomendación del NIST de volver a pedir la contraseña como máximo cada 30 días.
+
+Antes de vencer, la sesión se corta al cerrarla, al borrarla de la base o, para las demás sesiones de la cuenta, al cambiar la contraseña.
+
+## Por qué sesión y no JWT
+
+Hay un solo backend, así que no hace falta validar al usuario sin consultar la base. Con sesión el acceso se corta al instante y no hay que resolver rotación ni revocación de tokens.
+
+## Datos del registro
+
+- **Contraseña:** mínimo 8 caracteres, una mayúscula y un número. El backend además rechaza las comunes, las numéricas y las parecidas al email, nombre o apellido.
+- **Teléfono:** opcional y sin verificar. Se valida con `phonenumbers` y se guarda en formato E.164. A un celular argentino se le agrega el 9 si falta y se le exige la característica.
+
+Las reglas están en `backend/apps/users/validators.py` y los campos extra en `backend/apps/users/forms.py`. El formulario adelanta algunas en `frontend/src/features/auth/schemas/auth-schemas.ts`. Cómo se arman los formularios está en [design.md](design.md#formularios).
+
+La comparación con los datos de la cuenta se hace en `forms.py`, porque el registro headless de allauth valida la contraseña sin usuario y el validador de Django solo no alcanza.
+
+## Errores del servidor
+
+allauth responde con `{ code, param, message }`. `frontend/src/features/auth/utils/show-server-errors.ts` muestra cada error en el campo que indica `param`, o arriba del botón si no hay campo.
+
+Los mensajes propios, en voseo, están en `SERVER_ERRORS` de `frontend/src/features/auth/constants.ts`, por `code`. Un código que no esté ahí muestra el texto de allauth, así que al sumar una regla en el backend hay que agregar su mensaje.
+
+## Publicar
+
+En local el proxy de Vite (`frontend/vite.config.ts`) reenvía `/_allauth` y `/api` al backend, así que todo es un mismo origen y no hay que configurar nada.
+
+En producción hay dos formas:
+
+| | Subdominios del mismo dominio | Proxy en el hosting del frontend |
+|---|---|---|
+| Ejemplo | `app.tudominio.com` y `api.tudominio.com` | El hosting reenvía `/_allauth` y `/api` al backend |
+| `VITE_API_URL` | URL de la API | Vacía |
+| `FRONTEND_ORIGINS` | Origen del frontend | Origen del frontend |
+| `COOKIE_DOMAIN` | `.tudominio.com` | Vacía |
+| `ALLOWED_HOSTS` | Dominio de la API | Dominio del backend |
+
+Dos dominios distintos sin proxy no funcionan: el frontend no puede leer `csrftoken` y `sessionid` pasa a ser una cookie de terceros. Los dominios gratuitos de hosting (`*.vercel.app`, `*.up.railway.app`) cuentan como distintos.
+
+## Lo que falta
+
+- Recuperar contraseña y "Continuar con Google": los botones están, no hacen nada.
+- Verificación del email (`ACCOUNT_EMAIL_VERIFICATION = 'none'`).
+- Si la sesión vence con la app abierta, el frontend no se entera hasta recargar. Cuando haya más pedidos, un 401 tiene que llevar al login.
+- Token en lugar de cookies para Capacitor.
+- Al armar la pantalla de cuenta: pedir la contraseña de nuevo para cambios sensibles (como el email) y agregar "Cerrar sesión en todos los dispositivos".
+- Términos y privacidad, en los pendientes de [architecture.md](architecture.md#pendientes).

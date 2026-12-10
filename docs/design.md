@@ -1,6 +1,6 @@
 # Diseño
 
-Reglas y medidas de la interfaz.
+Reglas y medidas de la interfaz. El tono de los textos y el vocabulario fijo están en [AGENTS.md](../AGENTS.md).
 
 ## Consistencia
 
@@ -37,7 +37,6 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 - Los campos se separan con `gap-4`.
 - `mode: "onTouched"`: no avisa mientras se completa un campo por primera vez, valida al salir y saca el error apenas se corrige.
 - El teléfono usa `PhoneInput` (`components/reui/phone-input.tsx`). Está modificado, no reinstalarlo.
-- A un celular argentino se le agrega el 9 si falta y se le exige la característica (`features/auth/schemas/auth-schemas.ts`, y lo mismo en `backend/apps/users/validators.py`).
 - Entre iniciar sesión y registrarse se pasa con un enlace debajo del título, no con tabs, para que el registro entre sin scroll.
 
 ## Componentes nuevos

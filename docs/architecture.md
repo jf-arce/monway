@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-Del frontend está el acceso (registro, login y cierre de sesión) y un Inicio provisorio. Recuperar contraseña y Google todavía no funcionan.
+Del frontend está el acceso (registro, login y cierre de sesión) y un Inicio provisorio. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
 
 Del backend está la base: el proyecto, el usuario propio, `/api/health`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
 
@@ -11,7 +11,6 @@ Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vit
 ## Pendientes
 
 - **Términos y privacidad:** antes de que se registre la primera persona de afuera hay que escribir los textos, pedir la aceptación en el registro (con links a ambos) y guardar la fecha en el usuario. También los pide Google para "Continuar con Google".
-- **Seguridad de la cuenta:** al armar la pantalla de cuenta, pedir la contraseña de nuevo para cambios sensibles (como el email) y agregar "Cerrar sesión en todos los dispositivos".
 
 ## Estructura
 
@@ -28,7 +27,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 ## Decisiones
 
 - **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/auth-api.ts`), que no está en el OpenAPI de Ninja.
-- **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. La sesión dura 30 días desde que se inicia, sin renovarse con el uso. En local el frontend llega a la API por el proxy de Vite, en el mismo origen. Si se publican por separado, van en subdominios del mismo dominio, con `VITE_API_URL`, `FRONTEND_ORIGINS` y `COOKIE_DOMAIN`. CORS limitado al dominio de la app.
+- **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. CORS limitado al dominio de la app. El detalle está en [auth.md](auth.md).
 - **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El frontend manda el espacio en `X-Space` y el backend lo valida en cada pedido.
 - **Cálculos del mes:** viven en `backend/apps/calculations`, única fuente para Inicio, Resumen y Excel.
 - **Archivos:** bucket privado. Se suben y se leen con URLs firmadas, sin pasar por el servidor.
@@ -40,7 +39,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 - `config/` es solo la configuración del proyecto. Toda funcionalidad o módulo es una app de Django en `apps/<nombre>/`, creada con `startapp` y registrada en `INSTALLED_APPS` como `apps.<nombre>`. Los nombres van en inglés.
 - Cada app define sus endpoints con un `Router` en su `api.py`, y `config/api.py` los registra.
-- El usuario es `users.User`: ingresa con correo y no tiene `username`. La contraseña lleva al menos 8 caracteres, una mayúscula y un número. El teléfono es opcional, se valida con `phonenumbers`, se guarda en formato E.164 y no está verificado. En relaciones se usa `settings.AUTH_USER_MODEL`.
+- El usuario es `users.User`: ingresa con correo y no tiene `username`. En relaciones se usa `settings.AUTH_USER_MODEL`. Las reglas de contraseña y teléfono están en [auth.md](auth.md#datos-del-registro).
 - El backend es el que valida; Zod solo adelanta los errores. Si cambia una regla del registro, cambia en `apps/users/validators.py` y en `features/auth/`.
 - Las variables de entorno se leen solo en `config/settings.py`. Cada una nueva se suma a `.env.example`.
 - Las pruebas van en archivos `test_*.py`.
@@ -48,7 +47,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 ## Convenciones del frontend
 
-- `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver `design.md`). Los componentes propios van en `src/components/`, fuera de `ui/`. Lo instalado desde otros registros va en su carpeta (`components/reui/`).
+- `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver [design.md](design.md)). Los componentes propios van en `src/components/`, fuera de `ui/`. Lo instalado desde otros registros va en su carpeta (`components/reui/`).
 - `cn` viene del paquete `cn`. El alias `@/` apunta a `src/`.
 - Los tokens son variables CSS en `src/index.css`, no hay `tailwind.config`.
 - La app usa el tema oscuro (`class="dark"` en `index.html`). `:root` conserva la paleta neutra de shadcn.
