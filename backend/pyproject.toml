@@ -11,6 +11,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "django-stubs[compatible-mypy]>=6.1.3",
     "pytest>=9.2.0",
     "pytest-django>=4.14.0",
     "ruff>=0.17.6",
@@ -18,3 +19,18 @@ dev = [
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
+
+[tool.mypy]
+plugins = ["mypy_django_plugin.main"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings"
+
+# Estos paquetes no publican tipos.
+[[tool.mypy.overrides]]
+module = ["environ", "allauth.*"]
+ignore_missing_imports = true
+
+[tool.ruff.lint]
+# Las listas de configuración de Django (list_display, REQUIRED_FIELDS) no se mutan.
+extend-ignore = ["RUF012"]

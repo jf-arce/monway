@@ -4,6 +4,7 @@ from django.contrib.auth.forms import AdminUserCreationForm, UserChangeForm
 
 from .models import User
 
+
 class CreationForm(AdminUserCreationForm):
     class Meta:
         model = User

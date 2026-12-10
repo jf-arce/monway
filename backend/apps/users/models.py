@@ -1,6 +1,9 @@
+from typing import ClassVar
+
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+
 
 class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
@@ -19,12 +22,12 @@ class UserManager(BaseUserManager):
     
 # Usuario que ingresa con email. La clave primaria sigue siendo id.
 class User(AbstractUser):
-    username = None
+    username = None  # type: ignore[assignment]
     email = models.EmailField("email", unique=True)
 
     USERNAME_FIELD = 'email'
     # createsuperuser no pide nada más que email y contraseña.
     REQUIRED_FIELDS = []
 
-    objects = UserManager()
+    objects: ClassVar[UserManager] = UserManager()
         
