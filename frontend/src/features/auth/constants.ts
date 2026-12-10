@@ -14,4 +14,16 @@ export const ERRORS = {
   passwordRequired: "Escribí tu contraseña.",
   phoneInvalid: "Revisá el número de teléfono.",
   phoneAreaCode: "Incluí la característica, por ejemplo 11 o 381.",
+  unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
+  tooManyAttempts: "Demasiados intentos. Probá de nuevo más tarde.",
+}
+
+// allauth responde en español de España o de usted: estos se reemplazan según el código
+export const SERVER_ERRORS: Partial<Record<string, string>> = {
+  email_taken: "Ya hay una cuenta con ese email.",
+  email_password_mismatch: "El email o la contraseña no coinciden.",
+  password_too_common: "Esa contraseña es muy común, elegí otra.",
+  password_too_similar: "La contraseña se parece demasiado a tus datos.",
+  too_many_login_attempts: ERRORS.tooManyAttempts,
+  too_many_requests: ERRORS.tooManyAttempts,
 }

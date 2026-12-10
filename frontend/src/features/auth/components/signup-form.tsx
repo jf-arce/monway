@@ -8,19 +8,31 @@ import { PhoneField } from "@/features/auth/components/phone-field"
 import { NAME_MAX_LENGTH, PASSWORD_RULE } from "@/features/auth/constants"
 import { signupSchema, type SignupValues } from "@/features/auth/schemas/auth-schemas"
 import { fieldErrorProps } from "@/features/auth/utils/field-error-props"
+import { showServerErrors } from "@/features/auth/utils/show-server-errors"
 
 const DEFAULT_VALUES = { first_name: "", last_name: "", email: "", phone: "", password: "" }
+
+const FIELDS = ["first_name", "last_name", "email", "phone", "password"] as const
 
 function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | Promise<void> }) {
   const {
     register,
     control,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({ mode: "onTouched", resolver: zodResolver(signupSchema), defaultValues: DEFAULT_VALUES })
 
+  async function submit(values: SignupValues) {
+    try {
+      await onSubmit(values)
+    } catch (error) {
+      showServerErrors(error, FIELDS, setError)
+    }
+  }
+
   return (
-    <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
+    <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(submit)}>
       <div className="grid grid-cols-2 items-start gap-3">
         <Field>
           <FieldLabel htmlFor="signup-first-name">Nombre</FieldLabel>
@@ -61,6 +73,7 @@ function SignupForm({ onSubmit }: { onSubmit: (values: SignupValues) => void | P
           <FieldDescription className="text-xs">{PASSWORD_RULE}</FieldDescription>
         )}
       </Field>
+      <FieldError errors={[errors.root]} />
       <Button type="submit" size="lg" disabled={isSubmitting}>Crear cuenta</Button>
     </form>
   )

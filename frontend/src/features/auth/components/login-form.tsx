@@ -8,16 +8,28 @@ import { GoogleIcon } from "@/features/auth/components/google-icon"
 import { PasswordInput } from "@/features/auth/components/password-input"
 import { loginSchema, type LoginValues } from "@/features/auth/schemas/auth-schemas"
 import { fieldErrorProps } from "@/features/auth/utils/field-error-props"
+import { showServerErrors } from "@/features/auth/utils/show-server-errors"
+
+const FIELDS = ["email", "password"] as const
 
 function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => void | Promise<void> }) {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({ mode: "onTouched", resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } })
 
+  async function submit(values: LoginValues) {
+    try {
+      await onSubmit(values)
+    } catch (error) {
+      showServerErrors(error, FIELDS, setError)
+    }
+  }
+
   return (
-    <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(onSubmit)}>
+    <form noValidate className="flex flex-col gap-4" onSubmit={handleSubmit(submit)}>
       <Field>
         <FieldLabel htmlFor="login-email">Email</FieldLabel>
         <Input id="login-email" type="email" autoComplete="email" {...register("email")} {...fieldErrorProps("login-email", errors.email)} />
@@ -32,6 +44,7 @@ function LoginForm({ onSubmit }: { onSubmit: (values: LoginValues) => void | Pro
           ¿Olvidaste tu contraseña?
         </Button>
       </Field>
+      <FieldError errors={[errors.root]} />
       <Button type="submit" size="lg" disabled={isSubmitting}>Ingresar</Button>
       <div className="flex items-center gap-3">
         <Separator className="flex-1" />

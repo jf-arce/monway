@@ -1,13 +1,10 @@
-import { Link, useMatch } from "react-router"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { Link, useMatch, useNavigate } from "react-router"
+import { login, sessionQuery, signup } from "@/features/auth/api/auth-api"
 import { LoginForm } from "@/features/auth/components/login-form"
 import { SignupForm } from "@/features/auth/components/signup-form"
 import { Title } from "@/components/title"
 import { paths } from "@/config/paths"
-import type { LoginValues, SignupValues } from "@/features/auth/schemas/auth-schemas"
-
-// TODO: conectar con la autenticación. Los valores llegan validados.
-const handleLogin: (values: LoginValues) => void = () => {}
-const handleSignup: (values: SignupValues) => void = () => {}
 
 function AuthHeader({ title, question, linkText, to }: { title: string; question: string; linkText: string; to: string }) {
   return (
@@ -26,18 +23,29 @@ function AuthHeader({ title, question, linkText, to }: { title: string; question
 
 function AuthForm() {
   const isRegister = useMatch(paths.auth.register)
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+
+  async function enter() {
+    // Se descarta la sesión guardada para que el loader la vuelva a pedir
+    queryClient.removeQueries({ queryKey: sessionQuery.queryKey })
+    await navigate(paths.home)
+  }
+
+  const loginMutation = useMutation({ mutationFn: login, onSuccess: enter })
+  const signupMutation = useMutation({ mutationFn: signup, onSuccess: enter })
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-5">
       {isRegister ? (
         <>
           <AuthHeader title="Creá tu cuenta" question="¿Ya tenés cuenta?" linkText="Iniciá sesión" to={paths.auth.login} />
-          <SignupForm onSubmit={handleSignup} />
+          <SignupForm onSubmit={signupMutation.mutateAsync} />
         </>
       ) : (
         <>
           <AuthHeader title="Hola de nuevo" question="¿No tenés cuenta?" linkText="Registrate" to={paths.auth.register} />
-          <LoginForm onSubmit={handleLogin} />
+          <LoginForm onSubmit={loginMutation.mutateAsync} />
         </>
       )}
     </div>

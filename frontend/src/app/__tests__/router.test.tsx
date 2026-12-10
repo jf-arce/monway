@@ -1,11 +1,17 @@
+import { QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { expect, test } from "vitest"
 import { routes } from "@/app/router"
+import { queryClient } from "@/lib/query-client"
 
 function renderAt(path: string) {
-  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />)
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
+    </QueryClientProvider>,
+  )
 }
 
 test.each([
