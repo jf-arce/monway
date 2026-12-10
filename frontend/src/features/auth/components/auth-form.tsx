@@ -64,9 +64,15 @@ function AuthForm() {
           <p className="mt-2 text-muted-foreground">Completá tus datos para empezar</p>
         </header>
         <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-          <div className="grid gap-2">
-            <Label htmlFor="signup-name">Nombre</Label>
-            <Input id="signup-name" name="name" autoComplete="name" required />
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+            <div className="grid gap-2">
+              <Label htmlFor="signup-first-name">Nombre</Label>
+              <Input id="signup-first-name" name="first_name" autoComplete="given-name" maxLength={150} required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="signup-last-name">Apellido</Label>
+              <Input id="signup-last-name" name="last_name" autoComplete="family-name" maxLength={150} required />
+            </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="signup-email">Correo</Label>
