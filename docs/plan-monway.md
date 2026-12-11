@@ -114,7 +114,7 @@ Esta sección es nueva: reúne las decisiones de uso que se tomaron al diseñar 
 
 ### 3.2 Menú de cuenta (avatar)
 
-Un avatar con las iniciales, arriba a la derecha. Abre un menú con **Mi perfil, Ajustes, Ayuda y Cerrar sesión**. Ajustes, Ayuda y Cerrar sesión ya no están en "Más" ni en la barra lateral. En escritorio el mismo menú se abre desde la fila de la cuenta, abajo en la barra lateral.
+Un avatar con la foto de Google o, si no hay, las iniciales, arriba a la derecha. Abre un menú con **Mi perfil, Ajustes, Ayuda y Cerrar sesión**. Ajustes, Ayuda y Cerrar sesión ya no están en "Más" ni en la barra lateral. En escritorio el mismo menú se abre desde la fila de la cuenta, abajo en la barra lateral.
 
 ### 3.3 Navegación
 
@@ -136,7 +136,7 @@ Un avatar con las iniciales, arriba a la derecha. Abre un menú con **Mi perfil,
 - En el celular, Hogar usa 5 lugares porque Movimientos reemplaza a Ingresos.
 - Facturas y Monotributo se abren desde Ingresos (tarjetas de acceso). **Solo las ve quien factura** (condición fiscal Monotributo en Ajustes).
 - Pantallas de detalle (Facturas, Monotributo, Detalle de tarjeta, formularios) usan una barra con flecha atrás y título, sin barra de espacio.
-- **Tablet:** dos columnas (a diseñar, ver [apartado 18](#18-lo-que-falta-diseñar)).
+- **Tablet:** dos columnas (a diseñar, ver [apartado 18](#18-lo-que-falta-diseñar)). Mientras tanto usa el layout de celular.
 
 ### 3.4 Hojas, diálogos y paneles
 

@@ -33,7 +33,7 @@ sequenceDiagram
 
 - Un 401 en `GET session` significa que no hay sesión. En `DELETE session` es la respuesta de éxito.
 - Un 409 en `login` o `signup` significa que ya había una sesión abierta, y se sigue adelante.
-- El router pide la sesión antes de mostrar una pantalla (`frontend/src/app/router.tsx`): `/` exige sesión y las pantallas de acceso redirigen a `/` si ya hay una.
+- El router pide la sesión antes de mostrar una pantalla (`frontend/src/app/router.tsx`): las pantallas de la app exigen sesión y las de acceso redirigen a `/` si ya hay una.
 - La respuesta queda en caché hasta entrar o salir. Al salir se vacía toda la caché.
 
 ## Duración
