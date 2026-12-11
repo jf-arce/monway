@@ -77,6 +77,7 @@ def test_first_login_creates_the_account(client: Client) -> None:
     user = User.objects.get()
     assert (user.email, user.first_name, user.last_name) == ('ana@example.com', 'Ana', 'Paz')
     assert not user.has_usable_password()
+    assert user.socialaccount_set.get().extra_data['picture'] == CLAIMS['picture']
 
 
 @pytest.mark.django_db

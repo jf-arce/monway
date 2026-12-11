@@ -2,9 +2,9 @@
 
 ## Estado actual
 
-Del frontend está el acceso (registro, login, Google y cierre de sesión) y un Inicio provisorio. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
+Del frontend está el acceso (registro, login, Google y cierre de sesión) y la estructura de la app (sidebar en escritorio, barras en el celular y menú de cuenta), con Inicio, Gastos, Ingresos y Más todavía vacías. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
 
-Del backend está la base: el proyecto, el usuario propio, `/api/health`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
+Del backend está la base: el proyecto, el usuario propio, `/api/health`, `/api/users/me`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
 
 Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
 
@@ -26,7 +26,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 ## Decisiones
 
-- **Contrato:** el cliente TypeScript se va a generar desde el OpenAPI del backend, con un script `npm run api:gen` que todavía no existe. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/allauth-client.ts`), que no está en el OpenAPI de Ninja.
+- **Contrato:** los tipos del frontend se generan desde el OpenAPI del backend con `npm run api:gen`, que escribe `frontend/src/api/schema.d.ts`. Se corre a mano cada vez que cambia la API, con el backend levantado, y el archivo se commitea. Los pedidos van por `lib/api-client.ts`. `package.json` fuerza con `overrides` que openapi-typescript use el TypeScript del proyecto, porque su `peerDependency` todavía pide la 5. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/allauth-client.ts`), que no está en el OpenAPI de Ninja.
 - **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. CORS limitado al dominio de la app. El detalle está en [auth.md](auth.md).
 - **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El frontend manda el espacio en `X-Space` y el backend lo valida en cada pedido.
 - **Cálculos del mes:** viven en `backend/apps/calculations`, única fuente para Inicio, Resumen y Excel.
@@ -59,6 +59,7 @@ Sigue [Bulletproof React](https://github.com/alan2207/bulletproof-react): el có
 
 ```
 src/
+├── api/              # tipos generados desde el OpenAPI, no se editan
 ├── app/              # armado de la app: providers, router, layouts y páginas
 ├── components/       # componentes compartidos propios
 │   └── ui/           # solo shadcn

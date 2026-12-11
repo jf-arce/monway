@@ -14,6 +14,8 @@ const EMAIL = "ana@example.com"
 
 const guest = () => Response.json({}, { status: 401 })
 const member = () => Response.json({ data: { user: { email: EMAIL } } })
+const me = () => Response.json({ first_name: "Ana", last_name: "Paz", email: EMAIL, avatar_url: null })
+const ME = "GET /api/users/me"
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -41,7 +43,7 @@ test.each([
 })
 
 test.each(["/", "/auth/login"])("con sesión, %s muestra Inicio", async (path) => {
-  mockFetch({ [`GET ${SESSION}`]: member })
+  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me })
 
   renderAt(path)
 
@@ -58,6 +60,7 @@ test("cerrar sesión vuelve al acceso", async () => {
   const user = userEvent.setup()
   let session = member
   mockFetch({
+    [ME]: me,
     [`GET ${SESSION}`]: () => session(),
     [`DELETE ${SESSION}`]: () => {
       session = guest
@@ -74,6 +77,7 @@ test("cerrar sesión vuelve al acceso", async () => {
 test("si cerrar sesión falla, avisa y se queda en Inicio", async () => {
   const user = userEvent.setup()
   mockFetch({
+    [ME]: me,
     [`GET ${SESSION}`]: member,
     [`DELETE ${SESSION}`]: () => new Response("Error", { status: 500 }),
   })
@@ -98,7 +102,7 @@ test.each([
   ["/income", "Ingresos"],
   ["/more", "Más"],
 ])("con sesión, %s muestra su título", async (path, heading) => {
-  mockFetch({ [`GET ${SESSION}`]: member })
+  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me })
 
   renderAt(path)
 
