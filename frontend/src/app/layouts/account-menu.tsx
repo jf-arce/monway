@@ -30,7 +30,7 @@ function AccountMenu({
         {showEmail && <span className="truncate">{email}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent side={side} align="end" className="w-auto min-w-48">
-        <DropdownMenuItem disabled={logout.isPending} onClick={() => logout.mutate()}>
+        <DropdownMenuItem variant="destructive" disabled={logout.isPending} onClick={() => logout.mutate()}>
           <LogOut />
           {NAV_TEXT.signOut}
         </DropdownMenuItem>
