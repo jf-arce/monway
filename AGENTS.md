@@ -19,6 +19,10 @@ Leer `docs/architecture.md` antes de tocar código, `docs/design.md` antes de to
 - Los estados no dependen solo del color. Cifras con `tabular-nums`.
 - Vocabulario fijo: **Gastos** (Fijos, Día a día, Calendario), **Gasto fijo**, **Gastado**, **Por pagar**, **Libre este mes**, **Ya lo pagué**, **Ir a pagar**, **Medio de pago**, **Email** (no "Correo").
 
+## Comentarios en el código
+
+No agregues comentarios ni notas que repitan lo que el código ya dice, cuenten el cambio que hiciste o dejen código comentado. Comentá solo lo que no se entiende leyendo el código, como el motivo de una decisión o de una excepción, y en pocas palabras.
+
 ## Al terminar un cambio
 
 Si agregaste, modificaste o eliminaste algo, revisá la documentación afectada (`README.md`, `AGENTS.md` y `docs/`) antes de dar la tarea por terminada. Revisar no obliga a editar. Buscá:
