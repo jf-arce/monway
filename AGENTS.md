@@ -18,3 +18,18 @@ Leer `docs/architecture.md` antes de tocar código, `docs/design.md` antes de to
 - Áreas táctiles de 44 px o más y texto de 12 px o más. Contraste AA.
 - Los estados no dependen solo del color. Cifras con `tabular-nums`.
 - Vocabulario fijo: **Gastos** (Fijos, Día a día, Calendario), **Gasto fijo**, **Gastado**, **Por pagar**, **Libre este mes**, **Ya lo pagué**, **Ir a pagar**, **Medio de pago**, **Email** (no "Correo").
+
+## Al terminar un cambio
+
+Si agregaste, modificaste o eliminaste algo, revisá la documentación afectada (`README.md`, `AGENTS.md` y `docs/`) antes de dar la tarea por terminada. Revisar no obliga a editar. Buscá:
+
+- Datos desactualizados o que contradicen al código u otro documento.
+- Información repetida: dejala en un solo lugar y enlazala.
+- Documentos o secciones sin referencia.
+- Texto más largo o enredado de lo necesario. Acortar no es un objetivo en sí: si un tema necesita detalle para entenderse bien, ampliarlo está bien.
+
+Antes de crear un documento nuevo, fijate si el tema entra en uno existente. Si lo creás, enlazalo desde el `README.md`, y desde `AGENTS.md` si hay que leerlo antes de tocar algo.
+
+Cerrá la respuesta diciendo qué actualizaste o que no hizo falta, y si la documentación quedó coherente. Si algo queda pendiente o dudoso, decilo.
+
+`docs/plan-monway.md` sigue siendo una referencia, no documentación oficial, pero actualizalo si durante el desarrollo cambia algo de lo que describe.
