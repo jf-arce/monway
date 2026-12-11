@@ -1,7 +1,11 @@
 import { createBrowserRouter, replace, type RouteObject } from "react-router"
+import { AppLayout } from "@/app/layouts/app-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
+import { ExpensesPage } from "@/app/pages/expenses"
 import { HomePage } from "@/app/pages/home"
+import { IncomePage } from "@/app/pages/income"
+import { MorePage } from "@/app/pages/more"
 import { NotFoundPage } from "@/app/pages/not-found"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { paths } from "@/config/paths"
@@ -31,7 +35,16 @@ const routes: RouteObject[] = [
     ErrorBoundary: RouteErrorPage,
     HydrateFallback: () => null,
     children: [
-      { path: paths.home, loader: requireSession, Component: HomePage },
+      {
+        Component: AppLayout,
+        loader: requireSession,
+        children: [
+          { path: paths.home, Component: HomePage },
+          { path: paths.expenses, Component: ExpensesPage },
+          { path: paths.income, Component: IncomePage },
+          { path: paths.more, Component: MorePage },
+        ],
+      },
       {
         Component: AuthLayout,
         loader: requireGuest,

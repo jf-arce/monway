@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { afterEach, expect, test, vi } from "vitest"
@@ -49,6 +49,11 @@ test.each(["/", "/auth/login"])("con sesión, %s muestra Inicio", async (path) =
   expect(screen.getByText(EMAIL)).toBeInTheDocument()
 })
 
+async function signOut(user: UserEvent) {
+  await user.click(await screen.findByRole("button", { name: "Cuenta" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Cerrar sesión" }))
+}
+
 test("cerrar sesión vuelve al acceso", async () => {
   const user = userEvent.setup()
   let session = member
@@ -61,7 +66,7 @@ test("cerrar sesión vuelve al acceso", async () => {
   })
   renderAt("/")
 
-  await user.click(await screen.findByRole("button", { name: "Cerrar sesión" }))
+  await signOut(user)
 
   expect(await screen.findByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument()
 })
@@ -74,10 +79,30 @@ test("si cerrar sesión falla, avisa y se queda en Inicio", async () => {
   })
   renderAt("/")
 
-  await user.click(await screen.findByRole("button", { name: "Cerrar sesión" }))
+  await signOut(user)
 
-  expect(await screen.findByRole("alert")).toHaveTextContent(ERRORS.unexpected)
+  expect(await screen.findByText(ERRORS.unexpected)).toBeInTheDocument()
   expect(screen.getByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+})
+
+test.each(["/expenses", "/income", "/more"])("sin sesión, %s redirige al acceso", async (path) => {
+  mockFetch({ [`GET ${SESSION}`]: guest })
+
+  renderAt(path)
+
+  expect(await screen.findByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument()
+})
+
+test.each([
+  ["/expenses", "Gastos"],
+  ["/income", "Ingresos"],
+  ["/more", "Más"],
+])("con sesión, %s muestra su título", async (path, heading) => {
+  mockFetch({ [`GET ${SESSION}`]: member })
+
+  renderAt(path)
+
+  expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
 })
 
 test("una ruta inexistente muestra la página no encontrada", async () => {

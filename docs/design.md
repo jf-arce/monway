@@ -20,11 +20,25 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 | Botón (`default` y `lg`) | 40 px | 44 px | `h-(--input-button-height)` |
 | Botón de ícono (`icon`) | 40 px | 44 px | `size-(--input-button-height)` |
 | Tabs (lista) | 48 px | 48 px | `h-12` |
+| Botón del sidebar | 40 px | 44 px | `h-(--input-button-height)` (`SidebarMenuButton` en `default`) |
+| Ítem de menú desplegable | 40 px | 44 px | `min-h-(--input-button-height)` |
+| Abrir o contraer el sidebar | 40 px | 44 px | `SidebarTrigger`, tamaño `icon` |
 
 - Inputs y botones miden lo mismo para que queden alineados en un formulario. La altura se define solo en `--input-button-height` (`src/index.css`).
 - La variable cambia con `pointer: coarse` y no con el ancho de pantalla, porque lo que importa es si se toca con el dedo.
 - Si un control se dibuja más chico que el área táctil mínima, se extiende el área con un pseudoelemento (ver `TabsTrigger` y `Switch`). Lo mismo con los enlaces dentro de un texto.
 - No usar los tamaños `xs`, `sm`, `icon-xs`, `icon-sm` ni `icon-lg` del botón: no llegan a 44 px.
+
+## Estructura de la app
+
+Las pantallas con sesión comparten `app/layouts/app-layout.tsx`. La base es el bloque `sidebar-07` de shadcn, movido a `app/layouts/` porque el menú de cuenta usa features. Se le sacaron los proyectos, los submenús, el breadcrumb y el menú de equipos, que la app no tiene. No reinstalarlo encima.
+
+El corte entre celular y escritorio es **1024 px** (`lg`), el mismo del acceso y de los `Overlay`. La tablet usa el layout de celular. `hooks/use-mobile.ts` y `components/ui/sidebar.tsx` están ajustados a ese corte y a estas medidas: no reinstalarlos sin volver a aplicarlas.
+
+- **Escritorio:** sidebar de 16 rem, o 4 rem contraído (`SIDEBAR_WIDTH_ICON`). Arriba van el logo, el botón de contraer y el lugar del selector de espacio; en el medio, "Cargar gasto" y la navegación; abajo, la cuenta. Contraído se ocultan el logo y el selector, y cada ítem muestra su nombre en un tooltip. El estado queda en la cookie `sidebar_state`. Ctrl/Cmd+B funciona solo en escritorio.
+- **Celular:** barra superior (espacio y cuenta) y barra inferior (Inicio, Gastos, +, Ingresos, Más), las dos con el safe area.
+- **Ítem activo:** `aria-current="page"`, peso semibold y un indicador (fondo en el sidebar, línea arriba del ícono en la barra inferior). Nunca solo el color.
+- **Avisos:** con Sonner (`toast`), en tema oscuro y sin `next-themes`.
 
 ## Foco y errores
 

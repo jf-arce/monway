@@ -1,6 +1,6 @@
 import { Outlet } from "react-router"
 import { AuthHero } from "@/features/auth/components/auth-hero"
-import { Logo } from "@/features/auth/components/logo"
+import { Logo } from "@/components/logo"
 
 function AuthLayout() {
   return (

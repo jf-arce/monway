@@ -1,4 +1,4 @@
-import { Logo } from "@/features/auth/components/logo"
+import { Logo } from "@/components/logo"
 
 function AuthHero() {
   return (
