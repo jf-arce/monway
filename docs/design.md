@@ -37,6 +37,7 @@ El corte entre celular y escritorio es **1024 px** (`lg`), el mismo del acceso y
 
 - **Escritorio:** sidebar de 16 rem, o 4 rem contraído (`SIDEBAR_WIDTH_ICON`). Arriba van el logo, el botón de contraer y el lugar del selector de espacio; en el medio, "Cargar gasto" y la navegación; abajo, la cuenta. Contraído se ocultan el logo y el selector, y cada ítem muestra su nombre en un tooltip. El estado queda en la cookie `sidebar_state`. Ctrl/Cmd+B funciona solo en escritorio.
 - **Celular:** barra superior (espacio y cuenta) y barra inferior (Inicio, Gastos, +, Ingresos, Más), las dos con el safe area.
+- **Botones del sidebar:** son `SidebarMenuButton`, no `Button`, pero usan el mismo cursor y radio. Contraído, todos miden lo mismo que `SidebarTrigger` y quedan centrados en una columna.
 - **Ítem activo:** `aria-current="page"`, peso semibold y un indicador (fondo en el sidebar, línea arriba del ícono en la barra inferior). Nunca solo el color.
 - **Avatar:** la foto de Google y, si no hay, las iniciales de nombre y apellido (`features/users/components/user-avatar.tsx`).
 - **Avisos:** con Sonner (`toast`), en tema oscuro y sin `next-themes`.
