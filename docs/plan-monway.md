@@ -106,13 +106,13 @@ Esta sección es nueva: reúne las decisiones de uso que se tomaron al diseñar 
 
 ### 3.1 El espacio es un control global
 
-- El espacio (**Personal** o **Hogar · Casa**) se elige **una sola vez, arriba y siempre visible**: un chip a la izquierda de la barra superior en el celular, y un botón debajo del logo en la barra lateral en escritorio.
+- El espacio (**Personal** o el nombre del hogar, por ejemplo **Casa**) se elige **una sola vez, arriba y siempre visible**: un chip a la izquierda de la barra superior en el celular, y un botón debajo del logo en la barra lateral en escritorio.
 - Al tocarlo se abre un menú con Personal ("Solo vos") y cada hogar de la persona ("N miembros · gastos compartidos").
 - **Ningún formulario ni filtro repite el selector de espacio.** Todo lo que se carga va al espacio activo. Al guardar, el aviso lo confirma: «Guardado en Personal».
 - En modo Hogar la barra superior se tiñe de verde profundo para que se note dónde se está.
 - Si el usuario no pertenece a un hogar, el chip dice "Personal" y no ofrece Hogar.
 - La app arranca en **Personal**, para no compartir algo por error (decidido, ver [apartado 17](#17-decisiones-pendientes)).
-- **Cada hogar tiene nombre, ícono y color propios**, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar y en una línea de la barra, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni el ícono sean la única señal. Personal usa el avatar de la cuenta.
+- **Cada hogar tiene nombre y color propios**, y su avatar es la inicial del nombre sobre ese color, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar y en una línea de la barra, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni la letra sean la única señal. Personal usa una "P" sobre un color neutro, para no repetir la foto de la cuenta, que ya está en el menú de cuenta.
 
 ### 3.2 Menú de cuenta (avatar)
 
@@ -279,7 +279,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 - **Detalle de miembro:** cargó este mes, pagó este mes, rol (Administrador, Miembro, Solo lectura), **Quitar del hogar**.
 - **Quién pagó** (barras por persona) y **Gastos compartidos** del mes.
 - Se llega desde **Más**; el modo Hogar es el espacio de trabajo, esta pantalla es la administración.
-- **Aspecto del hogar:** nombre, ícono y color, con colores sugeridos y selector libre. Más adelante, una foto en lugar del ícono (cuando exista la subida de archivos). Lo cambian el Dueño y los administradores.
+- **Aspecto del hogar:** nombre y color, con colores sugeridos y selector libre. Más adelante, una foto en lugar de la inicial (cuando exista la subida de archivos). Lo cambian el Dueño y los administradores.
 - División de gastos entre personas, más adelante.
 
 ### 4.11 Comprobantes
@@ -297,7 +297,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 
 ### 4.13 Ajustes
 Se abre desde el menú del avatar. Secciones (en escritorio, índice lateral):
-- **Perfil:** nombre, correo, condición fiscal (Monotributista u otra), moneda principal y avatar de Personal (ícono, color o foto).
+- **Perfil:** nombre, correo, condición fiscal (Monotributista u otra), moneda principal y avatar de la cuenta.
 - **Categorías:** las 10 del sistema (no se editan, se pueden ocultar) y las propias.
 - **Notificaciones:** Vencimientos (2 días antes y el mismo día), Aumentos de precio (más de 5 %), Tope del monotributo (al 80 %), Actividad del Hogar, Resumen semanal (lunes 8:00).
 - **Dólar y cotización:** Oficial (BCRA, venta), MEP y Tarjeta (DolarApi), con hora de actualización. «Para convertir usamos»: Automática (tarjeta o oficial según el medio), Oficial, MEP, Tarjeta o Manual.
@@ -358,7 +358,7 @@ Deudas y préstamos, metas de ahorro, reintegros pendientes, gastos anuales y ga
 
 ## 5. Mapa de vistas
 
-Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto en pantalla va en español). Las rutas se leen bajo el espacio activo: `/personal/...` o `/household/:householdId/...` (ver la tabla de abajo). **C** = celular, **E** = escritorio. Todo está diseñado en ambos formatos salvo donde se aclara.
+Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto en pantalla va en español). Las rutas se leen bajo el espacio activo: `/personal/...` o `/households/:householdId/...` (ver la tabla de abajo). **C** = celular, **E** = escritorio. Todo está diseñado en ambos formatos salvo donde se aclara.
 
 | # | Vista | Tableros del lienzo | Ruta | Etapa | Diseño |
 |---|---|---|---|---|---|
@@ -393,7 +393,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 
 **Rutas por espacio:**
 
-| Ruta | Personal `/personal/...` | Hogar `/household/:householdId/...` |
+| Ruta | Personal `/personal/...` | Hogar `/households/:householdId/...` |
 |---|---|---|
 | `home`, `expenses`, `transactions`, `more` | Sí | Sí |
 | `income` (con `invoices` y `monotributo`) | Sí | Redirige a Personal |
@@ -649,7 +649,7 @@ monway/
 
 ### Decisiones de implementación
 
-- **Espacio activo:** va en la URL, no en un encabezado ni en el estado del cliente: `/personal/...` o `/household/:householdId/...` en el frontend, y los mismos prefijos bajo `/api`. El backend **no confía en el cliente**: comprueba en cada pedido que el usuario sea miembro activo del hogar con el rol necesario, y responde 404 si no. Lo que no depende de un espacio (`/api/users/me`, `/api/households`) va sin prefijo. Cambiar de espacio cambia la URL y TanStack Query pide los datos de nuevo, con el espacio en la clave. La app abre en Personal (apartado 17).
+- **Espacio activo:** va en la URL, no en un encabezado ni en el estado del cliente: `/personal/...` o `/households/:householdId/...` en el frontend, y los mismos prefijos bajo `/api`. El backend **no confía en el cliente**: comprueba en cada pedido que el usuario sea miembro activo del hogar con el rol necesario, y responde 404 si no. Lo que no depende de un espacio (`/api/users/me`, `/api/households`) va sin prefijo. Cambiar de espacio cambia la URL y TanStack Query pide los datos de nuevo, con el espacio en la clave. La app abre en Personal (apartado 17).
 - **Sesión:** `django-allauth` en modo «headless», con cookie de sesión y protección CSRF para el navegador. Para Capacitor se suma el modo con token de la app. Frontend y API conviene servirlos bajo el mismo dominio principal.
 - **Hojas, diálogos y paneles:** rutas anidadas de React Router que se muestran dentro de un `Overlay` sobre la lista, para que cada detalle tenga URL propia y funcione el botón atrás. `Overlay` elige el formato por ancho (corte en 1024 px) y por `size`.
 - **Dinero:** siempre enteros en centavos (`BigIntegerField`), nunca `float`. Las cotizaciones se guardan como `Decimal`. Formato `$1.234.567` con punto de miles; negativos y «+» en ingresos.
@@ -688,7 +688,7 @@ Borrador listo para pasar a modelos de Django. Los nombres son lógicos: Django 
 | Tabla | Campos principales |
 |---|---|
 | `profiles` (usuario) | `id` (modelo de usuario propio de Django, con `email` único), `name`, `email`, `fiscal_status` (`monotributo`, `dependencia`, `ri`, `none`…), `base_currency`, `onboarding` (jsonb: pasos hechos, salteados) |
-| `households` | `name`, `icon` (clave de una lista corta de íconos de lucide), `color` (`#RRGGBB`). Sin `owner_id`: el dueño es el miembro con rol `owner`. La foto se suma cuando exista la subida a R2 |
+| `households` | `name`, `color` (`#RRGGBB`). Sin `owner_id`: el dueño es el miembro con rol `owner`. La foto se suma cuando exista la subida a R2 |
 | `household_members` | `household_id`, `user_id`, `role` (`owner`, `admin`, `member`, `viewer`), `status` (`pending`, `active`), `joined_at`. Único por hogar y usuario (se puede estar en varios hogares) y un solo `owner` por hogar |
 | `household_invites` | `household_id`, `channel` (`email`, `link`, `qr`), `email`, `token_hash`, `role`, `expires_at` (+48 h), `used_at`, `status` (`open`, `accepted`, `approved`, `rejected`, `expired`) |
 
@@ -818,7 +818,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Listo cuando:** se crea una cuenta, se entra, se cambia de espacio y la navegación cambia según el espacio, con las reglas de acceso verificadas.
 
 ### Hito 3 · Hogar (1 semana)
-- Crear el hogar y editar su nombre, ícono y color (Dueño y administradores); invitar (correo, enlace, QR), aceptar, aprobar o rechazar, roles, quitar miembros.
+- Crear el hogar y editar su nombre y color (Dueño y administradores); invitar (correo, enlace, QR), aceptar, aprobar o rechazar, roles, quitar miembros.
 - Pantallas: **Hogar**, **Invitar**, **Miembro del hogar**.
 - **Listo cuando:** dos usuarios de prueba arman un hogar y cada rol puede (o no puede) hacer lo que dice la tabla del apartado 2.
 
