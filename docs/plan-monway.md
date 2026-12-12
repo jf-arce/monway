@@ -505,12 +505,12 @@ El diseño es oscuro y en verde, negro y blanco. La hoja **Componentes** del lie
 
 | Elemento | Valor |
 |---|---|
-| Fondo (negro) | `#080B09` |
-| Tarjetas | `#121713` |
-| Campos y hojas (nivel elevado) | `#1A211C` |
-| Bordes | `#2A352E` |
-| Texto (blanco) | `#F2F5F3` |
-| Texto secundario | `#9BA89F` |
+| Fondo (negro) | `#0A0A0A` |
+| Tarjetas | `#161616` |
+| Campos y hojas (nivel elevado) | `#1F1F1F` |
+| Bordes | `#323232` |
+| Texto (blanco) | `#F4F4F4` |
+| Texto secundario | `#A5A5A5` |
 | Principal (verde) | `#3DDC84`, con texto `#06150C` |
 | Tarjeta destacada (verde profundo) | `#0F3F27` (borde `#1E5C3B`) |
 | Verde claro para texto sobre verde profundo | `#CFE8D9` |
@@ -1012,7 +1012,7 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 | Aumentos y proyección | V2, sin diseño | V2, **con diseño** en Resumen |
 | Estados | No contemplados | Vacío, cargando, error, sin conexión (con cola), guardado, borrar y vencido |
 | Tipografía | Plus Jakarta Sans | **Geist** |
-| Colores | Seis valores | Se suman el nivel elevado `#1A211C`, el rojo suave y la banda del Hogar |
+| Colores | Seis valores | Se suman el nivel elevado `#1F1F1F`, el rojo suave y la banda del Hogar |
 | Medidas | Radio 20–24 px | Tarjetas **24 px**; márgenes 20 px; botones desde 44 px; texto desde 12 px |
 | Etapas | Diseño → Base → V1 → V2 → V3 | Diseño de V1 **terminado**; V1 se divide en **1A y 1B** (propuesta); hitos 0 a 12 con criterios de «listo» |
 | Tecnología | v2.0: Next.js, Supabase, Vercel | **Vite + React + React Router + TanStack Query** (frontend) y **Django + Django Ninja + django-allauth** (backend), con **Neon**, **Cloudflare R2** y **Railway** |
