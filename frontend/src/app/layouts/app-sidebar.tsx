@@ -1,8 +1,7 @@
 import { Plus } from "lucide-react"
-import { AccountMenu } from "@/app/layouts/account-menu"
 import { NavMain } from "@/app/layouts/nav-main"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
-import { SpaceSwitcher } from "@/app/layouts/space-switcher"
+import { SpaceMenu } from "@/app/layouts/space-menu"
 import { Logo } from "@/components/logo"
 import {
   Sidebar,
@@ -29,7 +28,6 @@ function AppSidebar() {
           <Logo className="ml-2 w-28 group-data-[collapsible=icon]:hidden" />
           <SidebarTrigger aria-label={open ? NAV_TEXT.collapse : NAV_TEXT.expand} />
         </div>
-        <SpaceSwitcher className="group-data-[collapsible=icon]:hidden" />
       </SidebarHeader>
       <SidebarContent>
         {canAddExpense && (
@@ -54,7 +52,7 @@ function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <AccountMenu trigger={<SidebarMenuButton size="lg" />} side="top" showEmail />
+            <SpaceMenu variant="sidebar" />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

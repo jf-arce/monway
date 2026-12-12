@@ -38,6 +38,8 @@ const SPACE_TEXT = {
   household: "Hogar",
   loadFailed: "No pudimos cargar tus hogares",
   retry: "Reintentar",
+  inviteMembers: "Invitar miembros",
+  householdSettings: "Configuración del hogar",
 }
 
 const memberCount = (count: number) => `${count} ${count === 1 ? "miembro" : "miembros"} · gastos compartidos`

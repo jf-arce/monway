@@ -61,10 +61,10 @@ test("con la cookie en false, el sidebar arranca contraído", async () => {
   expect(await screen.findByRole("button", { name: "Expandir menú" })).toBeInTheDocument()
 })
 
-test("sin foto, la cuenta muestra las iniciales", async () => {
+test("sin foto, Personal muestra las iniciales de la cuenta", async () => {
   renderHome()
 
-  expect(await within(await screen.findByRole("button", { name: "Cuenta" })).findByText("AP")).toBeInTheDocument()
+  expect(await within(await screen.findByRole("button", { name: "Espacio activo: Personal" })).findByText("AP")).toBeInTheDocument()
 })
 
 test("en celular muestra la barra inferior y no el sidebar", async () => {

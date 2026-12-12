@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-Del frontend está el acceso (registro, login, Google y cierre de sesión), la estructura de la app (sidebar en escritorio, barras en el celular y menú de cuenta) y el espacio activo en la ruta, con su selector. Inicio, Gastos, Movimientos, Ingresos y Más siguen vacías. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
+Del frontend está el acceso (registro, login, Google y cierre de sesión), la estructura de la app (sidebar en escritorio, barras en el celular y un menú de espacio y cuenta) y el espacio activo en la ruta. Inicio, Gastos, Movimientos, Ingresos y Más siguen vacías. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
 
 Del backend está la base: el proyecto, el usuario propio, `/api/health`, `/api/users/me`, django-allauth configurado (headless) y SQLite en local, más los hogares con sus miembros y la capa de permisos por espacio (`apps/households`). Un hogar se crea desde la app (`POST /api/households`, que lo crea junto con su Dueño en una sola transacción) o desde el admin. Editarlo, invitar y cambiar roles es del Hito 3. Postgres, el resto de la API y el deploy todavía son lo previsto.
 

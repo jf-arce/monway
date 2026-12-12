@@ -22,6 +22,7 @@ export const NAV_TEXT = {
   addExpense: "Cargar gasto",
   collapse: "Contraer menú",
   expand: "Expandir menú",
-  account: "Cuenta",
+  myAccount: "Mi cuenta",
+  settings: "Configuración",
   signOut: "Cerrar sesión",
 }

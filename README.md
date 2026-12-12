@@ -32,7 +32,7 @@ Monway es una aplicación para administrar el dinero personal y del hogar. Permi
 - [x] Estructura de la app y navegación
 - [ ] Sistema de diseño
 - [x] Base del backend y usuario con correo
-- [x] Espacio activo: Personal y hogares en la ruta, con su selector
+- [x] Espacio activo: Personal y hogares en la ruta, con su menú de espacio
 - [ ] Cuentas: recuperar contraseña y perfil
 - [ ] Gastos, ingresos e inicio
 - [ ] Facturas, monotributo y reportes

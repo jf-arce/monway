@@ -52,17 +52,19 @@ test.each([
 })
 
 test.each(["/", "/auth/login", "/personal"])("con sesión, %s lleva a Inicio de Personal", async (path) => {
+  const user = userEvent.setup()
   mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: NO_HOUSEHOLDS })
 
   const router = renderAt(path)
 
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe("/personal/home")
-  expect(screen.getByText(EMAIL)).toBeInTheDocument()
+  await user.click(await screen.findByRole("button", { name: "Espacio activo: Personal" }))
+  expect(await screen.findByText(EMAIL)).toBeInTheDocument()
 })
 
 async function signOut(user: UserEvent) {
-  await user.click(await screen.findByRole("button", { name: "Cuenta" }))
+  await user.click(await screen.findByRole("button", { name: "Espacio activo: Personal" }))
   await user.click(await screen.findByRole("menuitem", { name: "Cerrar sesión" }))
 }
 
