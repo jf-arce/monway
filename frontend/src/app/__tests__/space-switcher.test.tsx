@@ -110,12 +110,16 @@ test("volver a Personal desde un hogar", async () => {
   expect(router.state.location.pathname).toBe("/personal/expenses")
 })
 
-test("sin hogares muestra Personal como texto, sin menú", async () => {
+test("sin hogares el menú solo ofrece Personal y crear un hogar", async () => {
+  const user = userEvent.setup()
   setup({ "GET /api/households": () => Response.json([]) })
-  renderAt("/personal/home")
+  const router = renderAt("/personal/home")
 
-  expect(await screen.findByText("Personal")).toBeInTheDocument()
-  expect(screen.queryByRole("button", { name: /Espacio activo/ })).not.toBeInTheDocument()
+  await user.click(await screen.findByRole("button", { name: "Espacio activo: Personal" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Crear hogar" }))
+
+  expect(await screen.findByRole("heading", { name: "Crear hogar" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/households/new")
 })
 
 test("si falla la lista de hogares, ofrece reintentar y sigue en el espacio actual", async () => {

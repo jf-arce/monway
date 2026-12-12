@@ -48,7 +48,8 @@ export interface paths {
         /** List Households */
         get: operations["apps_households_api_list_households"];
         put?: never;
-        post?: never;
+        /** Create Household */
+        post: operations["apps_households_api_create_household"];
         delete?: never;
         options?: never;
         head?: never;
@@ -124,6 +125,16 @@ export interface components {
          * @enum {string}
          */
         Role: "owner" | "admin" | "member" | "viewer";
+        /** HouseholdIn */
+        HouseholdIn: {
+            /** Name */
+            name: string;
+            /**
+             * Color
+             * @default #3DDC84
+             */
+            color: string;
+        };
         /** SpaceOut */
         SpaceOut: {
             /** Kind */
@@ -195,6 +206,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HouseholdOut"][];
+                };
+            };
+        };
+    };
+    apps_households_api_create_household: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseholdIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdOut"];
                 };
             };
         };

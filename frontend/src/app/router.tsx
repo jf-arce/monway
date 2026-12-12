@@ -7,6 +7,7 @@ import { HomePage } from "@/app/pages/home"
 import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
 import { IncomePage } from "@/app/pages/income"
 import { MorePage } from "@/app/pages/more"
+import { NewHouseholdPage } from "@/app/pages/new-household"
 import { NotFoundPage } from "@/app/pages/not-found"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransactionsPage } from "@/app/pages/transactions"
@@ -72,6 +73,7 @@ const routes: RouteObject[] = [
               { path: "more", Component: MorePage },
             ],
           },
+          { path: paths.newHousehold, Component: NewHouseholdPage },
           {
             path: paths.household,
             loader: householdLoader,

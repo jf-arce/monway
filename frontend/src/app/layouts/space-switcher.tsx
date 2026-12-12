@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import { ChevronsUpDown } from "lucide-react"
-import { useLocation, useNavigate } from "react-router"
+import { ChevronsUpDown, Plus } from "lucide-react"
+import { Link, useLocation, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -8,13 +8,14 @@ import {
   DropdownMenuItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PERSONAL, householdSpace, switchSpacePath } from "@/config/paths"
+import { NEW_HOUSEHOLD, PERSONAL, householdSpace, switchSpacePath } from "@/config/paths"
 import { householdsQuery } from "@/features/households/api/households"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
-import { memberCount, SPACE_TEXT } from "@/features/households/constants"
+import { CREATE_HOUSEHOLD, memberCount, SPACE_TEXT } from "@/features/households/constants"
 import { useSpace } from "@/hooks/use-space"
 import { cn } from "cn"
 
@@ -31,16 +32,6 @@ function SpaceSwitcher({ className }: { className?: string }) {
   const active = space.kind === "household" ? households?.find((household) => household.id === space.id) : undefined
   // Si el hogar no está en la lista (sin acceso), el nombre no se conoce
   const label = space.kind === "personal" ? SPACE_TEXT.personal : active ? active.name : SPACE_TEXT.household
-
-  // Sin hogares no hay nada que elegir
-  if (!isError && households.length === 0 && space.kind === "personal") {
-    return (
-      <div className={cn("flex h-(--input-button-height) items-center gap-2 px-2", className)}>
-        <SpaceAvatar name={SPACE_TEXT.personal} />
-        <span className="truncate font-medium">{SPACE_TEXT.personal}</span>
-      </div>
-    )
-  }
 
   const value = space.kind === "household" ? space.id : PERSONAL_VALUE
 
@@ -79,6 +70,11 @@ function SpaceSwitcher({ className }: { className?: string }) {
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem render={<Link to={NEW_HOUSEHOLD} />} className="min-h-(--input-button-height)">
+          <Plus />
+          {CREATE_HOUSEHOLD.title}
+        </DropdownMenuItem>
         {isError && (
           <DropdownMenuItem className="min-h-(--input-button-height)" onClick={() => void refetch()}>
             {`${SPACE_TEXT.loadFailed}. ${SPACE_TEXT.retry}`}

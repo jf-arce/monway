@@ -20,6 +20,8 @@ const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${s
 
 const PERSONAL_HOME = spacePath(PERSONAL, "home")
 
+const NEW_HOUSEHOLD = "/households/new"
+
 const isSection = (value: string | undefined): value is Section => SECTIONS.some((section) => section === value)
 
 const SPACE_PATH = /^\/(?:personal|households\/[^/]+)\/([^/]+)/
@@ -33,6 +35,7 @@ function switchSpacePath(pathname: string, target: Space) {
 const paths = {
   personal: "personal",
   household: "households/:householdId",
+  newHousehold: "households/new",
   auth: {
     login: "/auth/login",
     register: "/auth/register",
@@ -40,6 +43,7 @@ const paths = {
 } as const
 
 export {
+  NEW_HOUSEHOLD,
   PERSONAL,
   PERSONAL_HOME,
   SECTIONS,

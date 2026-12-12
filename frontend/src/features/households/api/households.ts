@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import type { components } from "@/api/schema"
 import type { Space } from "@/config/paths"
-import { apiGet } from "@/lib/api-client"
+import { apiGet, apiPost } from "@/lib/api-client"
 
 type Household = components["schemas"]["HouseholdOut"]
 type SpaceInfo = components["schemas"]["SpaceOut"]
@@ -18,5 +18,7 @@ const spaceQuery = (space: Space) =>
     queryFn: () => apiGet<SpaceInfo>("", space),
   })
 
-export { householdsQuery, spaceQuery }
+const createHousehold = (values: components["schemas"]["HouseholdIn"]) => apiPost<Household>("households", values)
+
+export { createHousehold, householdsQuery, spaceQuery }
 export type { Household, SpaceInfo }
