@@ -75,7 +75,7 @@ Primero es para uso propio, pero está preparada para sumar a la familia.
 | **Personal** | Gastos, ingresos, cuentas, tarjetas, facturas y monotributo personales | Solo yo. Ni el dueño del hogar puede verlo en otra cuenta |
 | **Hogar** | Gastos compartidos y quién pagó cada uno | Los miembros, según su rol |
 
-- Se puede usar la app sin pertenecer a un hogar. En ese caso no aparece el chip de espacio con opciones: solo Personal.
+- Se puede usar la app sin pertenecer a un hogar. En ese caso el menú del espacio tiene solo Personal y **Crear hogar**.
 - **Se puede pertenecer a más de un hogar**, con un rol distinto en cada uno y sin límite. Hay dos tipos de espacio, pero el menú lista Personal y todos los hogares de la persona.
 - **Ingresos, facturas, monotributo y medios de pago son siempre personales.** No existen en el espacio Hogar.
 - Un gasto cargado en Personal se puede pasar al Hogar con **Pasar a Hogar** (en el detalle del movimiento).
@@ -110,7 +110,7 @@ Esta sección es nueva: reúne las decisiones de uso que se tomaron al diseñar 
 - Al tocarlo se abre un menú con Personal ("Solo vos") y cada hogar de la persona ("N miembros · gastos compartidos").
 - **Ningún formulario ni filtro repite el selector de espacio.** Todo lo que se carga va al espacio activo. Al guardar, el aviso lo confirma: «Guardado en Personal».
 - En modo Hogar la barra superior se tiñe de verde profundo para que se note dónde se está.
-- Si el usuario no pertenece a un hogar, el chip dice "Personal" y no ofrece Hogar.
+- Si el usuario no pertenece a un hogar, el chip dice "Personal" y el menú solo ofrece **Crear hogar** (al final de todos los menús, separado de la lista): nombre y color, con colores sugeridos, selector libre y vista previa. Quien lo crea queda como Dueño.
 - La app arranca en **Personal**, para no compartir algo por error (decidido, ver [apartado 17](#17-decisiones-pendientes)).
 - **Cada hogar tiene nombre y color propios**, y su avatar es la inicial del nombre sobre ese color, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar y en una línea de la barra, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni la letra sean la única señal. Personal usa una "P" sobre un color neutro, para no repetir la foto de la cuenta, que ya está en el menú de cuenta.
 
@@ -818,7 +818,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Listo cuando:** se crea una cuenta, se entra, se cambia de espacio y la navegación cambia según el espacio, con las reglas de acceso verificadas.
 
 ### Hito 3 · Hogar (1 semana)
-- Crear el hogar y editar su nombre y color (Dueño y administradores); invitar (correo, enlace, QR), aceptar, aprobar o rechazar, roles, quitar miembros.
+- Editar el nombre y el color del hogar (Dueño y administradores); invitar (correo, enlace, QR), aceptar, aprobar o rechazar, roles, quitar miembros.
 - Pantallas: **Hogar**, **Invitar**, **Miembro del hogar**.
 - **Listo cuando:** dos usuarios de prueba arman un hogar y cada rol puede (o no puede) hacer lo que dice la tabla del apartado 2.
 
