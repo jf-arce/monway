@@ -6,6 +6,7 @@ from django.db import models
 from django.utils import timezone
 
 DEFAULT_COLOR = '#3DDC84'
+NAME_MAX_LENGTH = 80
 
 color_validator = RegexValidator(
     r'^#[0-9A-Fa-f]{6}$',
@@ -27,7 +28,7 @@ class MemberStatus(models.TextChoices):
 
 class Household(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    name = models.CharField('nombre', max_length=80)
+    name = models.CharField('nombre', max_length=NAME_MAX_LENGTH)
     color = models.CharField(
         'color', max_length=7, default=DEFAULT_COLOR, validators=[color_validator]
     )

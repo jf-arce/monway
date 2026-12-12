@@ -1,12 +1,22 @@
+from typing import Annotated
+
+from django.db import transaction
 from django.db.models import Count, Q
 from django.http import HttpRequest
-from ninja import Router, Schema
+from ninja import Router, Schema, Status
 from ninja.security import django_auth
-from pydantic import UUID4
+from pydantic import UUID4, StringConstraints
 
 from apps.users.models import User
 
-from .models import MemberStatus, Role
+from .models import (
+    DEFAULT_COLOR,
+    NAME_MAX_LENGTH,
+    Household,
+    HouseholdMember,
+    MemberStatus,
+    Role,
+)
 from .permissions import space_of
 
 households_router = Router(auth=django_auth)
@@ -19,6 +29,11 @@ class HouseholdOut(Schema):
     color: str
     role: Role
     member_count: int
+
+
+class HouseholdIn(Schema):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_MAX_LENGTH)]
+    color: Annotated[str, StringConstraints(pattern=r'^#[0-9A-Fa-f]{6}$')] = DEFAULT_COLOR
 
 
 class SpaceOut(Schema):
@@ -51,6 +66,20 @@ def list_households(request: HttpRequest) -> list[HouseholdOut]:
         )
         for m in memberships
     ]
+
+
+@households_router.post('', response={201: HouseholdOut})
+def create_household(request: HttpRequest, payload: HouseholdIn) -> Status:
+    user = request.user
+    assert isinstance(user, User)  # django_auth ya rechazó al anónimo
+    # Sin Dueño el hogar quedaría huérfano: se crean juntos o ninguno
+    with transaction.atomic():
+        household = Household.objects.create(name=payload.name, color=payload.color)
+        HouseholdMember.objects.create(household=household, user=user, role=Role.OWNER)
+    return Status(
+        201,
+        HouseholdOut(id=household.id, name=household.name, color=household.color, role=Role.OWNER, member_count=1),
+    )
 
 
 @space_router.get('', response=SpaceOut)

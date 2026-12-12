@@ -137,3 +137,61 @@ def test_operation_ids_are_unique_across_spaces() -> None:
     ids = [op['operationId'] for methods in schema['paths'].values() for op in methods.values()]
 
     assert len(ids) == len(set(ids))
+
+
+@pytest.mark.django_db
+def test_creating_a_household_makes_the_creator_its_owner(client: Client, ana: User) -> None:
+    client.force_login(ana)
+
+    response = client.post(HOUSEHOLDS_URL, {'name': '  Casa  ', 'color': '#FF8800'}, content_type='application/json')
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body['name'] == 'Casa'
+    assert body['color'] == '#FF8800'
+    assert body['role'] == 'owner'
+    assert body['member_count'] == 1
+    member = HouseholdMember.objects.get(household_id=body['id'])
+    assert (member.user, member.role, member.status) == (ana, Role.OWNER, MemberStatus.ACTIVE)
+    assert client.get(household_url(body['id'])).json()['role'] == 'owner'
+
+
+@pytest.mark.django_db
+def test_a_household_without_color_gets_the_default(client: Client, ana: User) -> None:
+    client.force_login(ana)
+
+    response = client.post(HOUSEHOLDS_URL, {'name': 'Casa'}, content_type='application/json')
+
+    assert response.json()['color'] == '#3DDC84'
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    'payload',
+    [{'name': ''}, {'name': '   '}, {'name': 'x' * 81}, {'name': 'Casa', 'color': 'verde'}, {'name': 'Casa', 'color': '#12345'}, {}],
+)
+def test_rejects_an_invalid_household(client: Client, ana: User, payload: dict[str, str]) -> None:
+    client.force_login(ana)
+
+    response = client.post(HOUSEHOLDS_URL, payload, content_type='application/json')
+
+    assert response.status_code == 422
+    assert not Household.objects.exists()
+
+
+@pytest.mark.django_db
+def test_creating_a_household_requires_a_session(client: Client) -> None:
+    response = client.post(HOUSEHOLDS_URL, {'name': 'Casa'}, content_type='application/json')
+
+    assert response.status_code == 401
+
+
+@pytest.mark.django_db
+def test_creating_a_household_requires_a_csrf_token(ana: User) -> None:
+    client = Client(enforce_csrf_checks=True)
+    client.force_login(ana)
+
+    response = client.post(HOUSEHOLDS_URL, {'name': 'Casa'}, content_type='application/json')
+
+    assert response.status_code == 403
+    assert not Household.objects.exists()
