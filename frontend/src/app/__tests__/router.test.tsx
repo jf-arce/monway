@@ -18,11 +18,11 @@ const me = () => Response.json({ first_name: "Ana", last_name: "Paz", email: EMA
 const ME = "GET /api/users/me"
 const HOUSEHOLDS = "GET /api/households"
 const HOUSEHOLD_ID = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
-const HOUSEHOLD = `GET /api/household/${HOUSEHOLD_ID}`
+const HOUSEHOLD = `GET /api/households/${HOUSEHOLD_ID}`
 const NO_HOUSEHOLDS = () => Response.json([])
 const household = (role = "owner") => () => Response.json({ kind: "household", name: "Casa", role })
 const households = () =>
-  Response.json([{ id: HOUSEHOLD_ID, name: "Casa", icon: "house", color: "#FF8800", role: "owner", member_count: 2 }])
+  Response.json([{ id: HOUSEHOLD_ID, name: "Casa", color: "#FF8800", role: "owner", member_count: 2 }])
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -101,7 +101,7 @@ test("si cerrar sesión falla, avisa y se queda en Inicio", async () => {
   expect(screen.getByRole("heading", { name: "Inicio" })).toBeInTheDocument()
 })
 
-test.each(["/personal/expenses", "/personal/income", "/household/abc/more"])(
+test.each(["/personal/expenses", "/personal/income", "/households/abc/more"])(
   "sin sesión, %s redirige al acceso",
   async (path) => {
     mockFetch({ [`GET ${SESSION}`]: guest })
@@ -117,9 +117,9 @@ test.each([
   ["/personal/transactions", "Movimientos"],
   ["/personal/income", "Ingresos"],
   ["/personal/more", "Más"],
-  [`/household/${HOUSEHOLD_ID}/expenses`, "Gastos"],
-  [`/household/${HOUSEHOLD_ID}/transactions`, "Movimientos"],
-  [`/household/${HOUSEHOLD_ID}/more`, "Más"],
+  [`/households/${HOUSEHOLD_ID}/expenses`, "Gastos"],
+  [`/households/${HOUSEHOLD_ID}/transactions`, "Movimientos"],
+  [`/households/${HOUSEHOLD_ID}/more`, "Más"],
 ])("con sesión, %s muestra su título", async (path, heading) => {
   mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: households, [HOUSEHOLD]: household() })
 
@@ -131,16 +131,16 @@ test.each([
 test("un hogar sin ruta propia lleva a su Inicio", async () => {
   mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: households, [HOUSEHOLD]: household() })
 
-  const router = renderAt(`/household/${HOUSEHOLD_ID}`)
+  const router = renderAt(`/households/${HOUSEHOLD_ID}`)
 
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`/household/${HOUSEHOLD_ID}/home`)
+  expect(router.state.location.pathname).toBe(`/households/${HOUSEHOLD_ID}/home`)
 })
 
 test("Ingresos bajo un hogar redirige a Ingresos de Personal", async () => {
   mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: households, [HOUSEHOLD]: household() })
 
-  const router = renderAt(`/household/${HOUSEHOLD_ID}/income`)
+  const router = renderAt(`/households/${HOUSEHOLD_ID}/income`)
 
   expect(await screen.findByRole("heading", { name: "Ingresos" })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe("/personal/income")
@@ -155,7 +155,7 @@ test("un hogar ajeno muestra el aviso y deja volver a Personal", async () => {
     [HOUSEHOLD]: () => new Response("No encontrado", { status: 404 }),
   })
 
-  const router = renderAt(`/household/${HOUSEHOLD_ID}/home`)
+  const router = renderAt(`/households/${HOUSEHOLD_ID}/home`)
 
   expect(await screen.findByRole("heading", { name: "No encontramos ese hogar" })).toBeInTheDocument()
   await user.click(screen.getByRole("link", { name: "Ir a Personal" }))
@@ -171,7 +171,7 @@ test("si falla la validación del hogar, muestra el error", async () => {
     [HOUSEHOLD]: () => new Response("Error", { status: 500 }),
   })
 
-  renderAt(`/household/${HOUSEHOLD_ID}/home`)
+  renderAt(`/households/${HOUSEHOLD_ID}/home`)
 
   expect(await screen.findByRole("heading", { name: "Algo salió mal" })).toBeInTheDocument()
 })

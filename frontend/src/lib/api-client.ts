@@ -11,7 +11,7 @@ class ApiError extends Error {
   }
 }
 
-const spaceRoot = (space: Space) => (space.kind === "personal" ? "personal" : `household/${space.id}`)
+const spaceRoot = (space: Space) => (space.kind === "personal" ? "personal" : `households/${space.id}`)
 
 // Pedidos a la API de Ninja. Los de allauth van por su propio cliente.
 // Con un espacio, la ruta cuelga de él: sin espacio van `users/me` y `households`

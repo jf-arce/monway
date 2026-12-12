@@ -14,7 +14,7 @@ const PERSONAL: Space = { kind: "personal" }
 
 const householdSpace = (id: string): Space => ({ kind: "household", id })
 
-const spacePrefix = (space: Space) => (space.kind === "personal" ? "/personal" : `/household/${space.id}`)
+const spacePrefix = (space: Space) => (space.kind === "personal" ? "/personal" : `/households/${space.id}`)
 
 const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${section}`
 
@@ -22,7 +22,7 @@ const PERSONAL_HOME = spacePath(PERSONAL, "home")
 
 const isSection = (value: string | undefined): value is Section => SECTIONS.some((section) => section === value)
 
-const SPACE_PATH = /^\/(?:personal|household\/[^/]+)\/([^/]+)/
+const SPACE_PATH = /^\/(?:personal|households\/[^/]+)\/([^/]+)/
 
 // Cambiar de espacio conserva solo la sección: los ids de un espacio no existen en el otro
 function switchSpacePath(pathname: string, target: Space) {
@@ -32,7 +32,7 @@ function switchSpacePath(pathname: string, target: Space) {
 
 const paths = {
   personal: "personal",
-  household: "household/:householdId",
+  household: "households/:householdId",
   auth: {
     login: "/auth/login",
     register: "/auth/register",

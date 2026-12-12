@@ -6,19 +6,19 @@ const CASA = householdSpace("abc")
 
 test("arma la ruta de cada espacio", () => {
   expect(spacePath(PERSONAL, "expenses")).toBe("/personal/expenses")
-  expect(spacePath(CASA, "expenses")).toBe("/household/abc/expenses")
+  expect(spacePath(CASA, "expenses")).toBe("/households/abc/expenses")
 })
 
 test.each([
-  ["/personal/expenses", CASA, "/household/abc/expenses"],
-  ["/personal/expenses/fixed/123", CASA, "/household/abc/expenses"],
-  ["/household/abc/transactions", PERSONAL, "/personal/transactions"],
-  ["/household/abc/expenses", householdSpace("xyz"), "/household/xyz/expenses"],
-  ["/personal/income", CASA, "/household/abc/home"],
-  ["/personal/income/invoices", CASA, "/household/abc/home"],
-  ["/household/abc/more", PERSONAL, "/personal/more"],
-  ["/personal", CASA, "/household/abc/home"],
-  ["/personal/desconocida", CASA, "/household/abc/home"],
+  ["/personal/expenses", CASA, "/households/abc/expenses"],
+  ["/personal/expenses/fixed/123", CASA, "/households/abc/expenses"],
+  ["/households/abc/transactions", PERSONAL, "/personal/transactions"],
+  ["/households/abc/expenses", householdSpace("xyz"), "/households/xyz/expenses"],
+  ["/personal/income", CASA, "/households/abc/home"],
+  ["/personal/income/invoices", CASA, "/households/abc/home"],
+  ["/households/abc/more", PERSONAL, "/personal/more"],
+  ["/personal", CASA, "/households/abc/home"],
+  ["/personal/desconocida", CASA, "/households/abc/home"],
 ])("al cambiar de espacio desde %s hacia %j va a %s", (pathname, target, expected) => {
   expect(switchSpacePath(pathname, target)).toBe(expected)
 })

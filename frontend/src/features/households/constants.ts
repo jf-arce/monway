@@ -1,17 +1,3 @@
-import { Building2, Heart, House, KeyRound, type LucideIcon, Sprout, Tent, TreePine, Users } from "lucide-react"
-import type { Household } from "@/features/households/api/households"
-
-const HOUSEHOLD_ICONS: Record<Household["icon"], LucideIcon> = {
-  house: House,
-  "building-2": Building2,
-  users: Users,
-  heart: Heart,
-  "tree-pine": TreePine,
-  "key-round": KeyRound,
-  tent: Tent,
-  sprout: Sprout,
-}
-
 const DEFAULT_HOUSEHOLD_COLOR = "#3DDC84"
 
 const SPACE_TEXT = {
@@ -31,4 +17,4 @@ const NO_ACCESS = {
   action: "Ir a Personal",
 }
 
-export { DEFAULT_HOUSEHOLD_COLOR, HOUSEHOLD_ICONS, memberCount, NO_ACCESS, SPACE_TEXT }
+export { DEFAULT_HOUSEHOLD_COLOR, memberCount, NO_ACCESS, SPACE_TEXT }

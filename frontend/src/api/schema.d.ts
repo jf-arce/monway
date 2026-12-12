@@ -72,7 +72,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/household/{household_id}": {
+    "/api/households/{household_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -104,11 +104,6 @@ export interface components {
             /** Avatar Url */
             avatar_url: string | null;
         };
-        /**
-         * HouseholdIcon
-         * @enum {string}
-         */
-        HouseholdIcon: "house" | "building-2" | "users" | "heart" | "tree-pine" | "key-round" | "tent" | "sprout";
         /** HouseholdOut */
         HouseholdOut: {
             /**
@@ -118,7 +113,6 @@ export interface components {
             id: string;
             /** Name */
             name: string;
-            icon: components["schemas"]["HouseholdIcon"];
             /** Color */
             color: string;
             role: components["schemas"]["Role"];

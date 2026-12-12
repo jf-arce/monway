@@ -16,8 +16,8 @@ const session = () => Response.json({ data: { user: { email: "ana@example.com" }
 const me = () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null })
 const list = () =>
   Response.json([
-    { id: CAMPO, name: "Campo", icon: "tent", color: "#112233", role: "viewer", member_count: 1 },
-    { id: CASA, name: "Casa", icon: "house", color: "#FF8800", role: "owner", member_count: 3 },
+    { id: CAMPO, name: "Campo", color: "#112233", role: "viewer", member_count: 1 },
+    { id: CASA, name: "Casa", color: "#FF8800", role: "owner", member_count: 3 },
   ])
 const space = (role: string) => () => Response.json({ kind: "household", name: "Casa", role })
 
@@ -26,8 +26,8 @@ function setup(responses: Record<string, () => Response> = {}) {
     "GET /_allauth/browser/v1/auth/session": session,
     "GET /api/users/me": me,
     "GET /api/households": list,
-    [`GET /api/household/${CASA}`]: space("owner"),
-    [`GET /api/household/${CAMPO}`]: space("viewer"),
+    [`GET /api/households/${CASA}`]: space("owner"),
+    [`GET /api/households/${CAMPO}`]: space("viewer"),
     ...responses,
   })
 }
@@ -70,8 +70,8 @@ test("elegir un hogar conserva la sección", async () => {
   await user.click(await screen.findByRole("button", { name: "Espacio activo: Personal" }))
   await user.click(await screen.findByRole("menuitemradio", { name: /Casa/ }))
 
-  expect(await screen.findByRole("button", { name: "Espacio activo: Hogar · Casa" })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`/household/${CASA}/expenses`)
+  expect(await screen.findByRole("button", { name: "Espacio activo: Casa" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/expenses`)
 })
 
 test("pasar de Ingresos a un hogar lleva a su Inicio", async () => {
@@ -83,27 +83,27 @@ test("pasar de Ingresos a un hogar lleva a su Inicio", async () => {
   await user.click(await screen.findByRole("menuitemradio", { name: /Casa/ }))
 
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`/household/${CASA}/home`)
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/home`)
 })
 
 test("pasar de un hogar a otro cambia la URL", async () => {
   const user = userEvent.setup()
   setup()
-  const router = renderAt(`/household/${CASA}/transactions`)
+  const router = renderAt(`/households/${CASA}/transactions`)
 
-  await user.click(await screen.findByRole("button", { name: "Espacio activo: Hogar · Casa" }))
+  await user.click(await screen.findByRole("button", { name: "Espacio activo: Casa" }))
   await user.click(await screen.findByRole("menuitemradio", { name: /Campo/ }))
 
-  expect(await screen.findByRole("button", { name: "Espacio activo: Hogar · Campo" })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`/household/${CAMPO}/transactions`)
+  expect(await screen.findByRole("button", { name: "Espacio activo: Campo" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`/households/${CAMPO}/transactions`)
 })
 
 test("volver a Personal desde un hogar", async () => {
   const user = userEvent.setup()
   setup()
-  const router = renderAt(`/household/${CASA}/expenses`)
+  const router = renderAt(`/households/${CASA}/expenses`)
 
-  await user.click(await screen.findByRole("button", { name: "Espacio activo: Hogar · Casa" }))
+  await user.click(await screen.findByRole("button", { name: "Espacio activo: Casa" }))
   await user.click(await screen.findByRole("menuitemradio", { name: /Personal/ }))
 
   expect(await screen.findByRole("button", { name: "Espacio activo: Personal" })).toBeInTheDocument()
@@ -139,7 +139,7 @@ test("si falla la lista de hogares, ofrece reintentar y sigue en el espacio actu
 
 test("con rol de solo lectura no aparece Cargar gasto", async () => {
   setup()
-  renderAt(`/household/${CAMPO}/home`)
+  renderAt(`/households/${CAMPO}/home`)
 
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "Cargar gasto" })).not.toBeInTheDocument()
@@ -148,7 +148,7 @@ test("con rol de solo lectura no aparece Cargar gasto", async () => {
 test("en celular, solo lectura tampoco ve el botón de cargar", async () => {
   setViewportWidth(MOBILE_WIDTH)
   setup()
-  renderAt(`/household/${CAMPO}/home`)
+  renderAt(`/households/${CAMPO}/home`)
 
   expect(await screen.findByRole("navigation", { name: "Principal" })).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "Cargar gasto" })).not.toBeInTheDocument()
@@ -156,14 +156,14 @@ test("en celular, solo lectura tampoco ve el botón de cargar", async () => {
 
 test("el dueño sí ve Cargar gasto", async () => {
   setup()
-  renderAt(`/household/${CASA}/home`)
+  renderAt(`/households/${CASA}/home`)
 
   expect(await screen.findByRole("button", { name: "Cargar gasto" })).toBeInTheDocument()
 })
 
 test("la navegación de un hogar tiene Movimientos y no Ingresos", async () => {
   setup()
-  renderAt(`/household/${CASA}/home`)
+  renderAt(`/households/${CASA}/home`)
 
   expect(await screen.findByRole("link", { name: "Movimientos" })).toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Ingresos" })).not.toBeInTheDocument()
