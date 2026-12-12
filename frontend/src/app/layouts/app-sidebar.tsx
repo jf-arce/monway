@@ -2,7 +2,7 @@ import { Plus } from "lucide-react"
 import { AccountMenu } from "@/app/layouts/account-menu"
 import { NavMain } from "@/app/layouts/nav-main"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
-import { HOUSEHOLD_BAND_CLASS, householdLine } from "@/app/layouts/space-band"
+import { HOUSEHOLD_BAND_CLASS } from "@/app/layouts/space-band"
 import { SpaceSwitcher } from "@/app/layouts/space-switcher"
 import { useActiveHousehold } from "@/app/layouts/use-active-household"
 import { Logo } from "@/components/logo"
@@ -28,10 +28,7 @@ function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader
-        className={cn(household && HOUSEHOLD_BAND_CLASS, "group-data-[collapsible=icon]:border-b-0")}
-        style={householdLine(household)}
-      >
+      <SidebarHeader className={cn(household && HOUSEHOLD_BAND_CLASS)}>
         <div className="flex items-center justify-between group-data-[collapsible=icon]:justify-center">
           <Logo className="ml-2 w-28 group-data-[collapsible=icon]:hidden" />
           <SidebarTrigger aria-label={open ? NAV_TEXT.collapse : NAV_TEXT.expand} />

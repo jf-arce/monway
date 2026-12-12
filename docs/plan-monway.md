@@ -112,7 +112,7 @@ Esta sección es nueva: reúne las decisiones de uso que se tomaron al diseñar 
 - En modo Hogar la barra superior se tiñe de verde profundo para que se note dónde se está.
 - Si el usuario no pertenece a un hogar, el chip dice "Personal" y el menú solo ofrece **Crear hogar** (al final de todos los menús, separado de la lista): nombre y color, con colores sugeridos, selector libre y vista previa. Quien lo crea queda como Dueño.
 - La app arranca en **Personal**, para no compartir algo por error (decidido, ver [apartado 17](#17-decisiones-pendientes)).
-- **Cada hogar tiene nombre y color propios**, y su avatar es la inicial del nombre sobre ese color, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar y en una línea de la barra, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni la letra sean la única señal. Personal usa una "P" sobre un color neutro, para no repetir la foto de la cuenta, que ya está en el menú de cuenta.
+- **Cada hogar tiene nombre y color propios**, y su avatar es la inicial del nombre sobre ese color, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni la letra sean la única señal. Personal usa una "P" sobre un color neutro, para no repetir la foto de la cuenta, que ya está en el menú de cuenta.
 
 ### 3.2 Menú de cuenta (avatar)
 
