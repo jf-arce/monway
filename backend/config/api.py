@@ -24,7 +24,7 @@ api.add_router("/households", households_router)
 # Cada app de funcionalidad define un solo Router y se monta en los dos espacios.
 api.add_router("/personal", space_router, auth=PersonalAuth(), url_name_prefix="personal_")
 api.add_router(
-    "/household/{uuid:household_id}", space_router, auth=HouseholdAuth(), url_name_prefix="household_"
+    "/households/{uuid:household_id}", space_router, auth=HouseholdAuth(), url_name_prefix="household_"
 )
 
 

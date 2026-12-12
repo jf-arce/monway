@@ -84,7 +84,7 @@ def create_note(request: HttpRequest) -> dict[str, str]:
 
 test_api.add_router('/personal', test_router, auth=PersonalAuth(), url_name_prefix='personal_')
 test_api.add_router(
-    '/household/{uuid:household_id}', test_router, auth=HouseholdAuth(), url_name_prefix='household_'
+    '/households/{uuid:household_id}', test_router, auth=HouseholdAuth(), url_name_prefix='household_'
 )
 urlpatterns = [path('api/', test_api.urls)]
 
@@ -99,4 +99,4 @@ def test_writes_without_a_csrf_token_get_403() -> None:
     client.force_login(ana)
 
     assert client.post('/api/personal/notes').status_code == 403
-    assert client.post(f'/api/household/{casa.id}/notes').status_code == 403
+    assert client.post(f'/api/households/{casa.id}/notes').status_code == 403

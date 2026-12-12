@@ -13,7 +13,7 @@ PERSONAL_URL = '/api/personal'
 
 def household_url(household: Household | str) -> str:
     household_id = household.id if isinstance(household, Household) else household
-    return f'/api/household/{household_id}'
+    return f'/api/households/{household_id}'
 
 
 @pytest.fixture
