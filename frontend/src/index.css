@@ -14,7 +14,6 @@
     --color-sidebar-accent: var(--sidebar-accent);
     --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
-    --color-space-band: var(--space-band);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar: var(--sidebar);
     --color-chart-5: var(--chart-5);
@@ -75,7 +74,6 @@
     --chart-5: oklch(0.269 0 0);
     --radius: 0.875rem;
     /* Altura de inputs, botones, selects y similares */
-    --space-band: #0C1F15;
     --input-button-height: 2.5rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -120,7 +118,6 @@
     --sidebar: #161616;
     --sidebar-foreground: #F4F4F4;
     --sidebar-primary: #3DDC84;
-    --space-band: #0C1F15;
     --sidebar-primary-foreground: #06150C;
     --sidebar-accent: #1F1F1F;
     --sidebar-accent-foreground: #F4F4F4;

@@ -109,7 +109,7 @@ Esta sección es nueva: reúne las decisiones de uso que se tomaron al diseñar 
 - El espacio (**Personal** o el nombre del hogar, por ejemplo **Casa**) se elige **una sola vez, arriba y siempre visible**: un chip a la izquierda de la barra superior en el celular, y un botón debajo del logo en la barra lateral en escritorio.
 - Al tocarlo se abre un menú con Personal ("Solo vos") y cada hogar de la persona ("N miembros · gastos compartidos").
 - **Ningún formulario ni filtro repite el selector de espacio.** Todo lo que se carga va al espacio activo. Al guardar, el aviso lo confirma: «Guardado en Personal».
-- En modo Hogar la barra superior se tiñe de verde profundo para que se note dónde se está.
+- En modo Hogar se nota dónde se está por el nombre y el avatar del selector, sin teñir la barra.
 - Si el usuario no pertenece a un hogar, el chip dice "Personal" y el menú solo ofrece **Crear hogar** (al final de todos los menús, separado de la lista): nombre y color, con colores sugeridos, selector libre y vista previa. Quien lo crea queda como Dueño.
 - La app arranca en **Personal**, para no compartir algo por error (decidido, ver [apartado 17](#17-decisiones-pendientes)).
 - **Cada hogar tiene nombre y color propios**, y su avatar es la inicial del nombre sobre ese color, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni la letra sean la única señal. Personal usa una "P" sobre un color neutro, para no repetir la foto de la cuenta, que ya está en el menú de cuenta.
@@ -530,7 +530,6 @@ El diseño es oscuro y en verde, negro y blanco. La hoja **Componentes** del lie
 | Verde claro para texto sobre verde profundo | `#CFE8D9` |
 | Atención (ámbar, solo para avisos y vencimientos) | `#F0A020` |
 | Error o vencido (rojo suave) | texto `#FF8A8A`, borde y fondo con `#FF6B6B` al 35 % y 8 % |
-| Banda del espacio Hogar | `#0C1F15` con borde `#1E5C3B` |
 
 ### Tipografía
 
@@ -1026,7 +1025,7 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 | Aumentos y proyección | V2, sin diseño | V2, **con diseño** en Resumen |
 | Estados | No contemplados | Vacío, cargando, error, sin conexión (con cola), guardado, borrar y vencido |
 | Tipografía | Plus Jakarta Sans | **Geist** |
-| Colores | Seis valores | Se suman el nivel elevado `#1F1F1F`, el rojo suave y la banda del Hogar |
+| Colores | Seis valores | Se suman el nivel elevado `#1F1F1F` y el rojo suave |
 | Medidas | Radio 20–24 px | Tarjetas **24 px**; márgenes 20 px; botones desde 44 px; texto desde 12 px |
 | Etapas | Diseño → Base → V1 → V2 → V3 | Diseño de V1 **terminado**; V1 se divide en **1A y 1B** (propuesta); hitos 0 a 12 con criterios de «listo» |
 | Tecnología | v2.0: Next.js, Supabase, Vercel | **Vite + React + React Router + TanStack Query** (frontend) y **Django + Django Ninja + django-allauth** (backend), con **Neon**, **Cloudflare R2** y **Railway** |
