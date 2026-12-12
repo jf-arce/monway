@@ -16,6 +16,13 @@ const guest = () => Response.json({}, { status: 401 })
 const member = () => Response.json({ data: { user: { email: EMAIL } } })
 const me = () => Response.json({ first_name: "Ana", last_name: "Paz", email: EMAIL, avatar_url: null })
 const ME = "GET /api/users/me"
+const HOUSEHOLDS = "GET /api/households"
+const HOUSEHOLD_ID = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
+const HOUSEHOLD = `GET /api/household/${HOUSEHOLD_ID}`
+const NO_HOUSEHOLDS = () => Response.json([])
+const household = (role = "owner") => () => Response.json({ kind: "household", name: "Casa", role })
+const households = () =>
+  Response.json([{ id: HOUSEHOLD_ID, name: "Casa", icon: "house", color: "#FF8800", role: "owner", member_count: 2 }])
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -23,11 +30,13 @@ afterEach(() => {
 })
 
 function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={createMemoryRouter(routes, { initialEntries: [path] })} />
+      <RouterProvider router={router} />
     </QueryClientProvider>,
   )
+  return router
 }
 
 test.each([
@@ -42,12 +51,13 @@ test.each([
   expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
 })
 
-test.each(["/", "/auth/login"])("con sesión, %s muestra Inicio", async (path) => {
-  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me })
+test.each(["/", "/auth/login", "/personal"])("con sesión, %s lleva a Inicio de Personal", async (path) => {
+  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: NO_HOUSEHOLDS })
 
-  renderAt(path)
+  const router = renderAt(path)
 
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/personal/home")
   expect(screen.getByText(EMAIL)).toBeInTheDocument()
 })
 
@@ -61,6 +71,7 @@ test("cerrar sesión vuelve al acceso", async () => {
   let session = member
   mockFetch({
     [ME]: me,
+    [HOUSEHOLDS]: NO_HOUSEHOLDS,
     [`GET ${SESSION}`]: () => session(),
     [`DELETE ${SESSION}`]: () => {
       session = guest
@@ -78,6 +89,7 @@ test("si cerrar sesión falla, avisa y se queda en Inicio", async () => {
   const user = userEvent.setup()
   mockFetch({
     [ME]: me,
+    [HOUSEHOLDS]: NO_HOUSEHOLDS,
     [`GET ${SESSION}`]: member,
     [`DELETE ${SESSION}`]: () => new Response("Error", { status: 500 }),
   })
@@ -89,24 +101,87 @@ test("si cerrar sesión falla, avisa y se queda en Inicio", async () => {
   expect(screen.getByRole("heading", { name: "Inicio" })).toBeInTheDocument()
 })
 
-test.each(["/expenses", "/income", "/more"])("sin sesión, %s redirige al acceso", async (path) => {
-  mockFetch({ [`GET ${SESSION}`]: guest })
+test.each(["/personal/expenses", "/personal/income", "/household/abc/more"])(
+  "sin sesión, %s redirige al acceso",
+  async (path) => {
+    mockFetch({ [`GET ${SESSION}`]: guest })
 
-  renderAt(path)
+    renderAt(path)
 
-  expect(await screen.findByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument()
-})
+    expect(await screen.findByRole("heading", { name: "Hola de nuevo" })).toBeInTheDocument()
+  },
+)
 
 test.each([
-  ["/expenses", "Gastos"],
-  ["/income", "Ingresos"],
-  ["/more", "Más"],
+  ["/personal/expenses", "Gastos"],
+  ["/personal/transactions", "Movimientos"],
+  ["/personal/income", "Ingresos"],
+  ["/personal/more", "Más"],
+  [`/household/${HOUSEHOLD_ID}/expenses`, "Gastos"],
+  [`/household/${HOUSEHOLD_ID}/transactions`, "Movimientos"],
+  [`/household/${HOUSEHOLD_ID}/more`, "Más"],
 ])("con sesión, %s muestra su título", async (path, heading) => {
-  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me })
+  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: households, [HOUSEHOLD]: household() })
 
   renderAt(path)
 
   expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument()
+})
+
+test("un hogar sin ruta propia lleva a su Inicio", async () => {
+  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: households, [HOUSEHOLD]: household() })
+
+  const router = renderAt(`/household/${HOUSEHOLD_ID}`)
+
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`/household/${HOUSEHOLD_ID}/home`)
+})
+
+test("Ingresos bajo un hogar redirige a Ingresos de Personal", async () => {
+  mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: households, [HOUSEHOLD]: household() })
+
+  const router = renderAt(`/household/${HOUSEHOLD_ID}/income`)
+
+  expect(await screen.findByRole("heading", { name: "Ingresos" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/personal/income")
+})
+
+test("un hogar ajeno muestra el aviso y deja volver a Personal", async () => {
+  const user = userEvent.setup()
+  mockFetch({
+    [`GET ${SESSION}`]: member,
+    [ME]: me,
+    [HOUSEHOLDS]: NO_HOUSEHOLDS,
+    [HOUSEHOLD]: () => new Response("No encontrado", { status: 404 }),
+  })
+
+  const router = renderAt(`/household/${HOUSEHOLD_ID}/home`)
+
+  expect(await screen.findByRole("heading", { name: "No encontramos ese hogar" })).toBeInTheDocument()
+  await user.click(screen.getByRole("link", { name: "Ir a Personal" }))
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/personal/home")
+})
+
+test("si falla la validación del hogar, muestra el error", async () => {
+  mockFetch({
+    [`GET ${SESSION}`]: member,
+    [ME]: me,
+    [HOUSEHOLDS]: households,
+    [HOUSEHOLD]: () => new Response("Error", { status: 500 }),
+  })
+
+  renderAt(`/household/${HOUSEHOLD_ID}/home`)
+
+  expect(await screen.findByRole("heading", { name: "Algo salió mal" })).toBeInTheDocument()
+})
+
+test.each(["/expenses", "/income", "/home"])("la ruta vieja %s da página no encontrada", async (path) => {
+  mockFetch({ [`GET ${SESSION}`]: member })
+
+  renderAt(path)
+
+  expect(await screen.findByRole("heading", { name: "No encontramos esa página" })).toBeInTheDocument()
 })
 
 test("una ruta inexistente muestra la página no encontrada", async () => {

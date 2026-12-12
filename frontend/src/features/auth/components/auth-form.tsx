@@ -4,7 +4,7 @@ import { login, sessionQuery, signup } from "@/features/auth/api/auth-api"
 import { GoogleSignIn } from "@/features/auth/components/google-sign-in"
 import { LoginForm } from "@/features/auth/components/login-form"
 import { SignupForm } from "@/features/auth/components/signup-form"
-import { paths } from "@/config/paths"
+import { PERSONAL_HOME, paths } from "@/config/paths"
 import { AuthHeader } from "./auth-header"
 
 function AuthForm() {
@@ -15,7 +15,7 @@ function AuthForm() {
   async function enter() {
     // Se descarta la sesión guardada para que el loader la vuelva a pedir
     queryClient.removeQueries({ queryKey: sessionQuery.queryKey })
-    await navigate(paths.home)
+    await navigate(PERSONAL_HOME)
   }
 
   const loginMutation = useMutation({ mutationFn: login, onSuccess: enter })

@@ -1,15 +1,19 @@
-import { createBrowserRouter, replace, type RouteObject } from "react-router"
+import { createBrowserRouter, type LoaderFunctionArgs, redirect, replace, type RouteObject } from "react-router"
 import { AppLayout } from "@/app/layouts/app-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
 import { ExpensesPage } from "@/app/pages/expenses"
 import { HomePage } from "@/app/pages/home"
+import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
 import { IncomePage } from "@/app/pages/income"
 import { MorePage } from "@/app/pages/more"
 import { NotFoundPage } from "@/app/pages/not-found"
 import { RouteErrorPage } from "@/app/pages/route-error"
-import { paths } from "@/config/paths"
+import { TransactionsPage } from "@/app/pages/transactions"
+import { PERSONAL, PERSONAL_HOME, householdSpace, paths, spacePath } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
+import { spaceQuery } from "@/features/households/api/households"
+import { ApiError } from "@/lib/api-client"
 import { queryClient } from "@/lib/query-client"
 
 // "static": usa la sesión en caché y solo la pide si no está
@@ -26,9 +30,27 @@ async function requireSession() {
 async function requireGuest() {
   // Si el servidor no responde, igual se muestra el formulario
   const user = await getCachedSession().catch(() => null)
-  if (user) throw replace(paths.home)
+  if (user) throw replace(PERSONAL_HOME)
   return null
 }
+
+const toSpaceHome = ({ params }: LoaderFunctionArgs) =>
+  redirect(spacePath(params.householdId ? householdSpace(params.householdId) : PERSONAL, "home"))
+
+// Los loaders corren en paralelo, así que este no puede suponer que la sesión ya se validó
+async function householdLoader({ params }: LoaderFunctionArgs): Promise<HouseholdAccess> {
+  await requireSession()
+  try {
+    await queryClient.query(spaceQuery(householdSpace(params.householdId ?? "")))
+    return { hasAccess: true }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return { hasAccess: false }
+    throw error
+  }
+}
+
+const incomeInPersonal = ({ params }: LoaderFunctionArgs) =>
+  redirect([spacePath(PERSONAL, "income"), params["*"]].filter(Boolean).join("/"))
 
 const routes: RouteObject[] = [
   {
@@ -39,12 +61,33 @@ const routes: RouteObject[] = [
         Component: AppLayout,
         loader: requireSession,
         children: [
-          { path: paths.home, Component: HomePage },
-          { path: paths.expenses, Component: ExpensesPage },
-          { path: paths.income, Component: IncomePage },
-          { path: paths.more, Component: MorePage },
+          {
+            path: paths.personal,
+            children: [
+              { index: true, loader: toSpaceHome },
+              { path: "home", Component: HomePage },
+              { path: "expenses", Component: ExpensesPage },
+              { path: "transactions", Component: TransactionsPage },
+              { path: "income", Component: IncomePage },
+              { path: "more", Component: MorePage },
+            ],
+          },
+          {
+            path: paths.household,
+            loader: householdLoader,
+            Component: HouseholdGate,
+            children: [
+              { index: true, loader: toSpaceHome },
+              { path: "home", Component: HomePage },
+              { path: "expenses", Component: ExpensesPage },
+              { path: "transactions", Component: TransactionsPage },
+              { path: "income/*", loader: incomeInPersonal },
+              { path: "more", Component: MorePage },
+            ],
+          },
         ],
       },
+      { index: true, loader: toSpaceHome },
       {
         Component: AuthLayout,
         loader: requireGuest,

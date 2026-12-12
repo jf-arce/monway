@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react"
 import { AccountMenu } from "@/app/layouts/account-menu"
 import { NavMain } from "@/app/layouts/nav-main"
+import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 import { SpaceSwitcher } from "@/app/layouts/space-switcher"
 import { Logo } from "@/components/logo"
 import {
@@ -19,6 +20,7 @@ import { NAV_TEXT } from "@/config/navigation"
 
 function AppSidebar() {
   const { open } = useSidebar()
+  const canAddExpense = useCanAddExpense()
 
   return (
     <Sidebar collapsible="icon">
@@ -30,19 +32,21 @@ function AppSidebar() {
         <SpaceSwitcher className="group-data-[collapsible=icon]:hidden" />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip={NAV_TEXT.addExpense}
-                className="justify-center bg-primary font-medium text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground"
-              >
-                <Plus />
-                <span>{NAV_TEXT.addExpense}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
+        {canAddExpense && (
+          <SidebarGroup>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={NAV_TEXT.addExpense}
+                  className="justify-center bg-primary font-medium text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground"
+                >
+                  <Plus />
+                  <span>{NAV_TEXT.addExpense}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        )}
         <SidebarGroup>
           <NavMain />
         </SidebarGroup>

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { afterEach, expect, test, vi } from "vitest"
-import { paths } from "@/config/paths"
+import { PERSONAL_HOME, paths } from "@/config/paths"
 import { AuthForm } from "@/features/auth/components/auth-form"
 import { ERRORS, SERVER_ERRORS } from "@/features/auth/constants"
 import { mockFetch } from "@/testing/mock-fetch"
@@ -19,7 +19,7 @@ afterEach(() => {
 function renderAt(path: string) {
   const router = createMemoryRouter(
     [
-      { path: paths.home, element: null },
+      { path: PERSONAL_HOME, element: null },
       { path: "*", Component: AuthForm },
     ],
     { initialEntries: [path] },
@@ -79,7 +79,7 @@ test("un login correcto lleva a Inicio", async () => {
 
   const router = await submitLogin()
 
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe(paths.home))
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(PERSONAL_HOME))
 })
 
 test.each([
