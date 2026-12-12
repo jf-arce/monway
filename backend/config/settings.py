@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     # Local apps
     'apps.users',
+    'apps.households',
 ]
 
 AUTH_USER_MODEL = 'users.User'
