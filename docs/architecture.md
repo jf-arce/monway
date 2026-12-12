@@ -2,9 +2,9 @@
 
 ## Estado actual
 
-Del frontend está el acceso (registro, login, Google y cierre de sesión) y la estructura de la app (sidebar en escritorio, barras en el celular y menú de cuenta), con Inicio, Gastos, Ingresos y Más todavía vacías. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
+Del frontend está el acceso (registro, login, Google y cierre de sesión), la estructura de la app (sidebar en escritorio, barras en el celular y menú de cuenta) y el espacio activo en la ruta, con su selector. Inicio, Gastos, Movimientos, Ingresos y Más siguen vacías. Lo que falta del acceso está en [auth.md](auth.md#lo-que-falta).
 
-Del backend está la base: el proyecto, el usuario propio, `/api/health`, `/api/users/me`, django-allauth configurado (headless) y SQLite en local. Postgres, el resto de la API y el deploy todavía son lo previsto.
+Del backend está la base: el proyecto, el usuario propio, `/api/health`, `/api/users/me`, django-allauth configurado (headless) y SQLite en local, más los hogares con sus miembros y la capa de permisos por espacio (`apps/households`). Los hogares se crean desde el admin hasta el Hito 3. Postgres, el resto de la API y el deploy todavía son lo previsto.
 
 Del stack del frontend, `zustand` está instalado pero no se usa. date-fns, `vite-plugin-pwa`, Dexie y Playwright todavía no se instalaron.
 
@@ -28,8 +28,8 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 - **Contrato:** los tipos del frontend se generan desde el OpenAPI del backend con `npm run api:gen`, que escribe `frontend/src/api/schema.d.ts`. Se corre a mano cada vez que cambia la API, con el backend levantado, y el archivo se commitea. Los pedidos van por `lib/api-client.ts`. `package.json` fuerza con `overrides` que openapi-typescript use el TypeScript del proyecto, porque su `peerDependency` todavía pide la 5. Los tipos de la API no se escriben a mano, salvo los de allauth (`features/auth/api/allauth-client.ts`), que no está en el OpenAPI de Ninja.
 - **Sesión:** cookie de sesión con CSRF en el navegador, token en Capacitor. CORS limitado al dominio de la app. El detalle está en [auth.md](auth.md).
-- **Permisos:** toda consulta pasa por `scoped_queryset(user, space)` y los roles los decide solo `require_role`. El espacio va en la URL, no en un encabezado ni en el estado del cliente: `/personal/...` y `/household/:householdId/...` en el frontend, y los mismos prefijos bajo `/api` (detalle en el punto siguiente).
-- **Rutas por espacio:** el backend valida el espacio en cada pedido y responde 404 si el hogar no existe, es ajeno o la membresía no está activa. Lo que no depende de un espacio (`/api/users/me`, `/api/households`) va sin prefijo. Ingresos y medios de pago existen solo en Personal: abiertos bajo un hogar, el frontend redirige a la misma pantalla en Personal. Una persona puede pertenecer a varios hogares, con un rol distinto en cada uno.
+- **Permisos:** toda consulta pasa por `scoped_queryset(queryset, space)` y los roles los decide solo `require_role(space, min_role)`, las dos en `apps/households/permissions.py`. El espacio va en la URL, no en un encabezado ni en el estado del cliente: `/personal/...` y `/household/:householdId/...` en el frontend, y los mismos prefijos bajo `/api` (detalle en el punto siguiente).
+- **Rutas por espacio:** `PersonalAuth` y `HouseholdAuth` (extienden `SessionAuth` de Ninja, así que conservan el 401 y el CSRF) validan el espacio en cada pedido y dejan un `Space` (usuario, hogar y rol) en `request.auth`. Responden 404 si el hogar no existe, es ajeno o la membresía no está activa. Cada app define un solo `Router` y `config/api.py` lo monta en `/personal` y en `/household/{uuid}` (solo en `/personal` si corresponde), con `url_name_prefix` distinto en cada montaje y `operationId` con el prefijo del espacio. `GET /api/personal` y `GET /api/household/{uuid}` devuelven el espacio activo (`kind`, `name`, `role`) y el frontend los usa para validar el acceso. Lo que no depende de un espacio (`/api/users/me`, `GET /api/households` con los hogares de la persona) va sin prefijo. Ingresos y medios de pago existen solo en Personal: abiertos bajo un hogar, el frontend redirige a la misma pantalla en Personal. Una persona puede pertenecer a varios hogares, con un rol distinto en cada uno.
 - **Cálculos del mes:** viven en `backend/apps/calculations`, única fuente para Inicio, Resumen y Excel.
 - **Archivos:** bucket privado. Se suben y se leen con URLs firmadas, sin pasar por el servidor.
 - **Sin conexión:** las escrituras van a una cola en IndexedDB con un `client_id` generado en el cliente. El backend ignora los repetidos.
@@ -78,7 +78,8 @@ Dentro de una feature se crean solo las carpetas que se usan: `components/`, `ho
 - No hay ciclos. ESLint controla estas tres reglas.
 - Sin archivos índice que reexporten: se importa el archivo directo.
 - Archivos y carpetas en kebab-case, exports con nombre.
-- Las URL van en inglés y se escriben en `config/paths.ts`. Las rutas se declaran en `app/router.tsx`.
+- Las URL van en inglés y se escriben en `config/paths.ts`, que define el tipo `Space` y arma las rutas de cada uno. Las rutas se declaran en `app/router.tsx`.
+- El espacio activo sale de la URL (`hooks/use-space.ts`), sin Zustand ni `localStorage`. `apiGet` recibe un `Space` y arma el prefijo, y las claves de TanStack Query lo incluyen para que los datos de un espacio no se mezclen con los de otro. Cambiar de espacio conserva solo la sección (`switchSpacePath`). El loader de un hogar pide `spaceQuery` y, si da 404, el layout muestra "No encontramos ese hogar" en lugar de la pantalla.
 - Sin valores hardcodeados: los textos visibles, números y strings con significado van en constantes con nombre. Si son de una feature, en `features/<nombre>/constants.ts`; si los usa más de una, en `config/`. Las clases de Tailwind no cuentan.
 - Zustand es para estado del cliente. Lo que viene del servidor va en TanStack Query.
 - Zod valida formularios y variables de entorno. No redefine las respuestas de la API, que se tipan con lo generado desde OpenAPI.

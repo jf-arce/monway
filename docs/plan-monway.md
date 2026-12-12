@@ -688,8 +688,8 @@ Borrador listo para pasar a modelos de Django. Los nombres son lógicos: Django 
 | Tabla | Campos principales |
 |---|---|
 | `profiles` (usuario) | `id` (modelo de usuario propio de Django, con `email` único), `name`, `email`, `fiscal_status` (`monotributo`, `dependencia`, `ri`, `none`…), `base_currency`, `onboarding` (jsonb: pasos hechos, salteados) |
-| `households` | `name`, `owner_id` |
-| `household_members` | `household_id`, `user_id`, `role` (`owner`, `admin`, `member`, `viewer`), `status` (`pending`, `active`), `joined_at` |
+| `households` | `name`, `icon` (clave de una lista corta de íconos de lucide), `color` (`#RRGGBB`). Sin `owner_id`: el dueño es el miembro con rol `owner`. La foto se suma cuando exista la subida a R2 |
+| `household_members` | `household_id`, `user_id`, `role` (`owner`, `admin`, `member`, `viewer`), `status` (`pending`, `active`), `joined_at`. Único por hogar y usuario (se puede estar en varios hogares) y un solo `owner` por hogar |
 | `household_invites` | `household_id`, `channel` (`email`, `link`, `qr`), `email`, `token_hash`, `role`, `expires_at` (+48 h), `used_at`, `status` (`open`, `accepted`, `approved`, `rejected`, `expired`) |
 
 ### Medios y categorías
@@ -745,8 +745,8 @@ Son funciones de Python en `backend/calculos` que usan consultas agregadas de Po
 
 ## 11. Seguridad y privacidad
 
-- **Una sola capa de permisos en el backend.** Ninguna consulta toca los datos sin pasar por `scoped_queryset(user, space)`, que filtra por usuario o por hogar. Lo personal (`household_id` vacío) solo lo lee y escribe su dueño. Ni el dueño del hogar puede leer el espacio Personal de otra persona. Más adelante se puede sumar Row Level Security de Postgres como segunda barrera.
-- **Políticas del hogar** por rol según la tabla del apartado 2: ver (todos), cargar (owner, admin, member), editar o borrar ajeno (owner, admin), invitar (owner, admin), aprobar y cambiar roles (owner). Una función `require_role(user, household, min_role)` centraliza la regla y es la única que decide.
+- **Una sola capa de permisos en el backend.** Ninguna consulta toca los datos sin pasar por `scoped_queryset(queryset, space)`, que filtra por usuario o por hogar (`space` ya lleva al usuario). Lo personal (`household_id` vacío) solo lo lee y escribe su dueño. Ni el dueño del hogar puede leer el espacio Personal de otra persona. Más adelante se puede sumar Row Level Security de Postgres como segunda barrera.
+- **Políticas del hogar** por rol según la tabla del apartado 2: ver (todos), cargar (owner, admin, member), editar o borrar ajeno (owner, admin), invitar (owner, admin), aprobar y cambiar roles (owner). Una función `require_role(space, min_role)` centraliza la regla y es la única que decide.
 - **Pasar a Hogar** corre en una operación de la API que verifica que el gasto sea del usuario y que sea miembro con permiso de carga.
 - **Comprobantes** en un bucket privado de R2, con subida y lectura mediante URLs firmadas de corta vida, ruta que incluye el id del dueño, validación del tipo de archivo e imágenes comprimidas antes de subir (apartado 9).
 - **Nada de datos sensibles:** sin números completos de tarjeta, códigos de seguridad ni claves bancarias. Un campo `last4` de 4 dígitos como máximo.
