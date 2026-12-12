@@ -76,6 +76,7 @@ Primero es para uso propio, pero está preparada para sumar a la familia.
 | **Hogar** | Gastos compartidos y quién pagó cada uno | Los miembros, según su rol |
 
 - Se puede usar la app sin pertenecer a un hogar. En ese caso no aparece el chip de espacio con opciones: solo Mío.
+- **Se puede pertenecer a más de un hogar**, con un rol distinto en cada uno y sin límite. Hay dos tipos de espacio, pero el menú lista Mío y todos los hogares de la persona.
 - **Ingresos, facturas, monotributo y medios de pago son siempre personales.** No existen en el espacio Hogar.
 - Un gasto cargado en Mío se puede pasar al Hogar con **Pasar a Hogar** (en el detalle del movimiento).
 
@@ -106,11 +107,12 @@ Esta sección es nueva: reúne las decisiones de uso que se tomaron al diseñar 
 ### 3.1 El espacio es un control global
 
 - El espacio (**Mío** o **Hogar · Casa**) se elige **una sola vez, arriba y siempre visible**: un chip a la izquierda de la barra superior en el celular, y un botón debajo del logo en la barra lateral en escritorio.
-- Al tocarlo se abre un menú con los dos espacios (Mío "Solo vos"; Hogar "N miembros · gastos compartidos").
+- Al tocarlo se abre un menú con Mío ("Solo vos") y cada hogar de la persona ("N miembros · gastos compartidos").
 - **Ningún formulario ni filtro repite el selector de espacio.** Todo lo que se carga va al espacio activo. Al guardar, el aviso lo confirma: «Guardado en Mío».
 - En modo Hogar la barra superior se tiñe de verde profundo para que se note dónde se está.
 - Si el usuario no pertenece a un hogar, el chip dice "Mío" y no ofrece Hogar.
-- La app arranca en **Mío**, para no compartir algo por error (ver decisión pendiente en el [apartado 17](#17-decisiones-pendientes)).
+- La app arranca en **Mío**, para no compartir algo por error (decidido, ver [apartado 17](#17-decisiones-pendientes)).
+- **Cada hogar tiene nombre, ícono y color propios**, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar y en una línea de la barra, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni el ícono sean la única señal. Mío usa el avatar de la cuenta.
 
 ### 3.2 Menú de cuenta (avatar)
 
@@ -277,6 +279,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 - **Detalle de miembro:** cargó este mes, pagó este mes, rol (Administrador, Miembro, Solo lectura), **Quitar del hogar**.
 - **Quién pagó** (barras por persona) y **Gastos compartidos** del mes.
 - Se llega desde **Más**; el modo Hogar es el espacio de trabajo, esta pantalla es la administración.
+- **Aspecto del hogar:** nombre, ícono y color, con colores sugeridos y selector libre. Más adelante, una foto en lugar del ícono (cuando exista la subida de archivos). Lo cambian el Dueño y los administradores.
 - División de gastos entre personas, más adelante.
 
 ### 4.11 Comprobantes
@@ -294,7 +297,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 
 ### 4.13 Ajustes
 Se abre desde el menú del avatar. Secciones (en escritorio, índice lateral):
-- **Perfil:** nombre, correo, condición fiscal (Monotributista u otra), moneda principal.
+- **Perfil:** nombre, correo, condición fiscal (Monotributista u otra), moneda principal y avatar de Mío (ícono, color o foto).
 - **Categorías:** las 10 del sistema (no se editan, se pueden ocultar) y las propias.
 - **Notificaciones:** Vencimientos (2 días antes y el mismo día), Aumentos de precio (más de 5 %), Tope del monotributo (al 80 %), Actividad del Hogar, Resumen semanal (lunes 8:00).
 - **Dólar y cotización:** Oficial (BCRA, venta), MEP y Tarjeta (DolarApi), con hora de actualización. «Para convertir usamos»: Automática (tarjeta o oficial según el medio), Oficial, MEP, Tarjeta o Manual.
@@ -355,13 +358,13 @@ Deudas y préstamos, metas de ahorro, reintegros pendientes, gastos anuales y ga
 
 ## 5. Mapa de vistas
 
-Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto en pantalla va en español). **C** = celular, **E** = escritorio. Todo está diseñado en ambos formatos salvo donde se aclara.
+Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto en pantalla va en español). Las rutas se leen bajo el espacio activo: `/personal/...` o `/household/:householdId/...` (ver la tabla de abajo). **C** = celular, **E** = escritorio. Todo está diseñado en ambos formatos salvo donde se aclara.
 
 | # | Vista | Tableros del lienzo | Ruta | Etapa | Diseño |
 |---|---|---|---|---|---|
 | 0 | Menú de espacio y de cuenta | Menu-espacio, Menu-perfil, D-Menu-espacio, D-Menu-perfil | (componente global) | Base | Hecho |
 | 1 | Inicio (Mío) | Main (C), Inicio-escritorio (E) | `/home` | V1A | Hecho |
-| 1b | Inicio (Hogar) | Inicio-hogar (C), D-Inicio-hogar (E) | `/home` con espacio Hogar | Base | Hecho |
+| 1b | Inicio (Hogar) | Inicio-hogar (C), D-Inicio-hogar (E) | `/home` en un hogar | Base | Hecho |
 | 3 | Cargar gasto | Cargar-gasto, Cargar-gasto-categoria (C); D-Cargar-gasto (E) | `/expenses/new` (hoja o diálogo) | V1A | Hecho |
 | 4 | Gastos · Fijos | Pagos, Pagos-filtros (C); D-Pagos (E) | `/expenses?view=fixed` | V1A | Hecho |
 | 4 | Gastos · Día a día | Gastos-dia (C); D-Gastos-dia (E) | `/expenses?view=daily` | V1A | Hecho |
@@ -378,8 +381,8 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | 14 | Medios de pago | Medios (C); D-Medios (E) | `/payment-methods` | V1A | Hecho |
 | 15 | Detalle de tarjeta | Tarjeta (C); D-Tarjeta (E) | `/payment-methods/:id` | V1A | Hecho |
 | 16 | Resumen | Resumen (C); D-Resumen (E) | `/summary` | V1B | Hecho |
-| 17 | Hogar | Hogar (C); D-Hogar (E) | `/household` | Base | Hecho |
-| 18 | Invitar y miembro | Hogar-invitar, Hogar-miembro (C); D-Hogar-invitar (E) | `/household/invite`, `/household/members/:id` | Base | Hecho |
+| 17 | Hogar | Hogar (C); D-Hogar (E) | `/members` | Base | Hecho |
+| 18 | Invitar y miembro | Hogar-invitar, Hogar-miembro (C); D-Hogar-invitar (E) | `/members/invite`, `/members/:memberId` | Base | Hecho |
 | 19 | Acceso | Acceso-ingresar, Acceso-crear, Acceso-recuperar (C); D-Acceso (E) | `/auth/login`, `/auth/register`, `/auth/forgot-password` | Base | Hecho |
 | 20 | Primeros pasos | Primeros-pasos-0…4 y variantes (C); D-Primeros-pasos-0…4 (E) | `/onboarding/:step` | V1A | Hecho |
 | 21 | Ajustes | Ajustes (C); D-Ajustes (E) | `/settings` | V1A | Hecho |
@@ -387,6 +390,17 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | A | Estados | Estado-vacio, -cargando, -error, -sin-conexion, -guardado, -borrar, -vencido (C); D-Estado-vacio (E) | (componentes) | V1A | Hecho |
 | V | Variantes sin ingresos | Primeros-pasos-3-sin-ingresos, Inicio-sin-ingresos, Ingresos-vacio, D-Primeros-pasos-3-sin-ingresos | — | V1A | Hecho |
 | C | Hoja de componentes | Componentes | (Storybook o página `/ui`) | Base | Hecho |
+
+**Rutas por espacio:**
+
+| Ruta | Personal `/personal/...` | Hogar `/household/:householdId/...` |
+|---|---|---|
+| `home`, `expenses`, `transactions`, `more` | Sí | Sí |
+| `income` (con `invoices` y `monotributo`) | Sí | Redirige a Personal |
+| `payment-methods` | Sí | Redirige a Personal |
+| `members`, `members/invite`, `members/:memberId` | No existe | Sí |
+
+`/` y `/personal` van a `/personal/home`. Fuera de los espacios quedan `/auth/*`, `/settings` y `/onboarding`. Al cambiar de espacio se conserva solo la sección, porque los ids no existen en el otro espacio.
 
 **Tabla vigente de la navegación:** reemplaza la propuesta anterior «Inicio · Pagos · + · Ingresos · Más». Ya no existe una vista «Pagos»: es **Gastos**.
 
@@ -635,7 +649,7 @@ monway/
 
 ### Decisiones de implementación
 
-- **Espacio activo:** el frontend guarda el espacio elegido (`mine` o el id del hogar) y lo envía en un encabezado `X-Space` en cada pedido. El backend **no confía en él**: comprueba en cada pedido que el usuario sea miembro con el rol necesario. El chip lo cambia y TanStack Query vuelve a pedir los datos. La app abre en Mío (apartado 17).
+- **Espacio activo:** va en la URL, no en un encabezado ni en el estado del cliente: `/personal/...` o `/household/:householdId/...` en el frontend, y los mismos prefijos bajo `/api`. El backend **no confía en el cliente**: comprueba en cada pedido que el usuario sea miembro activo del hogar con el rol necesario, y responde 404 si no. Lo que no depende de un espacio (`/api/users/me`, `/api/households`) va sin prefijo. Cambiar de espacio cambia la URL y TanStack Query pide los datos de nuevo, con el espacio en la clave. La app abre en Personal (apartado 17).
 - **Sesión:** `django-allauth` en modo «headless», con cookie de sesión y protección CSRF para el navegador. Para Capacitor se suma el modo con token de la app. Frontend y API conviene servirlos bajo el mismo dominio principal.
 - **Hojas, diálogos y paneles:** rutas anidadas de React Router que se muestran dentro de un `Overlay` sobre la lista, para que cada detalle tenga URL propia y funcione el botón atrás. `Overlay` elige el formato por ancho (corte en 1024 px) y por `size`.
 - **Dinero:** siempre enteros en centavos (`BigIntegerField`), nunca `float`. Las cotizaciones se guardan como `Decimal`. Formato `$1.234.567` con punto de miles; negativos y «+» en ingresos.
@@ -800,11 +814,11 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - Modelos `profiles`, `households`, `household_members`, `household_invites`, `categories` con migraciones, la capa de permisos (`scoped_queryset`, `require_role`) y pruebas con pytest.
 - Cuentas con django-allauth: ingresar, crear, recuperar y Google.
 - Pantallas: **Acceso** (ingresar, crear, recuperar, Google) · **AppBar con chip de espacio y menú de cuenta** · **barra inferior y barra lateral** (variantes Mío y Hogar) · **Más**.
-- Espacio activo en el frontend y encabezado `X-Space` validado por el backend; si no hay hogar, solo Mío.
+- Espacio activo en la ruta, validado por el backend en cada pedido; si no hay hogar, solo Personal.
 - **Listo cuando:** se crea una cuenta, se entra, se cambia de espacio y la navegación cambia según el espacio, con las reglas de acceso verificadas.
 
 ### Hito 3 · Hogar (1 semana)
-- Invitar (correo, enlace, QR), aceptar, aprobar o rechazar, roles, quitar miembros.
+- Crear el hogar y editar su nombre, ícono y color (Dueño y administradores); invitar (correo, enlace, QR), aceptar, aprobar o rechazar, roles, quitar miembros.
 - Pantallas: **Hogar**, **Invitar**, **Miembro del hogar**.
 - **Listo cuando:** dos usuarios de prueba arman un hogar y cada rol puede (o no puede) hacer lo que dice la tabla del apartado 2.
 
@@ -939,7 +953,7 @@ La app **no**:
 **Para tomar antes de programar**
 - [ ] **Fórmula de «Libre este mes»** con tarjetas y cuotas: opción A (caja) o B (devengado), apartado 7. Es la que más afecta el cálculo.
 - [ ] **¿Dividimos la V1 en 1A y 1B?** Este plan lo propone así (apartado 13).
-- [ ] **Qué espacio abre la app:** siempre Mío (propuesta, evita compartir por error) o el último usado.
+- [x] **Qué espacio abre la app:** siempre Mío, para evitar compartir por error.
 - [ ] **Categoría de monotributo y si son servicios o venta de bienes.** Y confirmar la tabla de topes y cuotas vigente.
 - [ ] **Android o iPhone** como dispositivo principal de prueba (cambia cómo se prueban las notificaciones).
 
