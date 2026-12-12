@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query"
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
@@ -13,6 +13,7 @@ beforeEach(() => {
   mockFetch({
     "GET /_allauth/browser/v1/auth/session": () => Response.json({ data: { user: { email: "ana@example.com" } } }),
     "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
+    "GET /api/households": () => Response.json([]),
   })
 })
 
@@ -63,7 +64,7 @@ test("con la cookie en false, el sidebar arranca contraído", async () => {
 test("sin foto, la cuenta muestra las iniciales", async () => {
   renderHome()
 
-  expect(await screen.findByText("AP")).toBeInTheDocument()
+  expect(await within(await screen.findByRole("button", { name: "Cuenta" })).findByText("AP")).toBeInTheDocument()
 })
 
 test("en celular muestra la barra inferior y no el sidebar", async () => {
