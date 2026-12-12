@@ -1,3 +1,4 @@
+import uuid
 from typing import ClassVar
 
 from django.contrib.auth.base_user import BaseUserManager
@@ -28,8 +29,9 @@ phone_validator = RegexValidator(
 )
 
 
-# Usuario que ingresa con email. La clave primaria sigue siendo id.
+# Usuario que ingresa con email.
 class User(AbstractUser):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     username = None  # type: ignore[assignment]
     email = models.EmailField("email", unique=True)
     # Opcional y sin verificar: no sirve para ingresar ni para identificar a nadie.
