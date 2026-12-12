@@ -39,7 +39,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 - `config/` es solo la configuración del proyecto. Toda funcionalidad o módulo es una app de Django en `apps/<nombre>/`, creada con `startapp` y registrada en `INSTALLED_APPS` como `apps.<nombre>`. Los nombres van en inglés.
 - Cada app define sus endpoints con un `Router` en su `api.py`, y `config/api.py` los registra.
-- El usuario es `users.User`: ingresa con correo y no tiene `username`. En relaciones se usa `settings.AUTH_USER_MODEL`. Las reglas de contraseña y teléfono están en [auth.md](auth.md#datos-del-registro).
+- El usuario es `users.User`: ingresa con correo, no tiene `username` y usa UUID como clave primaria (la regla para todos los modelos está en [AGENTS.md](../AGENTS.md#reglas-de-dominio)). En relaciones se usa `settings.AUTH_USER_MODEL`. Las reglas de contraseña y teléfono están en [auth.md](auth.md#datos-del-registro).
 - El backend es el que valida; Zod solo adelanta los errores. Si cambia una regla del registro, cambia en `apps/users/validators.py` y en `features/auth/`.
 - Las variables de entorno se leen solo en `config/settings.py`. Cada una nueva se suma a `.env.example`.
 - Las pruebas van en archivos `test_*.py`.
