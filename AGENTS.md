@@ -18,7 +18,7 @@ Leer `docs/architecture.md` antes de tocar código, `docs/design.md` antes de to
 - Texto en español rioplatense con voseo. Sin emojis, íconos de línea (lucide).
 - Áreas táctiles de 44 px o más y texto de 12 px o más. Contraste AA.
 - Los estados no dependen solo del color. Cifras con `tabular-nums`.
-- Vocabulario fijo: **Gastos** (Fijos, Día a día, Calendario), **Gasto fijo**, **Gastado**, **Por pagar**, **Libre este mes**, **Ya lo pagué**, **Ir a pagar**, **Medio de pago**, **Email** (no "Correo").
+- Vocabulario fijo: **Gastos** (Fijos, Día a día, Calendario), **Gasto fijo**, **Gastado**, **Por pagar**, **Libre este mes**, **Ya lo pagué**, **Ir a pagar**, **Medio de pago**, **Email** (no "Correo"), **Personal**, **Hogar** y los roles **Dueño**, **Administrador**, **Miembro** y **Solo lectura** (fuera de la lista de miembros, "Dueño del hogar").
 
 ## Comentarios en el código
 

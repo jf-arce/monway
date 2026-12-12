@@ -72,13 +72,13 @@ Primero es para uso propio, pero está preparada para sumar a la familia.
 
 | Espacio | Contenido | Quién lo ve |
 |---|---|---|
-| **Mío** | Gastos, ingresos, cuentas, tarjetas, facturas y monotributo personales | Solo yo. Ni el dueño del hogar puede verlo en otra cuenta |
+| **Personal** | Gastos, ingresos, cuentas, tarjetas, facturas y monotributo personales | Solo yo. Ni el dueño del hogar puede verlo en otra cuenta |
 | **Hogar** | Gastos compartidos y quién pagó cada uno | Los miembros, según su rol |
 
-- Se puede usar la app sin pertenecer a un hogar. En ese caso no aparece el chip de espacio con opciones: solo Mío.
-- **Se puede pertenecer a más de un hogar**, con un rol distinto en cada uno y sin límite. Hay dos tipos de espacio, pero el menú lista Mío y todos los hogares de la persona.
+- Se puede usar la app sin pertenecer a un hogar. En ese caso no aparece el chip de espacio con opciones: solo Personal.
+- **Se puede pertenecer a más de un hogar**, con un rol distinto en cada uno y sin límite. Hay dos tipos de espacio, pero el menú lista Personal y todos los hogares de la persona.
 - **Ingresos, facturas, monotributo y medios de pago son siempre personales.** No existen en el espacio Hogar.
-- Un gasto cargado en Mío se puede pasar al Hogar con **Pasar a Hogar** (en el detalle del movimiento).
+- Un gasto cargado en Personal se puede pasar al Hogar con **Pasar a Hogar** (en el detalle del movimiento).
 
 ### Roles del hogar
 
@@ -106,13 +106,13 @@ Esta sección es nueva: reúne las decisiones de uso que se tomaron al diseñar 
 
 ### 3.1 El espacio es un control global
 
-- El espacio (**Mío** o **Hogar · Casa**) se elige **una sola vez, arriba y siempre visible**: un chip a la izquierda de la barra superior en el celular, y un botón debajo del logo en la barra lateral en escritorio.
-- Al tocarlo se abre un menú con Mío ("Solo vos") y cada hogar de la persona ("N miembros · gastos compartidos").
-- **Ningún formulario ni filtro repite el selector de espacio.** Todo lo que se carga va al espacio activo. Al guardar, el aviso lo confirma: «Guardado en Mío».
+- El espacio (**Personal** o **Hogar · Casa**) se elige **una sola vez, arriba y siempre visible**: un chip a la izquierda de la barra superior en el celular, y un botón debajo del logo en la barra lateral en escritorio.
+- Al tocarlo se abre un menú con Personal ("Solo vos") y cada hogar de la persona ("N miembros · gastos compartidos").
+- **Ningún formulario ni filtro repite el selector de espacio.** Todo lo que se carga va al espacio activo. Al guardar, el aviso lo confirma: «Guardado en Personal».
 - En modo Hogar la barra superior se tiñe de verde profundo para que se note dónde se está.
-- Si el usuario no pertenece a un hogar, el chip dice "Mío" y no ofrece Hogar.
-- La app arranca en **Mío**, para no compartir algo por error (decidido, ver [apartado 17](#17-decisiones-pendientes)).
-- **Cada hogar tiene nombre, ícono y color propios**, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar y en una línea de la barra, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni el ícono sean la única señal. Mío usa el avatar de la cuenta.
+- Si el usuario no pertenece a un hogar, el chip dice "Personal" y no ofrece Hogar.
+- La app arranca en **Personal**, para no compartir algo por error (decidido, ver [apartado 17](#17-decisiones-pendientes)).
+- **Cada hogar tiene nombre, ícono y color propios**, iguales para todos sus miembros, y los cambian solo el Dueño y los administradores. El color es libre, así que se usa solo en el avatar y en una línea de la barra, nunca en textos ni fondos grandes. El nombre se ve siempre, para que ni el color ni el ícono sean la única señal. Personal usa el avatar de la cuenta.
 
 ### 3.2 Menú de cuenta (avatar)
 
@@ -124,14 +124,14 @@ Un avatar con la foto de Google o, si no hay, las iniciales, arriba a la derecha
 
 | Espacio | Barra inferior | "Más" contiene |
 |---|---|---|
-| Mío | Inicio · Gastos · **+** · Ingresos · Más | Resumen, Movimientos, Medios de pago, Hogar, Comprobantes |
+| Personal | Inicio · Gastos · **+** · Ingresos · Más | Resumen, Movimientos, Medios de pago, Hogar, Comprobantes |
 | Hogar | Inicio · Gastos · **+** · Movimientos · Más | Resumen, Hogar, Comprobantes |
 
 **Escritorio (barra lateral):**
 
 | Espacio | Principal | Más |
 |---|---|---|
-| Mío | Inicio, Gastos, Ingresos | Resumen, Movimientos, Medios de pago, Hogar, Comprobantes |
+| Personal | Inicio, Gastos, Ingresos | Resumen, Movimientos, Medios de pago, Hogar, Comprobantes |
 | Hogar | Inicio, Gastos, Movimientos | Resumen, Hogar, Comprobantes |
 
 - En modo Hogar **lo que no aplica no se muestra** (no se deja en gris): no hay Ingresos, Facturas, Monotributo ni Medios de pago.
@@ -224,7 +224,7 @@ Botón **+** del centro (celular) o **Cargar gasto** en la barra lateral (escrit
 - Categoría (hoja de selección con buscador), medio de pago, fecha, **cuotas** (solo con tarjeta de crédito), nota.
 - **Adjuntar comprobante** y **Escanear QR**.
 - Va al espacio activo. En Hogar suma «quién pagó» (por defecto, quien carga).
-- Al guardar: aviso «Guardado en Mío» con **Deshacer**.
+- Al guardar: aviso «Guardado en Personal» con **Deshacer**.
 - **Carga rápida** de un toque para lo frecuente (a diseñar, ver apartado 18).
 
 ### 4.4 Movimientos
@@ -238,7 +238,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
   - **Facturé un servicio o venta** → abre Nueva factura.
   - **Otro ingreso** (sueldo, pensión, alquiler cobrado, etc.): tipo, descripción, moneda, monto, fecha, **entra en** (cuenta), **Se repite** (frecuencia y día de cobro; se carga solo y pide confirmar).
 - Estado vacío con presupuesto si «No tengo ingresos propios».
-- Es información privada: solo en Mío.
+- Es información privada: solo en Personal.
 
 ### 4.6 Facturas emitidas
 - Resumen: Por cobrar, Cobrado del mes, Vencidas (en escritorio, también facturado en 12 meses).
@@ -297,7 +297,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 
 ### 4.13 Ajustes
 Se abre desde el menú del avatar. Secciones (en escritorio, índice lateral):
-- **Perfil:** nombre, correo, condición fiscal (Monotributista u otra), moneda principal y avatar de Mío (ícono, color o foto).
+- **Perfil:** nombre, correo, condición fiscal (Monotributista u otra), moneda principal y avatar de Personal (ícono, color o foto).
 - **Categorías:** las 10 del sistema (no se editan, se pueden ocultar) y las propias.
 - **Notificaciones:** Vencimientos (2 días antes y el mismo día), Aumentos de precio (más de 5 %), Tope del monotributo (al 80 %), Actividad del Hogar, Resumen semanal (lunes 8:00).
 - **Dólar y cotización:** Oficial (BCRA, venta), MEP y Tarjeta (DolarApi), con hora de actualización. «Para convertir usamos»: Automática (tarjeta o oficial según el medio), Oficial, MEP, Tarjeta o Manual.
@@ -344,7 +344,7 @@ Todas las pantallas principales contemplan:
 | Cargando | Esqueletos en lugar de cifras, nunca ceros |
 | Error | Mensaje claro, **Reintentar**, **Contactar a soporte** y código de error |
 | Sin conexión | Aviso arriba, se muestra lo último guardado con hora; lo cargado queda en cola y se sube solo («Tenés 1 gasto sin subir») |
-| Guardado | Aviso con **Deshacer** («Guardado en Mío») |
+| Guardado | Aviso con **Deshacer** («Guardado en Personal») |
 | Borrar | Diálogo de confirmación con el nombre y lo que implica |
 | Pago vencido | Pantalla del gasto con el aviso de recargo o corte, **Ya lo pagué** e **Ir a pagar** |
 
@@ -363,7 +363,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | # | Vista | Tableros del lienzo | Ruta | Etapa | Diseño |
 |---|---|---|---|---|---|
 | 0 | Menú de espacio y de cuenta | Menu-espacio, Menu-perfil, D-Menu-espacio, D-Menu-perfil | (componente global) | Base | Hecho |
-| 1 | Inicio (Mío) | Main (C), Inicio-escritorio (E) | `/home` | V1A | Hecho |
+| 1 | Inicio (Personal) | Main (C), Inicio-escritorio (E) | `/home` | V1A | Hecho |
 | 1b | Inicio (Hogar) | Inicio-hogar (C), D-Inicio-hogar (E) | `/home` en un hogar | Base | Hecho |
 | 3 | Cargar gasto | Cargar-gasto, Cargar-gasto-categoria (C); D-Cargar-gasto (E) | `/expenses/new` (hoja o diálogo) | V1A | Hecho |
 | 4 | Gastos · Fijos | Pagos, Pagos-filtros (C); D-Pagos (E) | `/expenses?view=fixed` | V1A | Hecho |
@@ -412,7 +412,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 1. Tocar **+** (o **Cargar gasto** en escritorio). Se carga en el espacio activo.
 2. Escribir el monto y elegir la categoría.
 3. Revisar medio de pago y fecha (y cuotas si es crédito).
-4. **Guardar gasto** → aviso «Guardado en Mío» con Deshacer.
+4. **Guardar gasto** → aviso «Guardado en Personal» con Deshacer.
 
 ### Pagar un gasto fijo
 1. Abrir el gasto desde Inicio, Gastos o el Calendario.
@@ -433,8 +433,8 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 2. La persona acepta desde el enlace.
 3. El dueño ve «Nora aceptó tu invitación» en Inicio y Hogar y toca **Aprobar** (o Rechazar).
 
-### Compartir un gasto que se cargó en Mío
-Movimientos → tocar el gasto → **Pasar a Hogar**. Deja de contar en Mío y pasa a Hogar con «pagó» = quien lo cargó.
+### Compartir un gasto que se cargó en Personal
+Movimientos → tocar el gasto → **Pasar a Hogar**. Deja de contar en Personal y pasa a Hogar con «pagó» = quien lo cargó.
 
 ### Empezar (primera vez)
 Crear cuenta → Primeros pasos (3 pasos, salteables) → Listo → Inicio con «Completá tu configuración» si quedaron pasos.
@@ -462,7 +462,7 @@ Crear cuenta → Primeros pasos (3 pasos, salteables) → Listo → Inicio con �
 
 | Total | Definición |
 |---|---|
-| **Ingresos** | Ingresos cobrados en el mes, en Mío |
+| **Ingresos** | Ingresos cobrados en el mes, en Personal |
 | **Gastado** | Gastos del día a día del mes + gastos fijos ya pagados |
 | **Por pagar** | Gastos fijos del mes que todavía no se pagaron |
 | **Libre este mes** | Ingresos − Gastado − Por pagar |
@@ -497,9 +497,9 @@ Con presupuesto en lugar de ingresos (sin ingresos propios): Libre = presupuesto
 
 ### Espacios
 
-25. Todo gasto pertenece a un espacio: **Mío** o **Hogar**. Ingresos, facturas, monotributo, medios de pago y comprobantes personales son siempre de Mío.
+25. Todo gasto pertenece a un espacio: **Personal** o **Hogar**. Ingresos, facturas, monotributo, medios de pago y comprobantes personales son siempre de Personal.
 26. En Hogar se registra además **quién pagó**.
-27. Lo que se carga va al espacio activo. Pasar un gasto de Mío a Hogar es una acción explícita.
+27. Lo que se carga va al espacio activo. Pasar un gasto de Personal a Hogar es una acción explícita.
 28. Un miembro de solo lectura no ve botones de carga.
 
 ### Ingresos y presupuesto
@@ -703,7 +703,7 @@ Borrador listo para pasar a modelos de Django. Los nombres son lógicos: Django 
 
 | Tabla | Campos principales |
 |---|---|
-| `recurring_expenses` (gasto fijo) | `owner_id`, `household_id` (null si es Mío), `name`, `category_id`, `amount_kind` (`fixed`, `variable`), `amount`, `currency`, `frequency` (`weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `fourmonthly`, `semiannual`, `annual`), `day_rule` (jsonb: día de la semana, del mes, o mes + día), `mode` (`manual`, `auto_debit`), `payment_method_id`, `notify_days_before`, `kind` (`regular`, `card_statement`, `monotributo_fee`), `card_id`, `active`, `customer_number`, `extra` (jsonb por tipo: alquiler, expensas…) |
+| `recurring_expenses` (gasto fijo) | `owner_id`, `household_id` (null si es de Personal), `name`, `category_id`, `amount_kind` (`fixed`, `variable`), `amount`, `currency`, `frequency` (`weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `fourmonthly`, `semiannual`, `annual`), `day_rule` (jsonb: día de la semana, del mes, o mes + día), `mode` (`manual`, `auto_debit`), `payment_method_id`, `notify_days_before`, `kind` (`regular`, `card_statement`, `monotributo_fee`), `card_id`, `active`, `customer_number`, `extra` (jsonb por tipo: alquiler, expensas…) |
 | `obligations` (vencimiento) | `recurring_id`, `period` (date), `due_date`, `amount` (null si es variable y falta), `currency`, `status` (`pending`, `paid`, `overdue`), `debit_status` (`scheduled`, `debited`, `not_debited`), `paid_at`, `paid_amount`, `paid_method_id`, `payment_code`, `expense_id` |
 | `price_history` | `recurring_id`, `period`, `amount` (para «Últimos 6 meses» y aumentos) |
 
@@ -711,7 +711,7 @@ Borrador listo para pasar a modelos de Django. Los nombres son lógicos: Django 
 
 | Tabla | Campos principales |
 |---|---|
-| `expenses` | `owner_id`, `household_id` (null = Mío), `paid_by`, `kind` (`daily`, `fixed`), `amount`, `currency`, `fx_rate`, `fx_source`, `amount_ars`, `category_id`, `payment_method_id`, `spent_on`, `merchant`, `note`, `installments_total`, `obligation_id`, `counts_as_expense` (falso para el pago del resumen), `client_id` (id generado en cliente, único) |
+| `expenses` | `owner_id`, `household_id` (null = Personal), `paid_by`, `kind` (`daily`, `fixed`), `amount`, `currency`, `fx_rate`, `fx_source`, `amount_ars`, `category_id`, `payment_method_id`, `spent_on`, `merchant`, `note`, `installments_total`, `obligation_id`, `counts_as_expense` (falso para el pago del resumen), `client_id` (id generado en cliente, único) |
 | `installment_plans` | `expense_id`, `total`, `current`, `amount`, `ends_on` (para «Cuotas en curso» y la imputación mensual) |
 | `income_sources` | `user_id`, `type` (`salary`, `pension`, `monotributo`, `rent`, `benefit`, `other`), `amount_kind` (`fixed`, `varies`), `avg_amount`, `currency`, `frequency` (+ `once`, `no_fixed_date`), `day_rule`, `account_id`, `aguinaldo` (bool) |
 | `incomes` | `user_id`, `source_id`, `description`, `amount`, `currency`, `received_on`, `account_id`, `status` (`expected`, `received`), `needs_confirmation`, `invoice_id` |
@@ -745,7 +745,7 @@ Son funciones de Python en `backend/calculos` que usan consultas agregadas de Po
 
 ## 11. Seguridad y privacidad
 
-- **Una sola capa de permisos en el backend.** Ninguna consulta toca los datos sin pasar por `scoped_queryset(user, space)`, que filtra por usuario o por hogar. Lo personal (`household_id` vacío) solo lo lee y escribe su dueño. Ni el dueño del hogar puede leer el Mío de otra persona. Más adelante se puede sumar Row Level Security de Postgres como segunda barrera.
+- **Una sola capa de permisos en el backend.** Ninguna consulta toca los datos sin pasar por `scoped_queryset(user, space)`, que filtra por usuario o por hogar. Lo personal (`household_id` vacío) solo lo lee y escribe su dueño. Ni el dueño del hogar puede leer el espacio Personal de otra persona. Más adelante se puede sumar Row Level Security de Postgres como segunda barrera.
 - **Políticas del hogar** por rol según la tabla del apartado 2: ver (todos), cargar (owner, admin, member), editar o borrar ajeno (owner, admin), invitar (owner, admin), aprobar y cambiar roles (owner). Una función `require_role(user, household, min_role)` centraliza la regla y es la única que decide.
 - **Pasar a Hogar** corre en una operación de la API que verifica que el gasto sea del usuario y que sea miembro con permiso de carga.
 - **Comprobantes** en un bucket privado de R2, con subida y lectura mediante URLs firmadas de corta vida, ruta que incluye el id del dueño, validación del tipo de archivo e imágenes comprimidas antes de subir (apartado 9).
@@ -813,7 +813,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 ### Hito 2 · Base: cuentas, espacios y esqueleto (1–2 semanas)
 - Modelos `profiles`, `households`, `household_members`, `household_invites`, `categories` con migraciones, la capa de permisos (`scoped_queryset`, `require_role`) y pruebas con pytest.
 - Cuentas con django-allauth: ingresar, crear, recuperar y Google.
-- Pantallas: **Acceso** (ingresar, crear, recuperar, Google) · **AppBar con chip de espacio y menú de cuenta** · **barra inferior y barra lateral** (variantes Mío y Hogar) · **Más**.
+- Pantallas: **Acceso** (ingresar, crear, recuperar, Google) · **AppBar con chip de espacio y menú de cuenta** · **barra inferior y barra lateral** (variantes Personal y Hogar) · **Más**.
 - Espacio activo en la ruta, validado por el backend en cada pedido; si no hay hogar, solo Personal.
 - **Listo cuando:** se crea una cuenta, se entra, se cambia de espacio y la navegación cambia según el espacio, con las reglas de acceso verificadas.
 
@@ -834,7 +834,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Movimientos** con búsqueda, filtros, detalle, editar, eliminar con confirmación y **Pasar a Hogar**.
 - **Gastos · Día a día**.
 - Aviso «Guardado en <espacio>» con Deshacer, y cola sin conexión.
-- **Listo cuando:** se carga un gasto en Mío y en Hogar, se pasa de uno a otro, se deshace y se carga sin conexión.
+- **Listo cuando:** se carga un gasto en Personal y en Hogar, se pasa de uno a otro, se deshace y se carga sin conexión.
 
 ### Hito 6 · Gastos fijos y vencimientos (2 semanas) — **V1A**
 - `recurring_expenses`, `obligations`, `price_history`, generación de vencimientos y estados.
@@ -850,7 +850,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 
 ### Hito 8 · Inicio (1 semana) — **V1A**
 - `month_summary` (en `backend/calculos`) con pruebas (**decidir antes la fórmula**, apartado 17).
-- **Inicio** (celular y escritorio) en Mío y en Hogar, con «Para revisar», línea de tiempo, Gastos fijos por pagar y Gastos de hoy; variante sin ingresos; «Completá tu configuración».
+- **Inicio** (celular y escritorio) en Personal y en Hogar, con «Para revisar», línea de tiempo, Gastos fijos por pagar y Gastos de hoy; variante sin ingresos; «Completá tu configuración».
 - **Estados:** vacío, cargando, error, sin conexión.
 - **Listo cuando:** las cifras de Inicio coinciden con la suma de las pantallas de Gastos, Ingresos y Movimientos con datos de prueba.
 
@@ -901,7 +901,7 @@ Lectura de fotos y PDF con IA (botón **Foto con IA** ya previsto), Gmail para t
 ### Pruebas que no se pueden saltear
 - **Cálculo del mes** (`month_summary` en `backend/calculos`): con casos de tarjeta, cuotas, resumen pagado, gastos en dólares, ingresos sin cobrar y presupuesto. Usar los datos del [anexo B](#anexo-b-datos-de-ejemplo-de-las-pantallas) como caso de referencia.
 - **Frecuencias y fechas:** día 31 en meses cortos, bimestral, trimestral, anual, cambio de año, 29 de febrero.
-- **Reglas de acceso (pytest):** cada rol contra cada acción; que nadie lea el Mío de otro; que una invitación vencida o usada no sirva.
+- **Reglas de acceso (pytest):** cada rol contra cada acción; que nadie lea el espacio Personal de otro; que una invitación vencida o usada no sirva.
 - **Dinero:** conversión de dólares, redondeo y formato.
 - **Sin conexión:** un gasto cargado sin conexión se sube una sola vez.
 
@@ -953,7 +953,7 @@ La app **no**:
 **Para tomar antes de programar**
 - [ ] **Fórmula de «Libre este mes»** con tarjetas y cuotas: opción A (caja) o B (devengado), apartado 7. Es la que más afecta el cálculo.
 - [ ] **¿Dividimos la V1 en 1A y 1B?** Este plan lo propone así (apartado 13).
-- [x] **Qué espacio abre la app:** siempre Mío, para evitar compartir por error.
+- [x] **Qué espacio abre la app:** siempre Personal, para evitar compartir por error.
 - [ ] **Categoría de monotributo y si son servicios o venta de bienes.** Y confirmar la tabla de topes y cuotas vigente.
 - [ ] **Android o iPhone** como dispositivo principal de prueba (cambia cómo se prueban las notificaciones).
 
@@ -1011,9 +1011,9 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 |---|---|---|
 | Sección de pagos | «Pagos» (lista y calendario) | **Gastos**, con pestañas **Fijos** y **Día a día** y vista **Calendario**; «Gasto fijo» y «Gastos fijos por pagar» |
 | Calendario | Dentro de Pagos | Vista propia dentro de Gastos, con filtro Todos · Fijos · Día a día y hoja o popover del día |
-| Selector Mío / Hogar | En cada formulario y filtro | **Control global** arriba (chip de espacio) y menú; los formularios no lo repiten y el aviso dice dónde se guardó |
+| Selector Personal / Hogar | En cada formulario y filtro | **Control global** arriba (chip de espacio) y menú; los formularios no lo repiten y el aviso dice dónde se guardó |
 | Ajustes, Ayuda, Cerrar sesión | En «Más» y en la barra lateral | En el **menú del avatar** (Mi perfil, Ajustes, Ayuda, Cerrar sesión) |
-| Navegación celular | Inicio · Pagos · + · Ingresos · Más | Mío: Inicio · Gastos · + · Ingresos · Más. Hogar: Inicio · Gastos · + · Movimientos · Más |
+| Navegación celular | Inicio · Pagos · + · Ingresos · Más | Personal: Inicio · Gastos · + · Ingresos · Más. Hogar: Inicio · Gastos · + · Movimientos · Más |
 | Modo Hogar | Solo un selector | Espacio completo: Inicio propio y menús que ocultan lo que no aplica |
 | Detalles y formularios | Sin criterio definido | Hojas inferiores en celular; diálogo si es corto y panel lateral si es largo en escritorio; popover para el día del calendario |
 | Pagar un gasto | «Pagar» | **Ir a pagar** y **Ya lo pagué** (con diálogo de confirmación) |
@@ -1043,7 +1043,7 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 
 Fecha de referencia: **lunes 7 de diciembre de 2026**. Usuaria: Sofía Ramos. Sirven como caso de prueba del cálculo y de las pantallas.
 
-### Mío · diciembre
+### Personal · diciembre
 
 | Concepto | Valor |
 |---|---|
