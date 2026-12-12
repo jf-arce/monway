@@ -25,22 +25,9 @@ class MemberStatus(models.TextChoices):
     ACTIVE = 'active', 'Activo'
 
 
-# Las claves son nombres de íconos de lucide, que el frontend traduce a componentes.
-class HouseholdIcon(models.TextChoices):
-    HOUSE = 'house', 'Casa'
-    BUILDING = 'building-2', 'Edificio'
-    USERS = 'users', 'Personas'
-    HEART = 'heart', 'Corazón'
-    TREE = 'tree-pine', 'Árbol'
-    KEY = 'key-round', 'Llave'
-    TENT = 'tent', 'Carpa'
-    SPROUT = 'sprout', 'Brote'
-
-
 class Household(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField('nombre', max_length=80)
-    icon = models.CharField('ícono', max_length=20, choices=HouseholdIcon, default=HouseholdIcon.HOUSE)
     color = models.CharField(
         'color', max_length=7, default=DEFAULT_COLOR, validators=[color_validator]
     )

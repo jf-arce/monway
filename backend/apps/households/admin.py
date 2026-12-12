@@ -11,6 +11,6 @@ class HouseholdMemberInline(admin.TabularInline):
 
 @admin.register(Household)
 class HouseholdAdmin(admin.ModelAdmin):
-    list_display = ['name', 'icon', 'color', 'created_at']
+    list_display = ['name', 'color', 'created_at']
     search_fields = ['name']
     inlines = [HouseholdMemberInline]

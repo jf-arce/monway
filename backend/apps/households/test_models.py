@@ -25,12 +25,6 @@ def test_rejects_an_invalid_color(color: str) -> None:
 
 
 @pytest.mark.django_db
-def test_rejects_an_unknown_icon() -> None:
-    with pytest.raises(ValidationError):
-        Household(name='Casa', icon='rocket').full_clean()
-
-
-@pytest.mark.django_db
 def test_accepts_the_defaults() -> None:
     Household(name='Casa').full_clean()
 

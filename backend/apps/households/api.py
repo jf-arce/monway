@@ -6,7 +6,7 @@ from pydantic import UUID4
 
 from apps.users.models import User
 
-from .models import HouseholdIcon, MemberStatus, Role
+from .models import MemberStatus, Role
 from .permissions import space_of
 
 households_router = Router(auth=django_auth)
@@ -16,7 +16,6 @@ space_router = Router()
 class HouseholdOut(Schema):
     id: UUID4
     name: str
-    icon: HouseholdIcon
     color: str
     role: Role
     member_count: int
@@ -46,7 +45,6 @@ def list_households(request: HttpRequest) -> list[HouseholdOut]:
         HouseholdOut(
             id=m.household.id,
             name=m.household.name,
-            icon=HouseholdIcon(m.household.icon),
             color=m.household.color,
             role=Role(m.role),
             member_count=m.member_count,

@@ -28,7 +28,7 @@ def beto() -> User:
 
 @pytest.fixture
 def casa(ana: User, beto: User) -> Household:
-    casa = Household.objects.create(name='Casa', icon='heart', color='#FF8800')
+    casa = Household.objects.create(name='Casa', color='#FF8800')
     HouseholdMember.objects.create(household=casa, user=ana, role=Role.OWNER)
     HouseholdMember.objects.create(household=casa, user=beto, role=Role.VIEWER)
     return casa
@@ -95,7 +95,7 @@ def test_a_missing_or_malformed_household_gets_404(client: Client, ana: User, ho
 
 @pytest.mark.django_db
 def test_lists_only_my_active_households(client: Client, ana: User, beto: User, casa: Household) -> None:
-    campo = Household.objects.create(name='Campo', icon='tent', color='#112233')
+    campo = Household.objects.create(name='Campo', color='#112233')
     HouseholdMember.objects.create(household=campo, user=ana, role=Role.MEMBER)
     HouseholdMember.objects.create(household=campo, user=beto, role=Role.MEMBER, status=MemberStatus.PENDING)
     HouseholdMember.objects.create(household=Household.objects.create(name='Ajeno'), user=beto)
@@ -109,7 +109,6 @@ def test_lists_only_my_active_households(client: Client, ana: User, beto: User, 
         {
             'id': str(campo.id),
             'name': 'Campo',
-            'icon': 'tent',
             'color': '#112233',
             'role': 'member',
             'member_count': 1,
@@ -117,7 +116,6 @@ def test_lists_only_my_active_households(client: Client, ana: User, beto: User, 
         {
             'id': str(casa.id),
             'name': 'Casa',
-            'icon': 'heart',
             'color': '#FF8800',
             'role': 'owner',
             'member_count': 2,
