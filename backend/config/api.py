@@ -1,7 +1,7 @@
 from ninja import NinjaAPI
 from ninja.operation import Operation
 
-from apps.households.api import households_router, space_router
+from apps.households.api import household_router, households_router, space_router
 from apps.households.permissions import HouseholdAuth, PersonalAuth
 from apps.users.api import router as users_router
 
@@ -21,10 +21,10 @@ api = MonwayAPI(title="Monway API")
 api.add_router("/users", users_router)
 api.add_router("/households", households_router)
 
-# Cada app de funcionalidad define un solo Router y se monta en los dos espacios.
+# Lo que existe en los dos espacios se registra en `space_router` (Personal) y en `household_router` (hogar).
 api.add_router("/personal", space_router, auth=PersonalAuth(), url_name_prefix="personal_")
 api.add_router(
-    "/households/{uuid:household_id}", space_router, auth=HouseholdAuth(), url_name_prefix="household_"
+    "/households/{uuid:household_id}", household_router, auth=HouseholdAuth(), url_name_prefix="household_"
 )
 
 

@@ -20,6 +20,7 @@ from .models import (
 from .permissions import space_of
 
 households_router = Router(auth=django_auth)
+household_router = Router()
 space_router = Router()
 
 
@@ -82,9 +83,14 @@ def create_household(request: HttpRequest, payload: HouseholdIn) -> Status:
     )
 
 
-@space_router.get('', response=SpaceOut)
 def get_space(request: HttpRequest) -> SpaceOut:
     space = space_of(request)
     if space.household is None:
         return SpaceOut(kind='personal', name='Personal', role=None)
     return SpaceOut(kind='household', name=space.household.name, role=space.role)
+
+
+# Dos routers con la misma ruta no se combinan: Django se queda con el primero y el resto da 405.
+# Por eso las operaciones de un hogar viven en su propio router y get_space se registra en ambos.
+household_router.get('', response=SpaceOut)(get_space)
+space_router.get('', response=SpaceOut)(get_space)
