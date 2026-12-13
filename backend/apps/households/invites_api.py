@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
+from django.db import transaction
 from django.http import Http404, HttpRequest
 from django.utils import timezone
 from ninja import Router, Schema, Status
@@ -9,7 +10,7 @@ from pydantic import UUID4
 
 from .invites import create_invite
 from .models import Role
-from .permissions import require_role, space_of
+from .permissions import lock_actor, require_role, space_of
 
 router = Router()
 
@@ -72,7 +73,9 @@ def create_household_invite(request: HttpRequest, payload: InviteIn) -> Status:
         require_role(space, Role.OWNER)
     household = space.household
     assert household is not None  # HouseholdAuth siempre deja el hogar
-    invite, token = create_invite(household, Role(payload.role), space.user)
+    with transaction.atomic():
+        lock_actor(space, Role.OWNER if payload.role == Role.ADMIN else Role.ADMIN)
+        invite, token = create_invite(household, Role(payload.role), space.user)
     user = space.user
     return Status(
         201,

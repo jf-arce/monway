@@ -4,6 +4,7 @@ from uuid import UUID
 
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
+from django.db import transaction
 from django.http import Http404, HttpRequest
 from django.utils import timezone
 from ninja import Router, Schema, Status
@@ -14,7 +15,7 @@ from apps.users.api import google_avatar_url
 from apps.users.models import User
 
 from .models import HouseholdMember, MemberStatus, Role
-from .permissions import ROLE_RANK, Space, require_role, space_of
+from .permissions import ROLE_RANK, Space, lock_actor, require_role, space_of
 
 router = Router()
 
@@ -85,7 +86,7 @@ class RoleIn(Schema):
 def find_member(space: Space, member_id: UUID) -> HouseholdMember:
     household = space.household
     assert household is not None  # HouseholdAuth siempre deja el hogar
-    member = household.members.select_related('user').filter(id=member_id).first()
+    member = household.members.select_related('user').select_for_update(of=('self',)).filter(id=member_id).first()
     if member is None:
         raise Http404
     return member
@@ -95,14 +96,16 @@ def find_member(space: Space, member_id: UUID) -> HouseholdMember:
 def change_role(request: HttpRequest, member_id: UUID, payload: RoleIn) -> MemberOut:
     space = space_of(request)
     require_role(space, Role.OWNER)
-    member = find_member(space, member_id)
-    if member.role == Role.OWNER:
-        raise HttpError(409, 'El Dueño no puede cambiar su rol. Transferí el hogar a un Administrador.')
-    if member.status == MemberStatus.PENDING:
-        raise HttpError(409, 'Primero hay que aprobar a la persona.')
-    if member.role != payload.role:
-        member.role = payload.role
-        member.save(update_fields=['role'])
+    with transaction.atomic():
+        lock_actor(space, Role.OWNER)
+        member = find_member(space, member_id)
+        if member.role == Role.OWNER:
+            raise HttpError(409, 'El Dueño no puede cambiar su rol. Transferí el hogar a un Administrador.')
+        if member.status == MemberStatus.PENDING:
+            raise HttpError(409, 'Primero hay que aprobar a la persona.')
+        if member.role != payload.role:
+            member.role = payload.role
+            member.save(update_fields=['role'])
     return members_out([member], space.user)[0]
 
 
@@ -113,10 +116,13 @@ def remove_member(request: HttpRequest, member_id: UUID) -> Status:
     # Salir es lo único que puede hacer quien no es Dueño, y se decide sin buscar a nadie más.
     if member_id != space.member_id:
         require_role(space, Role.OWNER)
-    member = find_member(space, member_id)
-    if member.role == Role.OWNER:
-        raise HttpError(409, 'El Dueño no puede salir del hogar. Transferilo a un Administrador o eliminalo.')
-    member.delete()
+    with transaction.atomic():
+        if member_id != space.member_id:
+            lock_actor(space, Role.OWNER)
+        member = find_member(space, member_id)
+        if member.role == Role.OWNER:
+            raise HttpError(409, 'El Dueño no puede salir del hogar. Transferilo a un Administrador o eliminalo.')
+        member.delete()
     return Status(204, None)
 
 
@@ -124,11 +130,13 @@ def remove_member(request: HttpRequest, member_id: UUID) -> Status:
 def approve_member(request: HttpRequest, member_id: UUID) -> MemberOut:
     space = space_of(request)
     require_role(space, Role.OWNER)
-    member = find_member(space, member_id)
-    if member.status != MemberStatus.PENDING:
-        raise HttpError(409, 'Esta persona ya es parte del hogar.')
-    member.status = MemberStatus.ACTIVE
-    # La fecha de ingreso es la de la aprobación, no la de cuando aceptó el enlace.
-    member.joined_at = timezone.now()
-    member.save(update_fields=['status', 'joined_at'])
+    with transaction.atomic():
+        lock_actor(space, Role.OWNER)
+        member = find_member(space, member_id)
+        if member.status != MemberStatus.PENDING:
+            raise HttpError(409, 'Esta persona ya es parte del hogar.')
+        member.status = MemberStatus.ACTIVE
+        # La fecha de ingreso es la de la aprobación, no la de cuando aceptó el enlace.
+        member.joined_at = timezone.now()
+        member.save(update_fields=['status', 'joined_at'])
     return members_out([member], space.user)[0]

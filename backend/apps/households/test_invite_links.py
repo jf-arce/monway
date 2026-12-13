@@ -195,6 +195,17 @@ def test_the_one_who_used_the_invite_keeps_seeing_it_but_a_stranger_does_not(
 
 
 @pytest.mark.django_db
+def test_another_member_with_the_link_does_not_see_a_used_invite(
+    client: Client, casa: Household, invite: tuple[HouseholdInvite, str], owner: User, newcomer: User
+) -> None:
+    client.force_login(newcomer)
+    accept(client, invite[1])
+    client.force_login(owner)
+
+    assert client.get(preview_url(invite[1])).status_code == 410
+
+
+@pytest.mark.django_db
 def test_after_a_rejection_the_old_link_is_dead(
     client: Client, casa: Household, invite: tuple[HouseholdInvite, str], newcomer: User
 ) -> None:

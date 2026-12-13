@@ -41,6 +41,10 @@ def preview_of(invite: HouseholdInvite, status: InviteStatus) -> InvitePreviewOu
     )
 
 
+def used_by(invite: HouseholdInvite, user: object) -> bool:
+    return isinstance(user, User) and user.is_authenticated and invite.used_by_id == user.id
+
+
 def membership_status(invite: HouseholdInvite, user: object) -> InviteStatus | None:
     if not isinstance(user, User) or not user.is_authenticated:
         return None
@@ -61,8 +65,8 @@ def preview_invite(request: HttpRequest, token: str) -> InvitePreviewOut:
         raise HttpError(404, 'No encontramos esa invitación.')
     status = membership_status(invite, request.user)
     if invite.used_at is not None:
-        # Una invitación usada solo la sigue viendo quien la usó.
-        if status is None:
+        # Una invitación usada solo la sigue viendo quien la usó, aunque otro miembro del hogar tenga el enlace.
+        if status is None or not used_by(invite, request.user):
             raise HttpError(410, 'Esta invitación ya se usó.')
         return preview_of(invite, status)
     if invite.is_expired():

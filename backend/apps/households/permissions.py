@@ -64,3 +64,22 @@ def scoped_queryset[M: Model](queryset: QuerySet[M], space: Space) -> QuerySet[M
 def require_role(space: Space, min_role: Role) -> None:
     if space.role is not None and ROLE_RANK[space.role] < ROLE_RANK[min_role]:
         raise HttpError(403, 'No tenés permiso para hacer esto.')
+
+
+def lock_actor(space: Space, min_role: Role) -> None:
+    """Vuelve a comprobar el rol de quien actúa, con la fila bloqueada, dentro de una transacción.
+
+    `HouseholdAuth` leyó el rol al empezar el pedido: una transferencia que termine entremedio
+    lo dejaría desactualizado y autorizaría de más. Va después de `require_role`, que sigue
+    decidiendo primero para no revelar ids.
+    """
+    if space.member_id is None:
+        raise Http404
+    member = (
+        HouseholdMember.objects.select_for_update()
+        .filter(id=space.member_id, status=MemberStatus.ACTIVE)
+        .first()
+    )
+    if member is None:
+        raise Http404
+    require_role(Space(user=space.user, household=space.household, role=Role(member.role)), min_role)

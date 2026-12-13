@@ -20,7 +20,7 @@ from .models import (
     MemberStatus,
     Role,
 )
-from .permissions import require_role, space_of
+from .permissions import lock_actor, require_role, space_of
 
 households_router = Router(auth=django_auth)
 household_router = Router()
@@ -119,9 +119,11 @@ def update_household(request: HttpRequest, payload: HouseholdUpdateIn) -> Househ
     require_role(space, Role.ADMIN)
     household, role = space.household, space.role
     assert household is not None and role is not None  # HouseholdAuth siempre deja hogar y rol
-    household.name = payload.name
-    household.color = payload.color
-    household.save(update_fields=['name', 'color'])
+    with transaction.atomic():
+        lock_actor(space, Role.ADMIN)
+        household.name = payload.name
+        household.color = payload.color
+        household.save(update_fields=['name', 'color'])
     return HouseholdOut(
         id=household.id,
         name=household.name,
@@ -137,7 +139,9 @@ def delete_household(request: HttpRequest) -> Status:
     require_role(space, Role.OWNER)
     household = space.household
     assert household is not None
-    household.delete()
+    with transaction.atomic():
+        lock_actor(space, Role.OWNER)
+        household.delete()
     return Status(204, None)
 
 
@@ -151,14 +155,15 @@ def transfer_household(request: HttpRequest, payload: TransferIn) -> Status:
     # Todo en una transacción para que un fallo no deje el hogar sin Dueño.
     with transaction.atomic():
         members = household.members.select_for_update()
+        # Siempre primero quien actúa y después el destino, igual que el resto, para no cruzar bloqueos.
+        owner = members.filter(id=space.member_id, role=Role.OWNER).first()
+        if owner is None:
+            raise HttpError(409, 'Ya no sos el Dueño de este hogar.')
         target = members.filter(id=payload.member_id).first()
         if target is None:
             raise Http404
         if target.id == space.member_id or target.status != MemberStatus.ACTIVE or target.role != Role.ADMIN:
             raise HttpError(409, 'El hogar solo se puede transferir a un Administrador activo.')
-        owner = members.filter(id=space.member_id, role=Role.OWNER).first()
-        if owner is None:
-            raise HttpError(409, 'Ya no sos el Dueño de este hogar.')
         owner.role = Role.ADMIN
         owner.save(update_fields=['role'])
         target.role = Role.OWNER
