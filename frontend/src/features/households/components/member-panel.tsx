@@ -4,7 +4,7 @@ import { FieldError } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import type { ChangeableRole, Member } from "@/features/households/api/households"
 import { CHANGEABLE_ROLES, MEMBER_PANEL, ROLE_LABELS } from "@/features/households/constants"
-import { ApiError } from "@/lib/api-client"
+import { actionError } from "@/features/households/utils/action-error"
 
 type MemberPanelProps = {
   member: Member
@@ -16,9 +16,6 @@ type MemberPanelProps = {
 }
 
 const isChangeable = (role: Member["role"]): role is ChangeableRole => role !== "owner"
-
-const errorMessage = (error: unknown) =>
-  error instanceof ApiError && (error.status === 403 || error.status === 409) ? MEMBER_PANEL.notAllowed : MEMBER_PANEL.failed
 
 function MemberPanel({ member, avatar, canManage, onChangeRole, onRemove }: MemberPanelProps) {
   const [role, setRole] = useState<ChangeableRole | undefined>(isChangeable(member.role) ? member.role : undefined)
@@ -33,7 +30,7 @@ function MemberPanel({ member, avatar, canManage, onChangeRole, onRemove }: Memb
     try {
       await action()
     } catch (caught) {
-      setError(errorMessage(caught))
+      setError(actionError(caught, MEMBER_PANEL.failed))
     } finally {
       setBusy(false)
     }

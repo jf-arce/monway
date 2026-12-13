@@ -19,9 +19,9 @@ afterEach(() => {
   queryClient.setDefaultOptions({})
 })
 
-type Setup = { role: string; createFails?: boolean }
+type Setup = { role: string; createFails?: boolean; createStatus?: number }
 
-function setup({ role, createFails }: Setup, path: string) {
+function setup({ role, createFails, createStatus = 500 }: Setup, path: string) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   let invites = [OPEN]
   const calls: { method: string; url: string; body: unknown }[] = []
@@ -30,7 +30,7 @@ function setup({ role, createFails }: Setup, path: string) {
     const body: unknown = init?.body ? JSON.parse(String(init.body)) : undefined
     if (method === "POST" && url === `/api/households/${CASA}/invites`) {
       calls.push({ method, url, body })
-      if (createFails) return new Response("{}", { status: 500 })
+      if (createFails) return new Response("{}", { status: createStatus })
       return Response.json({ ...OPEN, id: "inv2", token: TOKEN }, { status: 201 })
     }
     if (method === "DELETE" && url === `/api/households/${CASA}/invites/inv1`) {
@@ -137,4 +137,23 @@ test("Invitar miembros del menú lleva a la pantalla de invitar", async () => {
 
   expect(await screen.findByRole("dialog", { name: "Invitar miembros" })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(`${MEMBERS}/invite`)
+})
+
+test("si el servidor falla, el mensaje pide reintentar", async () => {
+  const user = userEvent.setup()
+  setup({ role: "owner", createFails: true, createStatus: 500 }, `${MEMBERS}/invite`)
+
+  await user.click(await screen.findByRole("button", { name: "Generar enlace" }))
+
+  expect(await screen.findByText("No pudimos generar el enlace. Probá de nuevo.")).toBeInTheDocument()
+})
+
+test("si ya no tiene permiso (403), lo dice en lugar de pedir reintentar", async () => {
+  const user = userEvent.setup()
+  setup({ role: "owner", createFails: true, createStatus: 403 }, `${MEMBERS}/invite`)
+
+  await user.click(await screen.findByRole("button", { name: "Generar enlace" }))
+
+  expect(await screen.findByText("Ya no tenés permiso para hacer esto.")).toBeInTheDocument()
+  expect(screen.queryByText("No pudimos generar el enlace. Probá de nuevo.")).not.toBeInTheDocument()
 })

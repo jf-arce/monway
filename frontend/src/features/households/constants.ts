@@ -89,7 +89,6 @@ const MEMBER_PANEL = {
   cancel: "Cancelar",
   removed: "Se quitó a la persona del hogar",
   failed: "No pudimos hacer el cambio. Probá de nuevo.",
-  notAllowed: "Ya no podés hacer este cambio.",
 }
 
 const LEAVE_HOUSEHOLD = {
@@ -180,6 +179,11 @@ const PENDING_MEMBERS = {
   ownerOnly: "Solo el Dueño aprueba o rechaza.",
 }
 
+const ACTION_ERRORS = {
+  forbidden: "Ya no tenés permiso para hacer esto.",
+  conflict: "Algo cambió en el hogar. Actualizá la pantalla y probá de nuevo.",
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -200,6 +204,7 @@ const NO_ACCESS = {
 }
 
 export {
+  ACTION_ERRORS,
   CHANGEABLE_ROLES,
   CREATE_HOUSEHOLD,
   DELETE_HOUSEHOLD,

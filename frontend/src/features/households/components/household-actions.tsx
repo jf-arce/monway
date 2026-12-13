@@ -3,6 +3,7 @@ import { Link } from "react-router"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
 import { DELETE_HOUSEHOLD, LEAVE_HOUSEHOLD, TRANSFER_HOUSEHOLD, type Role } from "@/features/households/constants"
+import { actionError } from "@/features/households/utils/action-error"
 
 type HouseholdActionsProps = {
   householdName: string
@@ -17,16 +18,16 @@ type HouseholdActionsProps = {
 function HouseholdActions({ householdName, role, hasAdmins, transferPath, deletePath, onLeave }: HouseholdActionsProps) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string>()
 
   async function leave() {
     if (!onLeave) return
     setBusy(true)
-    setError(false)
+    setError(undefined)
     try {
       await onLeave()
-    } catch {
-      setError(true)
+    } catch (caught) {
+      setError(actionError(caught, LEAVE_HOUSEHOLD.failed))
       setBusy(false)
     }
   }
@@ -68,7 +69,7 @@ function HouseholdActions({ householdName, role, hasAdmins, transferPath, delete
           {LEAVE_HOUSEHOLD.action}
         </Button>
       )}
-      <FieldError errors={error ? [{ message: LEAVE_HOUSEHOLD.failed }] : []} />
+      <FieldError errors={error ? [{ message: error }] : []} />
     </div>
   )
 }

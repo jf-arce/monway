@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { DELETE_HOUSEHOLD } from "@/features/households/constants"
+import { actionError } from "@/features/households/utils/action-error"
 
 type DeletePanelProps = {
   householdName: string
@@ -12,15 +13,15 @@ type DeletePanelProps = {
 function DeletePanel({ householdName, onDelete }: DeletePanelProps) {
   const [typed, setTyped] = useState("")
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState<string>()
 
   async function submit() {
     setBusy(true)
-    setFailed(false)
+    setError(undefined)
     try {
       await onDelete()
-    } catch {
-      setFailed(true)
+    } catch (caught) {
+      setError(actionError(caught, DELETE_HOUSEHOLD.failed))
       setBusy(false)
     }
   }
@@ -42,7 +43,7 @@ function DeletePanel({ householdName, onDelete }: DeletePanelProps) {
       <Button type="submit" variant="destructive" size="lg" disabled={typed !== householdName || busy}>
         {DELETE_HOUSEHOLD.submit}
       </Button>
-      <FieldError errors={failed ? [{ message: DELETE_HOUSEHOLD.failed }] : []} />
+      <FieldError errors={error ? [{ message: error }] : []} />
     </form>
   )
 }

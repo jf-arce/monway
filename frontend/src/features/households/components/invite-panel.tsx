@@ -5,6 +5,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import type { ChangeableRole, CreatedInvite } from "@/features/households/api/households"
 import { InviteLink } from "@/features/households/components/invite-link"
 import { CHANGEABLE_ROLES, INVITE, ROLE_LABELS } from "@/features/households/constants"
+import { actionError } from "@/features/households/utils/action-error"
 
 type InvitePanelProps = {
   roles: ChangeableRole[]
@@ -17,16 +18,16 @@ function InvitePanel({ roles, buildUrl, onCreate, onDone }: InvitePanelProps) {
   const [role, setRole] = useState<ChangeableRole | undefined>(roles.at(-1))
   const [created, setCreated] = useState<CreatedInvite>()
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState<string>()
 
   async function generate() {
     if (!role) return
     setBusy(true)
-    setFailed(false)
+    setError(undefined)
     try {
       setCreated(await onCreate(role))
-    } catch {
-      setFailed(true)
+    } catch (caught) {
+      setError(actionError(caught, INVITE.failed))
     } finally {
       setBusy(false)
     }
@@ -65,7 +66,7 @@ function InvitePanel({ roles, buildUrl, onCreate, onDone }: InvitePanelProps) {
       <Button size="lg" disabled={!role || busy} onClick={() => void generate()}>
         {INVITE.generate}
       </Button>
-      <FieldError errors={failed ? [{ message: INVITE.failed }] : []} />
+      <FieldError errors={error ? [{ message: error }] : []} />
     </div>
   )
 }

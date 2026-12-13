@@ -4,6 +4,7 @@ import { FieldError } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import type { Member } from "@/features/households/api/households"
 import { TRANSFER_HOUSEHOLD } from "@/features/households/constants"
+import { actionError } from "@/features/households/utils/action-error"
 
 type TransferPanelProps = {
   admins: Member[]
@@ -13,18 +14,18 @@ type TransferPanelProps = {
 function TransferPanel({ admins, onTransfer }: TransferPanelProps) {
   const [selected, setSelected] = useState<string>()
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState<string>()
 
   if (admins.length === 0) return <p>{TRANSFER_HOUSEHOLD.noAdmins}</p>
 
   async function submit() {
     if (!selected) return
     setBusy(true)
-    setFailed(false)
+    setError(undefined)
     try {
       await onTransfer(selected)
-    } catch {
-      setFailed(true)
+    } catch (caught) {
+      setError(actionError(caught, TRANSFER_HOUSEHOLD.failed))
       setBusy(false)
     }
   }
@@ -46,7 +47,7 @@ function TransferPanel({ admins, onTransfer }: TransferPanelProps) {
       <Button size="lg" disabled={!selected || busy} onClick={() => void submit()}>
         {TRANSFER_HOUSEHOLD.submit}
       </Button>
-      <FieldError errors={failed ? [{ message: TRANSFER_HOUSEHOLD.failed }] : []} />
+      <FieldError errors={error ? [{ message: error }] : []} />
     </div>
   )
 }

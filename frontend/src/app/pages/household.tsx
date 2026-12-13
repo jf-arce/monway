@@ -9,6 +9,7 @@ import { invitesQuery, type Member, membersQuery } from "@/features/households/a
 import { OpenInvites } from "@/features/households/components/open-invites"
 import { useMemberActions } from "@/features/households/hooks/use-member-actions"
 import { useInviteActions } from "@/features/households/hooks/use-invite-actions"
+import { actionError } from "@/features/households/utils/action-error"
 import { formatExpiry } from "@/features/households/utils/format-expiry"
 import { HouseholdActions } from "@/features/households/components/household-actions"
 import { PendingMembers } from "@/features/households/components/pending-members"
@@ -78,13 +79,13 @@ function HouseholdPage() {
         onApprove={(member) =>
           approve.mutate(member.id, {
             onSuccess: () => toast.success(PENDING_MEMBERS.approved),
-            onError: () => toast.error(PENDING_MEMBERS.failed),
+            onError: (error) => toast.error(actionError(error, PENDING_MEMBERS.failed)),
           })
         }
         onReject={(member) =>
           remove.mutate(member.id, {
             onSuccess: () => toast.success(PENDING_MEMBERS.rejected),
-            onError: () => toast.error(PENDING_MEMBERS.failed),
+            onError: (error) => toast.error(actionError(error, PENDING_MEMBERS.failed)),
           })
         }
       />
@@ -109,7 +110,7 @@ function HouseholdPage() {
             onRevoke={(invite) =>
               revoke.mutate(invite.id, {
                 onSuccess: () => toast.success(INVITE.revoked),
-                onError: () => toast.error(INVITE.revokeFailed),
+                onError: (error) => toast.error(actionError(error, INVITE.revokeFailed)),
               })
             }
             formatExpiry={formatExpiry}

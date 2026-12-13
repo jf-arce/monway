@@ -125,7 +125,7 @@ test("si el servidor responde 409, avisa y deja el panel abierto", async () => {
   await user.click(await screen.findByRole("button", { name: "Quitar del hogar" }))
   await user.click(screen.getByRole("button", { name: "Quitar" }))
 
-  expect(await screen.findByText("Ya no podés hacer este cambio.")).toBeInTheDocument()
+  expect(await screen.findByText("Algo cambió en el hogar. Actualizá la pantalla y probá de nuevo.")).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(`/households/${CASA}/members/beto`)
 })
 
