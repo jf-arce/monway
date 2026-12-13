@@ -13,12 +13,18 @@ const CASA = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
 afterEach(() => {
   vi.unstubAllGlobals()
   queryClient.clear()
+  queryClient.setDefaultOptions({})
   setViewportWidth(1280)
 })
 
-type Setup = { role?: string; patch?: (body: unknown) => Response }
+const ANA = { id: "m1", name: "Ana Paz", email: "ana@example.com", avatar_url: null, role: "owner", status: "active", is_me: true, email_verified: null }
+const BETO = { id: "m2", name: "", email: "beto@example.com", avatar_url: null, role: "viewer", status: "active", is_me: false, email_verified: null }
+const CARLA = { id: "m3", name: "Carla Gil", email: "carla@example.com", avatar_url: null, role: "member", status: "pending", is_me: false, email_verified: false }
 
-function setup({ role = "owner", patch }: Setup = {}) {
+type Setup = { role?: string; patch?: (body: unknown) => Response; members?: () => Response }
+
+function setup({ role = "owner", patch, members = () => Response.json([ANA, BETO, CARLA]) }: Setup = {}) {
+  queryClient.setDefaultOptions({ queries: { retry: false } })
   const state = { name: "Casa", color: "#FF8800" }
   const bodies: unknown[] = []
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
@@ -37,6 +43,7 @@ function setup({ role = "owner", patch }: Setup = {}) {
       "GET /_allauth/browser/v1/auth/session": () => Response.json({ data: { user: { email: "ana@example.com" } } }),
       "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
       "GET /api/households": () => Response.json([{ id: CASA, ...state, role, member_count: 2 }]),
+      [`GET /api/households/${CASA}/members`]: members,
       [`GET /api/households/${CASA}`]: () => Response.json({ kind: "household", name: state.name, role }),
     }
     const respond = responses[key]
@@ -140,4 +147,32 @@ test("Configuración del hogar lleva a Hogar", async () => {
   await user.click(await screen.findByRole("menuitem", { name: "Configuración del hogar" }))
 
   expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
+})
+
+test("la lista muestra a cada persona con su rol y su estado en texto", async () => {
+  setup()
+  renderAt(`/households/${CASA}/members`)
+
+  const list = within(await screen.findByRole("region", { name: "Miembros" })).getByRole("list")
+  const [ana, beto, carla] = within(list).getAllByRole("listitem")
+  expect(ana).toHaveTextContent("Ana Paz · Vos")
+  expect(ana).toHaveTextContent("ana@example.com")
+  expect(ana).toHaveTextContent("Dueño")
+  expect(beto).toHaveTextContent("beto@example.com")
+  expect(beto).toHaveTextContent("Solo lectura")
+  expect(carla).toHaveTextContent("Carla Gil")
+  expect(carla).toHaveTextContent("Miembro · Pendiente de aprobación")
+})
+
+test("si falla la lista, ofrece Reintentar y la carga de nuevo", async () => {
+  const user = userEvent.setup()
+  let fail = true
+  setup({ members: () => (fail ? new Response("Error", { status: 500 }) : Response.json([ANA])) })
+  renderAt(`/households/${CASA}/members`)
+
+  expect(await screen.findByText("No pudimos cargar los miembros.")).toBeInTheDocument()
+  fail = false
+  await user.click(screen.getByRole("button", { name: "Reintentar" }))
+
+  expect(await screen.findByText("Ana Paz")).toBeInTheDocument()
 })

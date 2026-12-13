@@ -55,6 +55,14 @@ const HOUSEHOLD_SCREEN = {
   yourRole: "Tu rol",
 }
 
+const MEMBERS = {
+  title: "Miembros",
+  you: "Vos",
+  pending: "Pendiente de aprobación",
+  loadFailed: "No pudimos cargar los miembros.",
+  retry: "Reintentar",
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -81,6 +89,7 @@ export {
   HOUSEHOLD_COLORS,
   HOUSEHOLD_NAME_MAX_LENGTH,
   HOUSEHOLD_SCREEN,
+  MEMBERS,
   memberCount,
   NO_ACCESS,
   ROLE_LABELS,

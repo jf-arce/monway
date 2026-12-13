@@ -1,16 +1,21 @@
+import { useQuery } from "@tanstack/react-query"
 import { Link, useParams } from "react-router"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Title } from "@/components/title"
-import { householdEditPath } from "@/config/paths"
+import { householdEditPath, householdSpace } from "@/config/paths"
+import { membersQuery } from "@/features/households/api/households"
+import { MemberList } from "@/features/households/components/member-list"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
 import { HOUSEHOLD_SCREEN, ROLE_LABELS, SPACE_TEXT } from "@/features/households/constants"
 import { useActiveHousehold } from "@/features/households/hooks/use-active-household"
 import { canEditHousehold } from "@/features/households/utils/permissions"
+import { UserAvatar } from "@/features/users/components/user-avatar"
 
 function HouseholdPage() {
   const { householdId = "" } = useParams()
   const { household, isPending, isError, refetch } = useActiveHousehold(householdId)
+  const members = useQuery(membersQuery(householdSpace(householdId)))
 
   if (isPending) return <Skeleton className="h-16 w-full max-w-md" />
 
@@ -42,6 +47,16 @@ function HouseholdPage() {
           </Link>
         )}
       </div>
+      <MemberList
+        members={members.data}
+        isPending={members.isPending}
+        isError={members.isError}
+        onRetry={() => void members.refetch()}
+        renderAvatar={(member) => {
+          const [firstName, ...rest] = member.name.split(" ")
+          return <UserAvatar firstName={firstName} lastName={rest.join(" ")} email={member.email} avatarUrl={member.avatar_url} />
+        }}
+      />
     </div>
   )
 }
