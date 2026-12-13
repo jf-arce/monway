@@ -10,6 +10,7 @@ from pydantic import UUID4, StringConstraints
 
 from apps.users.models import User
 
+from .invites_api import router as invites_router
 from .members import router as members_router
 from .models import (
     DEFAULT_COLOR,
@@ -166,3 +167,4 @@ def transfer_household(request: HttpRequest, payload: TransferIn) -> Status:
 
 
 household_router.add_router('/members', members_router)
+household_router.add_router('/invites', invites_router)
