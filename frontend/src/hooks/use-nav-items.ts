@@ -6,8 +6,8 @@ import { useSpace } from "@/hooks/use-space"
 function useNavItems(): NavItem[] {
   const space = useSpace()
   const section = sectionOf(useLocation().pathname)
-  // Hogar no está en la navegación: se llega desde Más
-  const current = section === "members" ? "more" : section
+  // Hogar y Medios de pago no están en la navegación: se llega desde Más
+  const current = section === "members" || section === "payment-methods" ? "more" : section
 
   return NAV_ENTRIES[space.kind].map((entry) => ({
     ...entry,

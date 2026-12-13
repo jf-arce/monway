@@ -107,6 +107,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/personal/payment-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Payment Methods */
+        get: operations["personal_apps_payment_methods_api_list_payment_methods"];
+        put?: never;
+        /** Create Payment Method */
+        post: operations["personal_apps_payment_methods_api_create_payment_method"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personal/payment-methods/{method_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Payment Method */
+        delete: operations["personal_apps_payment_methods_api_delete_payment_method"];
+        options?: never;
+        head?: never;
+        /** Update Payment Method */
+        patch: operations["personal_apps_payment_methods_api_update_payment_method"];
+        trace?: never;
+    };
     "/api/households/{household_id}": {
         parameters: {
             query?: never;
@@ -304,6 +340,85 @@ export interface components {
             /** Name */
             name: string;
             role: components["schemas"]["Role"] | null;
+        };
+        /**
+         * PaymentMethodKind
+         * @enum {string}
+         */
+        PaymentMethodKind: "account" | "credit_card" | "wallet" | "cash";
+        /** PaymentMethodOut */
+        PaymentMethodOut: {
+            /**
+             * Id
+             * Format: uuid4
+             */
+            id: string;
+            kind: components["schemas"]["PaymentMethodKind"];
+            /** Name */
+            name: string;
+            /** Last4 */
+            last4: string;
+            /** Closing Day */
+            closing_day: number | null;
+            /** Due Day */
+            due_day: number | null;
+        };
+        /** AccountIn */
+        AccountIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "account";
+            /** Name */
+            name: string;
+            /**
+             * Last4
+             * @default
+             */
+            last4: string;
+        };
+        /** CashIn */
+        CashIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "cash";
+        };
+        /** CreditCardIn */
+        CreditCardIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "credit_card";
+            /** Name */
+            name: string;
+            /**
+             * Last4
+             * @default
+             */
+            last4: string;
+            /** Closing Day */
+            closing_day?: number | null;
+            /** Due Day */
+            due_day?: number | null;
+        };
+        /** WalletIn */
+        WalletIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "wallet";
+            /** Name */
+            name: string;
+            /**
+             * Last4
+             * @default
+             */
+            last4: string;
         };
         /** HouseholdUpdateIn */
         HouseholdUpdateIn: {
@@ -556,6 +671,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpaceOut"];
+                };
+            };
+        };
+    };
+    personal_apps_payment_methods_api_list_payment_methods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethodOut"][];
+                };
+            };
+        };
+    };
+    personal_apps_payment_methods_api_create_payment_method: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountIn"] | components["schemas"]["WalletIn"] | components["schemas"]["CreditCardIn"] | components["schemas"]["CashIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethodOut"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethodOut"];
+                };
+            };
+        };
+    };
+    personal_apps_payment_methods_api_delete_payment_method: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                method_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    personal_apps_payment_methods_api_update_payment_method: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                method_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AccountIn"] | components["schemas"]["WalletIn"] | components["schemas"]["CreditCardIn"] | components["schemas"]["CashIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethodOut"];
                 };
             };
         };

@@ -1,12 +1,12 @@
-const SECTIONS = ["home", "expenses", "transactions", "income", "more", "members"] as const
+const SECTIONS = ["home", "expenses", "transactions", "income", "more", "members", "payment-methods"] as const
 
 type Section = (typeof SECTIONS)[number]
 
 type Space = { kind: "personal" } | { kind: "household"; id: string }
 
-// Ingresos es solo de Personal: bajo un hogar se redirige. Hogar (members) es solo de un hogar
+// Ingresos y medios de pago son solo de Personal: bajo un hogar se redirige. Hogar (members) es solo de un hogar
 const SPACE_SECTIONS: Record<Space["kind"], readonly Section[]> = {
-  personal: ["home", "expenses", "transactions", "income", "more"],
+  personal: ["home", "expenses", "transactions", "income", "more", "payment-methods"],
   household: ["home", "expenses", "transactions", "more", "members"],
 }
 

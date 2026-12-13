@@ -14,10 +14,11 @@ import { InviteOverlay } from "@/app/pages/invite-overlay"
 import { InvitePage } from "@/app/pages/invite"
 import { MorePage } from "@/app/pages/more"
 import { NotFoundPage } from "@/app/pages/not-found"
+import { PaymentMethodsPage } from "@/app/pages/payment-methods"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
-import { PERSONAL, PERSONAL_HOME, householdEditPath, householdSpace, paths, spacePath, withNewHousehold } from "@/config/paths"
+import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, paths, spacePath, withNewHousehold } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { readNext } from "@/features/auth/utils/next-path"
 import { spaceQuery } from "@/features/households/api/households"
@@ -57,8 +58,11 @@ async function householdLoader({ params }: LoaderFunctionArgs): Promise<Househol
   }
 }
 
-const incomeInPersonal = ({ params }: LoaderFunctionArgs) =>
-  redirect([spacePath(PERSONAL, "income"), params["*"]].filter(Boolean).join("/"))
+// Ingresos y medios de pago existen solo en Personal: bajo un hogar llevan a la misma pantalla de Personal
+const inPersonal =
+  (section: Section) =>
+  ({ params }: LoaderFunctionArgs) =>
+    redirect([spacePath(PERSONAL, section), params["*"]].filter(Boolean).join("/"))
 
 // Crear y Editar eran páginas: los enlaces viejos abren el diálogo
 const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNewHousehold("")}`)
@@ -82,6 +86,10 @@ const routes: RouteObject[] = [
               { path: "transactions", Component: TransactionsPage },
               { path: "income", Component: IncomePage },
               { path: "more", Component: MorePage },
+              {
+                path: "payment-methods",
+                Component: PaymentMethodsPage,
+              },
             ],
           },
           { path: paths.newHousehold, loader: toNewHousehold },
@@ -94,7 +102,8 @@ const routes: RouteObject[] = [
               { path: "home", Component: HomePage },
               { path: "expenses", Component: ExpensesPage },
               { path: "transactions", Component: TransactionsPage },
-              { path: "income/*", loader: incomeInPersonal },
+              { path: "income/*", loader: inPersonal("income") },
+              { path: "payment-methods/*", loader: inPersonal("payment-methods") },
               { path: "more", Component: MorePage },
               { path: "members", Component: HouseholdPage, children: [
                   { path: "invite", Component: InviteOverlay },
