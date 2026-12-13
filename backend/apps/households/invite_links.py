@@ -7,6 +7,7 @@ from django.utils import timezone
 from ninja import Router, Schema
 from ninja.errors import HttpError
 from ninja.security import django_auth
+from pydantic import UUID4
 
 from apps.users.models import User
 
@@ -20,6 +21,8 @@ InviteStatus = Literal['open', 'pending', 'member']
 
 
 class InvitePreviewOut(Schema):
+    # Solo para quien ya es miembro: el enlace lo puede ver cualquiera que lo tenga.
+    household_id: UUID4 | None
     household_name: str
     household_color: str
     role: Role
@@ -31,6 +34,7 @@ class InvitePreviewOut(Schema):
 def preview_of(invite: HouseholdInvite, status: InviteStatus) -> InvitePreviewOut:
     inviter = invite.created_by
     return InvitePreviewOut(
+        household_id=invite.household_id if status == 'member' else None,
         household_name=invite.household.name,
         household_color=invite.household.color,
         role=Role(invite.role),

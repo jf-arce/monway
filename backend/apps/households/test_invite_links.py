@@ -44,6 +44,7 @@ def test_an_anonymous_visitor_sees_only_the_invitation(client: Client, invite: t
     expires_at = datetime.fromisoformat(body.pop('expires_at'))
     assert abs(expires_at - invite[0].expires_at) < timedelta(seconds=1)
     assert body == {
+        'household_id': None,
         'household_name': 'Casa',
         'household_color': '#3DDC84',
         'role': 'member',
@@ -163,7 +164,8 @@ def test_an_active_member_gets_409_and_the_invite_is_not_spent(
 ) -> None:
     client.force_login(owner)
 
-    assert client.get(preview_url(invite[1])).json()['status'] == 'member'
+    body = client.get(preview_url(invite[1])).json()
+    assert (body['status'], body['household_id']) == ('member', str(invite[0].household_id))
     assert accept(client, invite[1]).status_code == 409
     assert HouseholdInvite.objects.get(id=invite[0].id).used_at is None
 
