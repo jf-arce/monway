@@ -56,6 +56,10 @@ def space_of(request: HttpRequest) -> Space:
 
 
 def scoped_queryset[M: Model](queryset: QuerySet[M], space: Space) -> QuerySet[M]:
+    # Los modelos sin `household` (medios de pago, ingresos) son solo de Personal.
+    only_personal = not any(f.name == 'household' for f in queryset.model._meta.get_fields())
+    if only_personal:
+        return queryset.none() if space.household else queryset.filter(owner=space.user)
     if space.household is None:
         return queryset.filter(owner=space.user, household=None)
     return queryset.filter(household=space.household)

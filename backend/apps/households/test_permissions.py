@@ -34,12 +34,22 @@ class Note(models.Model):
         apps = Apps()
 
 
+class PersonalNote(models.Model):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        app_label = 'households'
+        apps = Apps()
+
+
 @pytest.fixture
 def note_table(transactional_db: None) -> Iterator[None]:
     with connection.schema_editor() as editor:
         editor.create_model(Note)
+        editor.create_model(PersonalNote)
     yield
     with connection.schema_editor() as editor:
+        editor.delete_model(PersonalNote)
         editor.delete_model(Note)
 
 
@@ -74,6 +84,20 @@ def test_scoped_queryset_isolates_personal_and_household(note_table: None) -> No
 
     assert list(personal) == [mine]
     assert set(household) == {shared_by_ana, shared_by_beto}
+
+
+def test_scoped_queryset_of_a_model_without_household_is_only_personal(note_table: None) -> None:
+    ana = User.objects.create_user('ana@example.com')
+    beto = User.objects.create_user('beto@example.com')
+    casa = Household.objects.create(name='Casa')
+    mine = PersonalNote.objects.create(owner=ana)
+    PersonalNote.objects.create(owner=beto)
+
+    personal = scoped_queryset(PersonalNote.objects.all(), Space(user=ana))
+    household = scoped_queryset(PersonalNote.objects.all(), Space(user=ana, household=casa, role=Role.OWNER))
+
+    assert list(personal) == [mine]
+    assert list(household) == []
 
 
 test_api = NinjaAPI(urls_namespace='test_spaces')
