@@ -1,0 +1,71 @@
+from collections import defaultdict
+from uuid import UUID
+
+from allauth.account.models import EmailAddress
+from allauth.socialaccount.models import SocialAccount
+from django.http import HttpRequest
+from ninja import Router, Schema
+from pydantic import UUID4
+
+from apps.users.api import google_avatar_url
+from apps.users.models import User
+
+from .models import HouseholdMember, MemberStatus, Role
+from .permissions import ROLE_RANK, space_of
+
+router = Router()
+
+
+class MemberOut(Schema):
+    id: UUID4
+    name: str
+    email: str
+    avatar_url: str | None
+    role: Role
+    status: MemberStatus
+    is_me: bool
+    # Solo en los pendientes: es lo que el Dueño mira antes de aprobar.
+    email_verified: bool | None
+
+
+def member_out(
+    member: HouseholdMember,
+    viewer: User,
+    google_accounts: dict[UUID, list[SocialAccount]],
+    verified_emails: set[tuple[UUID, str]],
+) -> MemberOut:
+    user = member.user
+    pending = member.status == MemberStatus.PENDING
+    return MemberOut(
+        id=member.id,
+        name=f'{user.first_name} {user.last_name}'.strip(),
+        email=user.email,
+        avatar_url=google_avatar_url(user, google_accounts.get(user.id, [])),
+        role=Role(member.role),
+        status=MemberStatus(member.status),
+        is_me=user.id == viewer.id,
+        email_verified=(user.id, user.email.lower()) in verified_emails if pending else None,
+    )
+
+
+@router.get('', response=list[MemberOut])
+def list_members(request: HttpRequest) -> list[MemberOut]:
+    space = space_of(request)
+    household = space.household
+    assert household is not None  # HouseholdAuth siempre deja el hogar
+    can_see_pending = space.role in (Role.OWNER, Role.ADMIN)
+    members = household.members.select_related('user')
+    if not can_see_pending:
+        members = members.filter(status=MemberStatus.ACTIVE)
+    ordered = sorted(members, key=lambda m: (-ROLE_RANK[Role(m.role)], m.joined_at))
+
+    # Dos consultas para todos, en lugar de una por miembro.
+    user_ids = [m.user_id for m in ordered]
+    google_accounts: dict[UUID, list[SocialAccount]] = defaultdict(list)
+    for account in SocialAccount.objects.filter(user_id__in=user_ids, provider='google'):
+        google_accounts[account.user_id].append(account)
+    verified_emails = {
+        (address.user_id, address.email.lower())
+        for address in EmailAddress.objects.filter(user_id__in=user_ids, verified=True)
+    }
+    return [member_out(m, space.user, google_accounts, verified_emails) for m in ordered]

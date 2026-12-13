@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from allauth.socialaccount.models import SocialAccount
 from allauth.socialaccount.providers.google.provider import GoogleAccount
 from django.http import HttpRequest
@@ -16,8 +18,11 @@ class MeOut(Schema):
     avatar_url: str | None
 
 
-def google_avatar_url(user: User) -> str | None:
-    account = SocialAccount.objects.filter(user=user, provider='google').first()
+def google_avatar_url(user: User, accounts: Iterable[SocialAccount] | None = None) -> str | None:
+    # `accounts` permite pasar las cuentas ya cargadas para no consultar una vez por usuario.
+    if accounts is None:
+        accounts = SocialAccount.objects.filter(user=user, provider='google')
+    account = next((a for a in accounts if a.provider == 'google'), None)
     # Sin pasar por get_avatar_url() de la cuenta: busca las credenciales de Google y
     # falla si no están configuradas.
     return GoogleAccount(account).get_avatar_url() if account else None

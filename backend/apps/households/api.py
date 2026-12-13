@@ -9,6 +9,7 @@ from pydantic import UUID4, StringConstraints
 
 from apps.users.models import User
 
+from .members import router as members_router
 from .models import (
     DEFAULT_COLOR,
     NAME_MAX_LENGTH,
@@ -122,3 +123,5 @@ def update_household(request: HttpRequest, payload: HouseholdUpdateIn) -> Househ
         role=role,
         member_count=household.members.filter(status=MemberStatus.ACTIVE).count(),
     )
+
+household_router.add_router('/members', members_router)
