@@ -55,6 +55,7 @@ Solo se anima lo que explica un cambio: algo se abre, se cierra o sale de una li
 | Ítem de menú desplegable | 40 px | 44 px | `min-h-(--input-button-height)` |
 | Abrir o contraer el sidebar | 40 px | 44 px | `SidebarTrigger`, tamaño `icon` |
 
+- En el desplegable de un combobox, el buscador queda separado de las opciones (4 px debajo de la caja más los 4 px de la lista), no pegado a ellas.
 - Input, selector y combobox comparten el mismo borde: con foco el borde pasa a `ring` y con error a `destructive`, sin anillo alrededor.
 - Inputs y botones miden lo mismo para que queden alineados en un formulario. La altura se define solo en `--input-button-height` (`src/index.css`).
 - La variable cambia con `pointer: coarse` y no con el ancho de pantalla, porque lo que importa es si se toca con el dedo.
