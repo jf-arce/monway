@@ -1,5 +1,6 @@
 import { createBrowserRouter, type LoaderFunctionArgs, redirect, replace, type RouteObject } from "react-router"
 import { AppLayout } from "@/app/layouts/app-layout"
+import { InviteLayout } from "@/app/layouts/invite-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
 import { ExpensesPage } from "@/app/pages/expenses"
@@ -11,6 +12,7 @@ import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
 import { IncomePage } from "@/app/pages/income"
 import { InviteOverlay } from "@/app/pages/invite-overlay"
 import { MemberOverlay } from "@/app/pages/member-overlay"
+import { InvitePage } from "@/app/pages/invite"
 import { MorePage } from "@/app/pages/more"
 import { NewHouseholdPage } from "@/app/pages/new-household"
 import { NotFoundPage } from "@/app/pages/not-found"
@@ -105,6 +107,7 @@ const routes: RouteObject[] = [
         ],
       },
       { index: true, loader: toSpaceHome },
+      { Component: InviteLayout, children: [{ path: paths.invite, Component: InvitePage }] },
       {
         Component: AuthLayout,
         loader: requireGuest,

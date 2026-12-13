@@ -145,6 +145,29 @@ const INVITE = {
   expires: (when: string) => `vence ${when}`,
 }
 
+const INVITE_SCREEN = {
+  heading: (household: string) => `Te invitaron a ${household}`,
+  invitedBy: (name: string, role: string) => `${name} te invitó como ${role}.`,
+  invitedAs: (role: string) => `Te invitaron como ${role}.`,
+  expires: (when: string) => `La invitación vence ${when}.`,
+  signIn: "Iniciar sesión",
+  signUp: "Crear cuenta",
+  signInHint: "Para aceptar, ingresá o creá tu cuenta.",
+  accept: "Aceptar invitación",
+  acceptFailed: "No pudimos aceptar la invitación. Probá de nuevo.",
+  pendingTitle: "Esperando aprobación",
+  pending: (household: string) => `Ya pediste entrar a ${household}. El Dueño tiene que aprobarte, y ahí vas a verlo en tu menú.`,
+  memberTitle: (household: string) => `Ya sos parte de ${household}`,
+  goToHousehold: "Ir al hogar",
+  goHome: "Ir a Inicio",
+  notFoundTitle: "No encontramos esa invitación",
+  notFound: "Revisá que el enlace esté completo o pedí uno nuevo.",
+  goneTitle: "Esta invitación ya no sirve",
+  gone: "Venció o ya la usó otra persona. Pedile a quien te invitó que genere otra.",
+  loadFailed: "No pudimos cargar la invitación.",
+  retry: "Reintentar",
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -175,6 +198,7 @@ export {
   HOUSEHOLD_SCREEN,
   INVITE,
   INVITE_LINK,
+  INVITE_SCREEN,
   LEAVE_HOUSEHOLD,
   MEMBER_PANEL,
   MEMBERS,
