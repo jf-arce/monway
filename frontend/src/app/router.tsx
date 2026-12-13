@@ -13,6 +13,7 @@ import { MorePage } from "@/app/pages/more"
 import { NewHouseholdPage } from "@/app/pages/new-household"
 import { NotFoundPage } from "@/app/pages/not-found"
 import { RouteErrorPage } from "@/app/pages/route-error"
+import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
 import { PERSONAL, PERSONAL_HOME, householdSpace, paths, spacePath } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
@@ -88,7 +89,11 @@ const routes: RouteObject[] = [
               { path: "transactions", Component: TransactionsPage },
               { path: "income/*", loader: incomeInPersonal },
               { path: "more", Component: MorePage },
-              { path: "members", Component: HouseholdPage, children: [{ path: ":memberId", Component: MemberOverlay }] },
+              { path: "members", Component: HouseholdPage, children: [
+                  { path: "transfer", Component: TransferOverlay },
+                  { path: ":memberId", Component: MemberOverlay },
+                ],
+              },
               { path: "edit", Component: EditHouseholdPage },
             ],
           },

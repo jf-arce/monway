@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link, Outlet, useParams } from "react-router"
+import { Link, Outlet, useNavigate, useParams } from "react-router"
+import { toast } from "sonner"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Title } from "@/components/title"
-import { householdEditPath, householdSpace, spacePath } from "@/config/paths"
+import { PERSONAL_HOME, householdEditPath, householdSpace, spacePath } from "@/config/paths"
 import { membersQuery } from "@/features/households/api/households"
+import { HouseholdActions } from "@/features/households/components/household-actions"
 import { MemberList } from "@/features/households/components/member-list"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
-import { HOUSEHOLD_SCREEN, ROLE_LABELS, SPACE_TEXT } from "@/features/households/constants"
+import { HOUSEHOLD_SCREEN, LEAVE_HOUSEHOLD, ROLE_LABELS, SPACE_TEXT } from "@/features/households/constants"
 import { useActiveHousehold } from "@/features/households/hooks/use-active-household"
+import { useHouseholdActions } from "@/features/households/hooks/use-household-actions"
 import { canEditHousehold } from "@/features/households/utils/permissions"
 import { UserAvatar } from "@/features/users/components/user-avatar"
 import { nameParts } from "@/features/users/utils/name-parts"
@@ -16,7 +19,10 @@ import { nameParts } from "@/features/users/utils/name-parts"
 function HouseholdPage() {
   const { householdId = "" } = useParams()
   const { household, isPending, isError, refetch } = useActiveHousehold(householdId)
-  const members = useQuery(membersQuery(householdSpace(householdId)))
+  const space = householdSpace(householdId)
+  const members = useQuery(membersQuery(space))
+  const { leave, forget } = useHouseholdActions(space)
+  const navigate = useNavigate()
 
   if (isPending) return <Skeleton className="h-16 w-full max-w-md" />
 
@@ -30,6 +36,8 @@ function HouseholdPage() {
       </div>
     )
   }
+
+  const myMemberId = members.data?.find((member) => member.is_me)?.id
 
   return (
     <div className="flex flex-col gap-6">
@@ -57,7 +65,24 @@ function HouseholdPage() {
           const { firstName, lastName } = nameParts(member.name)
           return <UserAvatar firstName={firstName} lastName={lastName} email={member.email} avatarUrl={member.avatar_url} />
         }}
-        memberPath={(member) => `${spacePath(householdSpace(householdId), "members")}/${member.id}`}
+        memberPath={(member) => `${spacePath(space, "members")}/${member.id}`}
+      />
+      <HouseholdActions
+        householdName={household.name}
+        role={household.role}
+        hasAdmins={members.data?.some((member) => member.role === "admin" && member.status === "active") ?? false}
+        transferPath={`${spacePath(space, "members")}/transfer`}
+        onLeave={
+          myMemberId
+            ? async () => {
+                await leave.mutateAsync(myMemberId)
+                toast.success(LEAVE_HOUSEHOLD.left)
+                // Con flushSync la pantalla ya se desmontó al limpiar la caché: si no, volvería a pedir lo que se descarta
+                await navigate(PERSONAL_HOME, { flushSync: true })
+                await forget()
+              }
+            : undefined
+        }
       />
       <Outlet />
     </div>

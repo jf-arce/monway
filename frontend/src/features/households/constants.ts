@@ -83,6 +83,28 @@ const MEMBER_PANEL = {
   notAllowed: "Ya no podés hacer este cambio.",
 }
 
+const LEAVE_HOUSEHOLD = {
+  action: "Salir del hogar",
+  confirm: (name: string) => `¿Salir de ${name}? Dejás de ver sus datos y para volver te tienen que invitar de nuevo.`,
+  confirmButton: "Salir",
+  cancel: "Cancelar",
+  left: "Saliste del hogar",
+  failed: "No pudimos sacarte del hogar. Probá de nuevo.",
+  ownerWithAdmins: "Sos el Dueño: para salir, antes transferí el hogar a un Administrador.",
+  ownerWithoutAdmins: "Sos el Dueño: para salir, antes nombrá a un Administrador desde la lista de miembros y transferile el hogar.",
+}
+
+const TRANSFER_HOUSEHOLD = {
+  title: "Transferir el hogar",
+  action: "Transferir el hogar",
+  description: "El Administrador que elijas pasa a ser Dueño y vos quedás como Administrador.",
+  choose: "Nuevo Dueño",
+  submit: "Transferir",
+  noAdmins: "No hay Administradores. Nombrá a uno desde la lista de miembros.",
+  done: "Hogar transferido",
+  failed: "No pudimos transferir el hogar. Probá de nuevo.",
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -110,11 +132,13 @@ export {
   HOUSEHOLD_COLORS,
   HOUSEHOLD_NAME_MAX_LENGTH,
   HOUSEHOLD_SCREEN,
+  LEAVE_HOUSEHOLD,
   MEMBER_PANEL,
   MEMBERS,
   memberCount,
   NO_ACCESS,
   ROLE_LABELS,
   SPACE_TEXT,
+  TRANSFER_HOUSEHOLD,
 }
 export type { Role }
