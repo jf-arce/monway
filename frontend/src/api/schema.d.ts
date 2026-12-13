@@ -87,7 +87,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update Household */
+        patch: operations["household_apps_households_api_update_household"];
         trace?: never;
     };
 }
@@ -142,6 +143,13 @@ export interface components {
             /** Name */
             name: string;
             role: components["schemas"]["Role"] | null;
+        };
+        /** HouseholdUpdateIn */
+        HouseholdUpdateIn: {
+            /** Name */
+            name: string;
+            /** Color */
+            color: string;
         };
     };
     responses: never;
@@ -270,6 +278,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpaceOut"];
+                };
+            };
+        };
+    };
+    household_apps_households_api_update_household: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HouseholdUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HouseholdOut"];
                 };
             };
         };

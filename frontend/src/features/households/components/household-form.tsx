@@ -9,13 +9,21 @@ import { householdSchema, type HouseholdValues } from "@/features/households/sch
 import { ApiError } from "@/lib/api-client"
 import { Button } from "@/components/ui/button"
 
+type HouseholdFormProps = {
+  onSubmit: (values: HouseholdValues) => void | Promise<void>
+  cancel: React.ReactNode
+  initialValues?: HouseholdValues
+  submitLabel?: string
+  failedMessage?: string
+}
+
 function HouseholdForm({
   onSubmit,
   cancel,
-}: {
-  onSubmit: (values: HouseholdValues) => void | Promise<void>
-  cancel: React.ReactNode
-}) {
+  initialValues = { name: "", color: DEFAULT_HOUSEHOLD_COLOR },
+  submitLabel = CREATE_HOUSEHOLD.submit,
+  failedMessage = CREATE_HOUSEHOLD.failed,
+}: HouseholdFormProps) {
   const {
     register,
     handleSubmit,
@@ -23,14 +31,14 @@ function HouseholdForm({
     setValue,
     control,
     formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(householdSchema), defaultValues: { name: "", color: DEFAULT_HOUSEHOLD_COLOR } })
+  } = useForm({ resolver: zodResolver(householdSchema), defaultValues: initialValues })
   const [name, color] = useWatch({ control, name: ["name", "color"] })
 
   async function submit(values: HouseholdValues) {
     try {
       await onSubmit(values)
     } catch (error) {
-      setError("root", { message: error instanceof ApiError && error.status === 422 ? CREATE_HOUSEHOLD.failed : CREATE_HOUSEHOLD.unexpected })
+      setError("root", { message: error instanceof ApiError && error.status === 422 ? failedMessage : CREATE_HOUSEHOLD.unexpected })
     }
   }
 
@@ -65,7 +73,7 @@ function HouseholdForm({
       <FieldError errors={[errors.root]} />
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
         <Button type="submit" size="lg" disabled={isSubmitting} aria-busy={isSubmitting}>
-          {CREATE_HOUSEHOLD.submit}
+          {submitLabel}
         </Button>
         {cancel}
       </div>

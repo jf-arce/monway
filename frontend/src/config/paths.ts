@@ -1,13 +1,13 @@
-const SECTIONS = ["home", "expenses", "transactions", "income", "more"] as const
+const SECTIONS = ["home", "expenses", "transactions", "income", "more", "members"] as const
 
 type Section = (typeof SECTIONS)[number]
 
 type Space = { kind: "personal" } | { kind: "household"; id: string }
 
-// Ingresos es solo de Personal: bajo un hogar se redirige
+// Ingresos es solo de Personal: bajo un hogar se redirige. Hogar (members) es solo de un hogar
 const SPACE_SECTIONS: Record<Space["kind"], readonly Section[]> = {
-  personal: SECTIONS,
-  household: ["home", "expenses", "transactions", "more"],
+  personal: ["home", "expenses", "transactions", "income", "more"],
+  household: ["home", "expenses", "transactions", "more", "members"],
 }
 
 const PERSONAL: Space = { kind: "personal" }
@@ -17,6 +17,8 @@ const householdSpace = (id: string): Space => ({ kind: "household", id })
 const spacePrefix = (space: Space) => (space.kind === "personal" ? "/personal" : `/households/${space.id}`)
 
 const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${section}`
+
+const householdEditPath = (householdId: string) => `${spacePrefix(householdSpace(householdId))}/edit`
 
 const PERSONAL_HOME = spacePath(PERSONAL, "home")
 
@@ -48,6 +50,7 @@ export {
   PERSONAL_HOME,
   SECTIONS,
   SPACE_SECTIONS,
+  householdEditPath,
   householdSpace,
   paths,
   spacePath,

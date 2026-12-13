@@ -28,11 +28,14 @@ async function request<T>(path: string, space: Space | undefined, init: RequestI
 // Con un espacio, la ruta cuelga de él: sin espacio van `users/me` y `households`
 const apiGet = <T>(path: string, space?: Space) => request<T>(path, space, {})
 
-const apiPost = <T>(path: string, body: unknown, space?: Space) =>
-  request<T>(path, space, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  })
+const sendJson = (method: "POST" | "PATCH", body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+})
 
-export { ApiError, apiGet, apiPost }
+const apiPost = <T>(path: string, body: unknown, space?: Space) => request<T>(path, space, sendJson("POST", body))
+
+const apiPatch = <T>(path: string, body: unknown, space?: Space) => request<T>(path, space, sendJson("PATCH", body))
+
+export { ApiError, apiGet, apiPatch, apiPost }

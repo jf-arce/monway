@@ -1,3 +1,7 @@
+import type { components } from "@/api/schema"
+
+type Role = components["schemas"]["Role"]
+
 const DEFAULT_HOUSEHOLD_COLOR = "#3DDC84"
 
 // Mismo máximo que el nombre del hogar en el backend
@@ -31,6 +35,26 @@ const CREATE_HOUSEHOLD = {
   unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
 }
 
+const EDIT_HOUSEHOLD = {
+  title: "Editar hogar",
+  submit: "Guardar cambios",
+  saved: "Cambios guardados",
+  failed: "No pudimos guardar los cambios. Revisá los datos y probá de nuevo.",
+}
+
+const ROLE_LABELS: Record<Role, string> = {
+  owner: "Dueño",
+  admin: "Administrador",
+  member: "Miembro",
+  viewer: "Solo lectura",
+}
+
+const HOUSEHOLD_SCREEN = {
+  title: "Hogar",
+  edit: "Editar",
+  yourRole: "Tu rol",
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -50,4 +74,16 @@ const NO_ACCESS = {
   action: "Ir a Personal",
 }
 
-export { CREATE_HOUSEHOLD, DEFAULT_HOUSEHOLD_COLOR, HOUSEHOLD_COLORS, HOUSEHOLD_NAME_MAX_LENGTH, memberCount, NO_ACCESS, SPACE_TEXT }
+export {
+  CREATE_HOUSEHOLD,
+  DEFAULT_HOUSEHOLD_COLOR,
+  EDIT_HOUSEHOLD,
+  HOUSEHOLD_COLORS,
+  HOUSEHOLD_NAME_MAX_LENGTH,
+  HOUSEHOLD_SCREEN,
+  memberCount,
+  NO_ACCESS,
+  ROLE_LABELS,
+  SPACE_TEXT,
+}
+export type { Role }

@@ -3,7 +3,9 @@ import { AppLayout } from "@/app/layouts/app-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
 import { ExpensesPage } from "@/app/pages/expenses"
+import { EditHouseholdPage } from "@/app/pages/edit-household"
 import { HomePage } from "@/app/pages/home"
+import { HouseholdPage } from "@/app/pages/household"
 import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
 import { IncomePage } from "@/app/pages/income"
 import { MorePage } from "@/app/pages/more"
@@ -85,6 +87,8 @@ const routes: RouteObject[] = [
               { path: "transactions", Component: TransactionsPage },
               { path: "income/*", loader: incomeInPersonal },
               { path: "more", Component: MorePage },
+              { path: "members", Component: HouseholdPage },
+              { path: "edit", Component: EditHouseholdPage },
             ],
           },
         ],

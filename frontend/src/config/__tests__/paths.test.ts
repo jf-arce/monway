@@ -18,6 +18,9 @@ test.each([
   ["/personal/income/invoices", CASA, "/households/abc/home"],
   ["/households/abc/more", PERSONAL, "/personal/more"],
   ["/personal", CASA, "/households/abc/home"],
+  ["/households/abc/members", PERSONAL, "/personal/home"],
+  ["/households/abc/members", householdSpace("xyz"), "/households/xyz/members"],
+  ["/households/abc/edit", householdSpace("xyz"), "/households/xyz/home"],
   ["/personal/desconocida", CASA, "/households/abc/home"],
 ])("al cambiar de espacio desde %s hacia %j va a %s", (pathname, target, expected) => {
   expect(switchSpacePath(pathname, target)).toBe(expected)

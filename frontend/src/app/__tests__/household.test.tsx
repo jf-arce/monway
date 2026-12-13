@@ -1,0 +1,143 @@
+import { QueryClientProvider } from "@tanstack/react-query"
+import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createMemoryRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
+import { afterEach, expect, test, vi } from "vitest"
+import { routes } from "@/app/router"
+import { queryClient } from "@/lib/query-client"
+import { MOBILE_WIDTH, setViewportWidth } from "@/testing/viewport"
+
+const CASA = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  queryClient.clear()
+  setViewportWidth(1280)
+})
+
+type Setup = { role?: string; patch?: (body: unknown) => Response }
+
+function setup({ role = "owner", patch }: Setup = {}) {
+  const state = { name: "Casa", color: "#FF8800" }
+  const bodies: unknown[] = []
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const key = `${init?.method ?? "GET"} ${url}`
+    if (key === `PATCH /api/households/${CASA}`) {
+      const body: unknown = JSON.parse(String(init?.body))
+      bodies.push(body)
+      const response = patch ? patch(body) : Response.json({ id: CASA, ...state, role, member_count: 2 })
+      if (response.ok && typeof body === "object" && body !== null && "name" in body && "color" in body) {
+        state.name = String(body.name)
+        state.color = String(body.color)
+      }
+      return response
+    }
+    const responses: Record<string, () => Response> = {
+      "GET /_allauth/browser/v1/auth/session": () => Response.json({ data: { user: { email: "ana@example.com" } } }),
+      "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
+      "GET /api/households": () => Response.json([{ id: CASA, ...state, role, member_count: 2 }]),
+      [`GET /api/households/${CASA}`]: () => Response.json({ kind: "household", name: state.name, role }),
+    }
+    const respond = responses[key]
+    if (!respond) throw new Error(`Pedido sin mock: ${key}`)
+    return respond()
+  })
+  return { bodies }
+}
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  return router
+}
+
+test("el Dueño ve su rol y el botón Editar", async () => {
+  setup()
+  renderAt(`/households/${CASA}/members`)
+
+  expect(await screen.findByRole("heading", { name: "Hogar" })).toBeInTheDocument()
+  expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Editar" })).toHaveAttribute("href", `/households/${CASA}/edit`)
+})
+
+test("un Miembro no ve Editar", async () => {
+  setup({ role: "member" })
+  renderAt(`/households/${CASA}/members`)
+
+  expect(await screen.findByText("Tu rol: Miembro")).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Editar" })).not.toBeInTheDocument()
+})
+
+test("un Miembro que abre la edición por URL vuelve a Hogar", async () => {
+  setup({ role: "member" })
+  const router = renderAt(`/households/${CASA}/edit`)
+
+  expect(await screen.findByRole("heading", { name: "Hogar" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/members`)
+})
+
+test("guardar manda los cambios y el menú muestra el nombre nuevo", async () => {
+  const user = userEvent.setup()
+  const { bodies } = setup()
+  const router = renderAt(`/households/${CASA}/edit`)
+
+  const name = await screen.findByLabelText("Nombre")
+  expect(name).toHaveValue("Casa")
+  expect(screen.getByRole("radio", { name: "Naranja" })).not.toBeChecked()
+  await user.clear(name)
+  await user.type(name, "Campo")
+  await user.click(screen.getByRole("radio", { name: "Violeta" }))
+  await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
+
+  expect(await screen.findByRole("heading", { name: "Hogar" })).toBeInTheDocument()
+  expect(bodies).toEqual([{ name: "Campo", color: "#A78BFA" }])
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/members`)
+  expect(await screen.findByRole("button", { name: "Espacio activo: Campo" })).toBeInTheDocument()
+  expect(within(screen.getByRole("main")).getByText("Campo")).toBeInTheDocument()
+})
+
+test("si el servidor rechaza los datos, muestra el error y se queda en el formulario", async () => {
+  const user = userEvent.setup()
+  setup({ patch: () => new Response("{}", { status: 422 }) })
+  const router = renderAt(`/households/${CASA}/edit`)
+
+  await user.click(await screen.findByRole("button", { name: "Guardar cambios" }))
+
+  expect(await screen.findByText("No pudimos guardar los cambios. Revisá los datos y probá de nuevo.")).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/edit`)
+})
+
+test("Hogar se abre desde Más en el celular", async () => {
+  const user = userEvent.setup()
+  setViewportWidth(MOBILE_WIDTH)
+  setup()
+  renderAt(`/households/${CASA}/more`)
+
+  await user.click(await screen.findByRole("link", { name: /Hogar/ }))
+
+  expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
+})
+
+test("Más no ofrece Hogar en Personal", async () => {
+  setup()
+  renderAt("/personal/more")
+
+  expect(await screen.findByRole("heading", { name: "Más" })).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: /Hogar/ })).not.toBeInTheDocument()
+})
+
+test("Configuración del hogar lleva a Hogar", async () => {
+  const user = userEvent.setup()
+  setup()
+  renderAt(`/households/${CASA}/home`)
+
+  await user.click(await screen.findByRole("button", { name: "Espacio activo: Casa" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Configuración del hogar" }))
+
+  expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
+})

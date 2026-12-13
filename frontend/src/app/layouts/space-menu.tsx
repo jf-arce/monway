@@ -17,7 +17,7 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NAV_TEXT } from "@/config/navigation"
-import { NEW_HOUSEHOLD, PERSONAL, householdSpace, switchSpacePath } from "@/config/paths"
+import { NEW_HOUSEHOLD, PERSONAL, householdSpace, spacePath, switchSpacePath } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { useLogout } from "@/features/auth/hooks/use-logout"
 import { householdsQuery } from "@/features/households/api/households"
@@ -88,10 +88,17 @@ function SpaceMenu({ variant }: { variant: "sidebar" | "bar" }) {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem disabled className="min-h-(--input-button-height)">
-            <Settings />
-            {active ? SPACE_TEXT.householdSettings : NAV_TEXT.settings}
-          </DropdownMenuItem>
+          {active ? (
+            <DropdownMenuItem render={<Link to={spacePath(space, "members")} />} className="min-h-(--input-button-height)">
+              <Settings />
+              {SPACE_TEXT.householdSettings}
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem disabled className="min-h-(--input-button-height)">
+              <Settings />
+              {NAV_TEXT.settings}
+            </DropdownMenuItem>
+          )}
           {active && (
             <DropdownMenuItem disabled className="min-h-(--input-button-height)">
               <UserPlus />
