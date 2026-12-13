@@ -57,10 +57,30 @@ const HOUSEHOLD_SCREEN = {
 
 const MEMBERS = {
   title: "Miembros",
+  detail: "Miembro",
   you: "Vos",
   pending: "Pendiente de aprobación",
   loadFailed: "No pudimos cargar los miembros.",
   retry: "Reintentar",
+}
+
+const CHANGEABLE_ROLES = [
+  { value: "admin", description: "Edita el hogar, invita personas y anula invitaciones." },
+  { value: "member", description: "Ve y carga los gastos del hogar." },
+  { value: "viewer", description: "Solo ve los gastos del hogar." },
+] as const
+
+const MEMBER_PANEL = {
+  role: "Rol",
+  save: "Guardar rol",
+  saved: "Rol actualizado",
+  remove: "Quitar del hogar",
+  confirmRemove: (name: string) => `¿Quitar a ${name} del hogar? Pierde el acceso enseguida.`,
+  confirm: "Quitar",
+  cancel: "Cancelar",
+  removed: "Se quitó a la persona del hogar",
+  failed: "No pudimos hacer el cambio. Probá de nuevo.",
+  notAllowed: "Ya no podés hacer este cambio.",
 }
 
 const SPACE_TEXT = {
@@ -83,12 +103,14 @@ const NO_ACCESS = {
 }
 
 export {
+  CHANGEABLE_ROLES,
   CREATE_HOUSEHOLD,
   DEFAULT_HOUSEHOLD_COLOR,
   EDIT_HOUSEHOLD,
   HOUSEHOLD_COLORS,
   HOUSEHOLD_NAME_MAX_LENGTH,
   HOUSEHOLD_SCREEN,
+  MEMBER_PANEL,
   MEMBERS,
   memberCount,
   NO_ACCESS,

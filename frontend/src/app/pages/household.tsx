@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link, useParams } from "react-router"
+import { Link, Outlet, useParams } from "react-router"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Title } from "@/components/title"
-import { householdEditPath, householdSpace } from "@/config/paths"
+import { householdEditPath, householdSpace, spacePath } from "@/config/paths"
 import { membersQuery } from "@/features/households/api/households"
 import { MemberList } from "@/features/households/components/member-list"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
@@ -11,6 +11,7 @@ import { HOUSEHOLD_SCREEN, ROLE_LABELS, SPACE_TEXT } from "@/features/households
 import { useActiveHousehold } from "@/features/households/hooks/use-active-household"
 import { canEditHousehold } from "@/features/households/utils/permissions"
 import { UserAvatar } from "@/features/users/components/user-avatar"
+import { nameParts } from "@/features/users/utils/name-parts"
 
 function HouseholdPage() {
   const { householdId = "" } = useParams()
@@ -53,10 +54,12 @@ function HouseholdPage() {
         isError={members.isError}
         onRetry={() => void members.refetch()}
         renderAvatar={(member) => {
-          const [firstName, ...rest] = member.name.split(" ")
-          return <UserAvatar firstName={firstName} lastName={rest.join(" ")} email={member.email} avatarUrl={member.avatar_url} />
+          const { firstName, lastName } = nameParts(member.name)
+          return <UserAvatar firstName={firstName} lastName={lastName} email={member.email} avatarUrl={member.avatar_url} />
         }}
+        memberPath={(member) => `${spacePath(householdSpace(householdId), "members")}/${member.id}`}
       />
+      <Outlet />
     </div>
   )
 }

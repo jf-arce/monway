@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Member } from "@/features/households/api/households"
@@ -12,9 +13,10 @@ type MemberListProps = {
   onRetry: () => void
   // El avatar de una persona es de la feature de usuarios: lo pone quien arma la pantalla
   renderAvatar: (member: Member) => ReactNode
+  memberPath: (member: Member) => string
 }
 
-function MemberList({ members, isPending, isError, onRetry, renderAvatar }: MemberListProps) {
+function MemberList({ members, isPending, isError, onRetry, renderAvatar, memberPath }: MemberListProps) {
   return (
     <section aria-labelledby="members-title" className="flex max-w-md flex-col gap-3">
       <Title as="h2" id="members-title" className="text-lg md:text-xl">
@@ -32,19 +34,21 @@ function MemberList({ members, isPending, isError, onRetry, renderAvatar }: Memb
       {members && (
         <ul className="flex flex-col divide-y rounded-lg border">
           {members.map((member) => (
-            <li key={member.id} className="flex min-h-(--input-button-height) items-center gap-3 p-3">
-              {renderAvatar(member)}
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-medium">
-                  {member.name || member.email}
-                  {member.is_me && <span className="font-normal text-muted-foreground"> · {MEMBERS.you}</span>}
-                </span>
-                {member.name && <span className="truncate text-sm text-muted-foreground">{member.email}</span>}
-                <span className="text-sm text-muted-foreground">
-                  {ROLE_LABELS[member.role]}
-                  {member.status === "pending" && ` · ${MEMBERS.pending}`}
-                </span>
-              </div>
+            <li key={member.id}>
+              <Link to={memberPath(member)} className="flex min-h-(--input-button-height) items-center gap-3 p-3">
+                {renderAvatar(member)}
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-medium">
+                    {member.name || member.email}
+                    {member.is_me && <span className="font-normal text-muted-foreground"> · {MEMBERS.you}</span>}
+                  </span>
+                  {member.name && <span className="truncate text-sm text-muted-foreground">{member.email}</span>}
+                  <span className="text-sm text-muted-foreground">
+                    {ROLE_LABELS[member.role]}
+                    {member.status === "pending" && ` · ${MEMBERS.pending}`}
+                  </span>
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

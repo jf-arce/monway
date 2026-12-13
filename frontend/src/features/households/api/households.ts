@@ -1,11 +1,12 @@
 import { queryOptions } from "@tanstack/react-query"
 import type { components } from "@/api/schema"
 import type { Space } from "@/config/paths"
-import { apiGet, apiPatch, apiPost } from "@/lib/api-client"
+import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api-client"
 
 type Household = components["schemas"]["HouseholdOut"]
 type SpaceInfo = components["schemas"]["SpaceOut"]
 type Member = components["schemas"]["MemberOut"]
+type ChangeableRole = components["schemas"]["RoleIn"]["role"]
 
 const householdsQuery = queryOptions({
   queryKey: ["households"],
@@ -30,5 +31,10 @@ const createHousehold = (values: components["schemas"]["HouseholdIn"]) => apiPos
 const updateHousehold = (space: Space, values: components["schemas"]["HouseholdUpdateIn"]) =>
   apiPatch<Household>("", values, space)
 
-export { createHousehold, householdsQuery, membersQuery, spaceQuery, updateHousehold }
-export type { Household, Member, SpaceInfo }
+const changeMemberRole = (space: Space, memberId: string, role: ChangeableRole) =>
+  apiPatch<Member>(`members/${memberId}`, { role }, space)
+
+const removeMember = (space: Space, memberId: string) => apiDelete(`members/${memberId}`, space)
+
+export { changeMemberRole, createHousehold, householdsQuery, membersQuery, removeMember, spaceQuery, updateHousehold }
+export type { ChangeableRole, Household, Member, SpaceInfo }

@@ -84,11 +84,29 @@ export interface paths {
         get: operations["household_apps_households_api_get_space"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** Delete Household */
+        delete: operations["household_apps_households_api_delete_household"];
         options?: never;
         head?: never;
         /** Update Household */
         patch: operations["household_apps_households_api_update_household"];
+        trace?: never;
+    };
+    "/api/households/{household_id}/transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transfer Household */
+        post: operations["household_apps_households_api_transfer_household"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/households/{household_id}/members": {
@@ -106,6 +124,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/households/{household_id}/members/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Member */
+        delete: operations["household_apps_households_members_remove_member"];
+        options?: never;
+        head?: never;
+        /** Change Role */
+        patch: operations["household_apps_households_members_change_role"];
         trace?: never;
     };
 }
@@ -168,6 +204,14 @@ export interface components {
             /** Color */
             color: string;
         };
+        /** TransferIn */
+        TransferIn: {
+            /**
+             * Member Id
+             * Format: uuid4
+             */
+            member_id: string;
+        };
         /** MemberOut */
         MemberOut: {
             /**
@@ -193,6 +237,14 @@ export interface components {
          * @enum {string}
          */
         MemberStatus: "pending" | "active";
+        /** RoleIn */
+        RoleIn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "admin" | "member" | "viewer";
+        };
     };
     responses: never;
     parameters: never;
@@ -324,6 +376,24 @@ export interface operations {
             };
         };
     };
+    household_apps_households_api_delete_household: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     household_apps_households_api_update_household: {
         parameters: {
             query?: never;
@@ -348,6 +418,28 @@ export interface operations {
             };
         };
     };
+    household_apps_households_api_transfer_household: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferIn"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     household_apps_households_members_list_members: {
         parameters: {
             query?: never;
@@ -364,6 +456,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberOut"][];
+                };
+            };
+        };
+    };
+    household_apps_households_members_remove_member: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    household_apps_households_members_change_role: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"];
                 };
             };
         };

@@ -13,7 +13,7 @@ class ApiError extends Error {
 
 const spaceRoot = (space: Space) => (space.kind === "personal" ? "personal" : `households/${space.id}`)
 
-async function request<T>(path: string, space: Space | undefined, init: RequestInit): Promise<T> {
+async function send(path: string, space: Space | undefined, init: RequestInit): Promise<Response> {
   const fullPath = [space && spaceRoot(space), path].filter(Boolean).join("/")
   const response = await fetch(`${env.VITE_API_URL}/api/${fullPath}`, {
     ...init,
@@ -21,7 +21,17 @@ async function request<T>(path: string, space: Space | undefined, init: RequestI
     headers: { ...init.headers, "X-CSRFToken": getCsrfToken() },
   })
   if (!response.ok) throw new ApiError(fullPath, response.status)
+  return response
+}
+
+async function request<T>(path: string, space: Space | undefined, init: RequestInit): Promise<T> {
+  const response = await send(path, space, init)
   return response.json()
+}
+
+// Para las respuestas 204, que no traen cuerpo
+async function requestVoid(path: string, space: Space | undefined, init: RequestInit) {
+  await send(path, space, init)
 }
 
 // Pedidos a la API de Ninja. Los de allauth van por su propio cliente.
@@ -38,4 +48,8 @@ const apiPost = <T>(path: string, body: unknown, space?: Space) => request<T>(pa
 
 const apiPatch = <T>(path: string, body: unknown, space?: Space) => request<T>(path, space, sendJson("PATCH", body))
 
-export { ApiError, apiGet, apiPatch, apiPost }
+const apiDelete = (path: string, space?: Space) => requestVoid(path, space, { method: "DELETE" })
+
+const apiPostVoid = (path: string, body: unknown, space?: Space) => requestVoid(path, space, sendJson("POST", body))
+
+export { ApiError, apiDelete, apiGet, apiPatch, apiPost, apiPostVoid }
