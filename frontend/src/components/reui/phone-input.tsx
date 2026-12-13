@@ -16,6 +16,7 @@ import {
   ComboboxTrigger,
 } from "@/components/ui/combobox"
 import { Input } from "@/components/ui/input"
+import { normalizeText } from "@/lib/normalize-text"
 
 const DEFAULT_COUNTRY: BasePhoneInput.Country = "AR"
 const COUNTRY_LABEL = "País"
@@ -52,14 +53,10 @@ function NumberInput({ className, ...props }: React.ComponentProps<typeof Input>
   return <Input className={cn("rounded-s-none focus:z-1", className)} {...props} />
 }
 
-function normalize(text: string) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
-}
-
 function matchesCountry({ value, label }: CountryOption, query: string) {
   const code = query.trim().replace(/^\+/, "")
   if (/^\d+$/.test(code)) return BasePhoneInput.getCountryCallingCode(value).startsWith(code)
-  return normalize(label).includes(normalize(query.trim()))
+  return normalizeText(label).includes(normalizeText(query.trim()))
 }
 
 type CountrySelectProps = {
