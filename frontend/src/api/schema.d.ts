@@ -356,6 +356,8 @@ export interface components {
             kind: components["schemas"]["PaymentMethodKind"];
             /** Name */
             name: string;
+            /** Provider */
+            provider: string;
             /** Last4 */
             last4: string;
             /** Closing Day */
@@ -378,6 +380,11 @@ export interface components {
              */
             last4: string;
         };
+        /**
+         * CardBrand
+         * @enum {string}
+         */
+        CardBrand: "visa" | "mastercard" | "american_express" | "naranja" | "cabal" | "diners_club" | "maestro";
         /** CashIn */
         CashIn: {
             /**
@@ -395,6 +402,11 @@ export interface components {
             kind: "credit_card";
             /** Name */
             name: string;
+            /**
+             * Provider
+             * @default
+             */
+            provider: components["schemas"]["CardBrand"] | "";
             /**
              * Last4
              * @default
@@ -415,11 +427,21 @@ export interface components {
             /** Name */
             name: string;
             /**
+             * Provider
+             * @default
+             */
+            provider: components["schemas"]["WalletProvider"] | "";
+            /**
              * Last4
              * @default
              */
             last4: string;
         };
+        /**
+         * WalletProvider
+         * @enum {string}
+         */
+        WalletProvider: "mercado_pago" | "uala" | "naranja_x" | "personal_pay" | "cuenta_dni" | "modo" | "brubank" | "claro_pay" | "prex" | "arq" | "lemon" | "belo" | "ripio" | "buenbit" | "binance" | "letsbit" | "astropay" | "paypal" | "wise" | "payoneer";
         /** HouseholdUpdateIn */
         HouseholdUpdateIn: {
             /** Name */

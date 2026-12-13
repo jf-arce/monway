@@ -9,12 +9,13 @@ import { queryClient } from "@/lib/query-client"
 
 const HOUSEHOLD_ID = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
 
-type Method = { id: string; kind: string; name: string; last4: string; closing_day: number | null; due_day: number | null }
+type Method = { id: string; kind: string; name: string; provider: string; last4: string; closing_day: number | null; due_day: number | null }
 
 const method = (id: string, kind: string, name: string, extra: Partial<Method> = {}): Method => ({
   id,
   kind,
   name,
+  provider: "",
   last4: "",
   closing_day: null,
   due_day: null,
@@ -106,7 +107,8 @@ test("agrega una tarjeta con sus días", async () => {
 
   await user.click(await screen.findByRole("link", { name: "Agregar medio" }))
   await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
-  await user.type(screen.getByLabelText("Nombre"), "  Visa ")
+  await user.click(screen.getByRole("combobox", { name: "Marca de la tarjeta" }))
+  await user.click(await screen.findByRole("option", { name: "Visa" }))
   await user.type(screen.getByLabelText("Últimos 4 dígitos (opcional)"), "4321")
   await user.click(screen.getByRole("combobox", { name: "Día de cierre (opcional)" }))
   await user.click(await screen.findByRole("option", { name: "Día 25" }))
@@ -117,7 +119,7 @@ test("agrega una tarjeta con sus días", async () => {
     {
       method: "POST",
       url: "/api/personal/payment-methods",
-      body: { kind: "credit_card", name: "Visa", last4: "4321", closing_day: 25, due_day: null },
+      body: { kind: "credit_card", name: "Visa", provider: "visa", last4: "4321", closing_day: 25, due_day: null },
     },
   ])
 })
@@ -200,7 +202,7 @@ test("edita un medio sin poder cambiar su tipo", async () => {
     {
       method: "PATCH",
       url: "/api/personal/payment-methods/c1",
-      body: { kind: "credit_card", name: "Visa Gold", last4: "", closing_day: 25, due_day: null },
+      body: { kind: "credit_card", name: "Visa Gold", provider: "", last4: "", closing_day: 25, due_day: null },
     },
   ])
 })
@@ -280,4 +282,77 @@ test("Más lleva a los medios de pago", async () => {
   await user.click(await screen.findByRole("link", { name: "Medios de pago" }))
 
   expect(router.state.location.pathname).toBe("/personal/payment-methods")
+})
+
+test("una billetera se elige de la lista y se manda con su nombre y su proveedor", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Billetera" }))
+  expect(screen.queryByLabelText("Nombre")).not.toBeInTheDocument()
+  await user.click(screen.getByRole("combobox", { name: "Billetera" }))
+  await user.click(await screen.findByRole("option", { name: "Mercado Pago" }))
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({ kind: "wallet", name: "Mercado Pago", provider: "mercado_pago", last4: "" })
+})
+
+test("la lista de billeteras se filtra escribiendo y encuentra ARQ por su nombre anterior", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Billetera" }))
+  await user.click(screen.getByRole("combobox", { name: "Billetera" }))
+  await user.type(await screen.findByRole("combobox", { name: "Buscar" }), "dolar app")
+
+  expect(await screen.findByRole("option", { name: "ARQ (DolarApp)" })).toBeInTheDocument()
+  expect(screen.queryByRole("option", { name: "Ualá" })).not.toBeInTheDocument()
+})
+
+test("con Otra aparece el nombre para escribirlo a mano y el proveedor va vacío", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Billetera" }))
+  await user.click(screen.getByRole("combobox", { name: "Billetera" }))
+  await user.click(await screen.findByRole("option", { name: "Otra" }))
+  await user.type(await screen.findByLabelText("Nombre"), "Mi billetera")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({ kind: "wallet", name: "Mi billetera", provider: "", last4: "" })
+})
+
+test("una billetera sin elegir no se manda", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Billetera" }))
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  expect(await screen.findByText("Elegí una opción o Otra.")).toBeInTheDocument()
+  expect(calls).toEqual([])
+})
+
+test("al editar, la billetera conserva su opción elegida", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({
+    methods: [method("w1", "wallet", "Ualá", { provider: "uala" })],
+    path: "/personal/payment-methods/w1",
+  })
+
+  expect(await screen.findByRole("combobox", { name: "Billetera: Ualá" })).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({ kind: "wallet", name: "Ualá", provider: "uala", last4: "" })
+})
+
+test("la lista muestra el logo de la billetera elegida", async () => {
+  setup({ methods: [method("w1", "wallet", "Mercado Pago", { provider: "mercado_pago" })] })
+
+  await screen.findByText("Mercado Pago")
+
+  expect(document.querySelector('img[src="/provider-logos/mercado_pago.svg"]')).toBeInTheDocument()
 })

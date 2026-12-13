@@ -27,6 +27,12 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 
 `/personal/payment-methods`, en una columna de 768 px como Hogar. Una `CardSection` por tipo (Cuentas, Tarjetas de crédito, Billeteras) con filas `Item` que no son enlaces: cada una tiene un lápiz que abre la edición y un tachito que confirma y elimina. Y una sección Efectivo con un `Switch`. Alta y edición van en `Overlay` con URL propia (`/new` y `/:methodId`); el alta elige el tipo con `Tabs` y la edición no, porque el tipo no cambia. El cierre y el vencimiento de una tarjeta se eligen con un selector del 1 al 31 (`DaySelect`), porque se repiten todos los meses y no necesitan mes ni año. Los últimos 4 dígitos son un campo de texto numérico que ignora todo lo que no sea un dígito y no usa `autocomplete="cc-number"`, para que el navegador no ofrezca el número completo. Eliminar también está dentro de la edición. Si el medio está en uso, el diálogo explica por qué no se puede.
 
+### Billeteras y marcas de tarjeta
+
+En las pestañas Billetera y Tarjeta el nombre no se escribe: se elige de una lista con buscador (`ProviderCombobox`, agrupada, con alias como "DolarApp" para ARQ). **Otra** va al final y recién ahí aparece el campo Nombre. Con una opción de la lista el nombre es el de la opción y el backend guarda además su `provider`. La lista y los alias están en `features/payment-methods/providers.ts`.
+
+Los logos son archivos en `frontend/public/provider-logos/`, con el nombre que indica el campo `logo` de cada opción. `ProviderIcon` los muestra en un cuadrado redondeado de 40 px y, si la opción no tiene archivo, muestra su inicial. Para sumar un logo se copia el archivo a esa carpeta y se escribe su nombre en `providers.ts`. Los de Mercado Pago, PayPal, Binance, Wise, Payoneer y las marcas de tarjeta salen de Simple Icons (CC0) y los demás de los sitios de cada marca. Faltan los de Naranja X, Personal Pay, Cuenta DNI, MODO, Claro Pay, Prex, Buenbit y de las tarjetas Naranja y Cabal.
+
 ## Animaciones
 
 Solo se anima lo que explica un cambio: algo se abre, se cierra o sale de una lista. Elegir una opción, tocar un botón o cambiar de pantalla es inmediato.

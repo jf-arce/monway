@@ -10,6 +10,7 @@ import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-meth
 import { PaymentMethodForm } from "@/features/payment-methods/components/payment-method-form"
 import { DELETE_PAYMENT_METHOD, PAYMENT_METHOD_FORM, CREATABLE_KINDS } from "@/features/payment-methods/constants"
 import { usePaymentMethodActions } from "@/features/payment-methods/hooks/use-payment-method-actions"
+import { OTHER_PROVIDER } from "@/features/payment-methods/providers"
 import { deleteError } from "@/features/payment-methods/utils/delete-error"
 import { toBody } from "@/features/payment-methods/utils/to-body"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
@@ -34,6 +35,8 @@ function EditPaymentMethodOverlay() {
       <PaymentMethodForm
         initialValues={{
           kind,
+          // Sin proveedor, una billetera o tarjeta es "Otra": el nombre lo escribió la persona
+          provider: method.provider || (kind === "account" ? "" : OTHER_PROVIDER),
           name: method.name,
           last4: method.last4,
           closing_day: method.closing_day?.toString() ?? "",
