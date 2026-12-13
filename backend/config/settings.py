@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     # Local apps
     'apps.users',
     'apps.households',
+    'apps.payment_methods',
 ]
 
 AUTH_USER_MODEL = 'users.User'

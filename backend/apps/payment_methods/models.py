@@ -1,0 +1,72 @@
+import re
+import uuid
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
+from django.db import models
+
+NAME_MAX_LENGTH = 40
+# Con 13 dígitos o más ya puede ser un número de tarjeta completo.
+FULL_NUMBER_DIGITS = 13
+DAY_RANGE = (1, 31)
+
+last4_validator = RegexValidator(r'^\d{4}$', 'Escribí exactamente 4 dígitos.')
+
+
+def reject_full_number(value: str) -> None:
+    if len(re.sub(r'\D', '', value)) >= FULL_NUMBER_DIGITS:
+        raise ValidationError('No escribas el número completo, alcanza con el nombre y los últimos 4 dígitos.')
+
+
+class PaymentMethodKind(models.TextChoices):
+    ACCOUNT = 'account', 'Cuenta'
+    CREDIT_CARD = 'credit_card', 'Tarjeta de crédito'
+    WALLET = 'wallet', 'Billetera'
+    CASH = 'cash', 'Efectivo'
+
+
+class PaymentMethod(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='payment_methods'
+    )
+    kind = models.CharField('tipo', max_length=12, choices=PaymentMethodKind)
+    name = models.CharField('nombre', max_length=NAME_MAX_LENGTH, validators=[reject_full_number])
+    last4 = models.CharField('últimos 4 dígitos', max_length=4, blank=True, validators=[last4_validator])
+    closing_day = models.PositiveSmallIntegerField('día de cierre', null=True, blank=True)
+    due_day = models.PositiveSmallIntegerField('día de vencimiento', null=True, blank=True)
+    created_at = models.DateTimeField('creado', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'medio de pago'
+        verbose_name_plural = 'medios de pago'
+        ordering = ['created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['owner'], condition=models.Q(kind='cash'), name='single_cash_per_owner'
+            ),
+            models.CheckConstraint(
+                condition=models.Q(closing_day__isnull=True)
+                | models.Q(closing_day__gte=DAY_RANGE[0], closing_day__lte=DAY_RANGE[1]),
+                name='payment_method_closing_day_in_range',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(due_day__isnull=True)
+                | models.Q(due_day__gte=DAY_RANGE[0], due_day__lte=DAY_RANGE[1]),
+                name='payment_method_due_day_in_range',
+            ),
+            # Los días de cierre y vencimiento son solo de las tarjetas.
+            models.CheckConstraint(
+                condition=models.Q(kind='credit_card')
+                | models.Q(closing_day__isnull=True, due_day__isnull=True),
+                name='payment_method_days_only_in_cards',
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(kind='cash') | models.Q(last4=''),
+                name='payment_method_cash_has_no_last4',
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
