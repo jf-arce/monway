@@ -10,13 +10,21 @@ NAME_MAX_LENGTH = 40
 # Con 13 dígitos o más ya puede ser un número de tarjeta completo.
 FULL_NUMBER_DIGITS = 13
 DAY_RANGE = (1, 31)
+CASH_NAME = 'Efectivo'
 
 last4_validator = RegexValidator(r'^\d{4}$', 'Escribí exactamente 4 dígitos.')
 
 
+FULL_NUMBER_MESSAGE = 'No escribas el número completo, alcanza con el nombre y los últimos 4 dígitos.'
+
+
+def has_full_number(value: str) -> bool:
+    return len(re.sub(r'\D', '', value)) >= FULL_NUMBER_DIGITS
+
+
 def reject_full_number(value: str) -> None:
-    if len(re.sub(r'\D', '', value)) >= FULL_NUMBER_DIGITS:
-        raise ValidationError('No escribas el número completo, alcanza con el nombre y los últimos 4 dígitos.')
+    if has_full_number(value):
+        raise ValidationError(FULL_NUMBER_MESSAGE)
 
 
 class PaymentMethodKind(models.TextChoices):
