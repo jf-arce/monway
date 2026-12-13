@@ -2,8 +2,9 @@ from typing import Annotated
 
 from django.db import transaction
 from django.db.models import Count, Q
-from django.http import HttpRequest
+from django.http import Http404, HttpRequest
 from ninja import Router, Schema, Status
+from ninja.errors import HttpError
 from ninja.security import django_auth
 from pydantic import UUID4, StringConstraints
 
@@ -46,6 +47,10 @@ class HouseholdIn(Schema):
 class HouseholdUpdateIn(Schema):
     name: Name
     color: Color
+
+
+class TransferIn(Schema):
+    member_id: UUID4
 
 
 class SpaceOut(Schema):
@@ -123,5 +128,31 @@ def update_household(request: HttpRequest, payload: HouseholdUpdateIn) -> Househ
         role=role,
         member_count=household.members.filter(status=MemberStatus.ACTIVE).count(),
     )
+
+
+@household_router.post('/transfer', response={204: None})
+def transfer_household(request: HttpRequest, payload: TransferIn) -> Status:
+    space = space_of(request)
+    require_role(space, Role.OWNER)
+    household = space.household
+    assert household is not None and space.member_id is not None  # HouseholdAuth siempre deja hogar y membresía
+    # Se baja al Dueño antes de subir al otro: la base permite un solo Dueño por hogar.
+    # Todo en una transacción para que un fallo no deje el hogar sin Dueño.
+    with transaction.atomic():
+        members = household.members.select_for_update()
+        target = members.filter(id=payload.member_id).first()
+        if target is None:
+            raise Http404
+        if target.id == space.member_id or target.status != MemberStatus.ACTIVE or target.role != Role.ADMIN:
+            raise HttpError(409, 'El hogar solo se puede transferir a un Administrador activo.')
+        owner = members.filter(id=space.member_id, role=Role.OWNER).first()
+        if owner is None:
+            raise HttpError(409, 'Ya no sos el Dueño de este hogar.')
+        owner.role = Role.ADMIN
+        owner.save(update_fields=['role'])
+        target.role = Role.OWNER
+        target.save(update_fields=['role'])
+    return Status(204, None)
+
 
 household_router.add_router('/members', members_router)
