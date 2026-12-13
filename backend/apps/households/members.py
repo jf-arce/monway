@@ -5,7 +5,7 @@ from uuid import UUID
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
 from django.http import Http404, HttpRequest
-from ninja import Router, Schema
+from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 from pydantic import UUID4
 
@@ -103,3 +103,17 @@ def change_role(request: HttpRequest, member_id: UUID, payload: RoleIn) -> Membe
         member.role = payload.role
         member.save(update_fields=['role'])
     return members_out([member], space.user)[0]
+
+
+# Quitar a alguien, rechazar a un pendiente y salir del hogar son la misma baja: la membresía se borra.
+@router.delete('/{uuid:member_id}', response={204: None})
+def remove_member(request: HttpRequest, member_id: UUID) -> Status:
+    space = space_of(request)
+    # Salir es lo único que puede hacer quien no es Dueño, y se decide sin buscar a nadie más.
+    if member_id != space.member_id:
+        require_role(space, Role.OWNER)
+    member = find_member(space, member_id)
+    if member.role == Role.OWNER:
+        raise HttpError(409, 'El Dueño no puede salir del hogar. Transferilo a un Administrador o eliminalo.')
+    member.delete()
+    return Status(204, None)
