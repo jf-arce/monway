@@ -1,6 +1,7 @@
 from collections.abc import Iterator
 
 import pytest
+from django.apps.registry import Apps
 from django.db import connection, models
 from django.http import HttpRequest
 from django.test import Client, override_settings
@@ -29,6 +30,8 @@ class Note(models.Model):
 
     class Meta:
         app_label = 'households'
+        # La tabla temporal solo existe en las pruebas que usan note_table.
+        apps = Apps()
 
 
 @pytest.fixture

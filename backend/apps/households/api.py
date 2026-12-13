@@ -130,6 +130,16 @@ def update_household(request: HttpRequest, payload: HouseholdUpdateIn) -> Househ
     )
 
 
+@household_router.delete('', response={204: None})
+def delete_household(request: HttpRequest) -> Status:
+    space = space_of(request)
+    require_role(space, Role.OWNER)
+    household = space.household
+    assert household is not None
+    household.delete()
+    return Status(204, None)
+
+
 @household_router.post('/transfer', response={204: None})
 def transfer_household(request: HttpRequest, payload: TransferIn) -> Status:
     space = space_of(request)
