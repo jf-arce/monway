@@ -14,8 +14,10 @@ from .models import (
     DAY_RANGE,
     FULL_NUMBER_MESSAGE,
     NAME_MAX_LENGTH,
+    CardBrand,
     PaymentMethod,
     PaymentMethodKind,
+    WalletProvider,
     has_full_number,
 )
 
@@ -41,6 +43,7 @@ class PaymentMethodOut(Schema):
     id: UUID4
     kind: PaymentMethodKind
     name: str
+    provider: str
     last4: str
     closing_day: int | None
     due_day: int | None
@@ -60,12 +63,14 @@ class AccountIn(Body):
 class WalletIn(Body):
     kind: Literal['wallet']
     name: Name
+    provider: WalletProvider | Literal[''] = ''
     last4: Last4 = ''
 
 
 class CreditCardIn(Body):
     kind: Literal['credit_card']
     name: Name
+    provider: CardBrand | Literal[''] = ''
     last4: Last4 = ''
     closing_day: Day | None = None
     due_day: Day | None = None
@@ -83,6 +88,7 @@ def method_out(method: PaymentMethod) -> PaymentMethodOut:
         id=method.id,
         kind=PaymentMethodKind(method.kind),
         name=method.name,
+        provider=method.provider,
         last4=method.last4,
         closing_day=method.closing_day,
         due_day=method.due_day,
@@ -91,15 +97,17 @@ def method_out(method: PaymentMethod) -> PaymentMethodOut:
 
 def fields_of(payload: AccountIn | WalletIn | CreditCardIn | CashIn) -> dict[str, str | int | None]:
     if isinstance(payload, CashIn):
-        return {'name': CASH_NAME, 'last4': '', 'closing_day': None, 'due_day': None}
+        return {'name': CASH_NAME, 'provider': '', 'last4': '', 'closing_day': None, 'due_day': None}
     if isinstance(payload, CreditCardIn):
         return {
             'name': payload.name,
+            'provider': payload.provider,
             'last4': payload.last4,
             'closing_day': payload.closing_day,
             'due_day': payload.due_day,
         }
-    return {'name': payload.name, 'last4': payload.last4, 'closing_day': None, 'due_day': None}
+    provider = payload.provider if isinstance(payload, WalletIn) else ''
+    return {'name': payload.name, 'provider': provider, 'last4': payload.last4, 'closing_day': None, 'due_day': None}
 
 
 @router.get('', response=list[PaymentMethodOut])

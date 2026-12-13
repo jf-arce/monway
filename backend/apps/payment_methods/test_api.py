@@ -60,7 +60,7 @@ def test_creates_and_lists_only_my_methods(logged: Client, ana: User) -> None:
     assert account.json()['name'] == 'Cuenta sueldo'
     assert card.status_code == 201
     assert card.json() | {'id': None} == {
-        'id': None, 'kind': 'credit_card', 'name': 'Visa', 'last4': '', 'closing_day': 25, 'due_day': 5,
+        'id': None, 'kind': 'credit_card', 'name': 'Visa', 'provider': '', 'last4': '', 'closing_day': 25, 'due_day': 5,
     }
     assert [m['name'] for m in logged.get(URL).json()] == ['Cuenta sueldo', 'Visa']
 
@@ -158,3 +158,37 @@ def test_deleting_the_user_deletes_the_methods(ana: User) -> None:
     ana.delete()
 
     assert not PaymentMethod.objects.exists()
+
+
+@pytest.mark.django_db
+def test_a_wallet_and_a_card_can_pick_their_provider(logged: Client) -> None:
+    wallet = post(logged, {'kind': 'wallet', 'name': 'Mercado Pago', 'provider': 'mercado_pago'})
+    card = post(logged, {'kind': 'credit_card', 'name': 'Visa', 'provider': 'visa'})
+    other = post(logged, {'kind': 'wallet', 'name': 'Mi billetera'})
+
+    assert wallet.json()['provider'] == 'mercado_pago'
+    assert card.json()['provider'] == 'visa'
+    assert other.json()['provider'] == ''
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('payload', [
+    {'kind': 'wallet', 'name': 'Visa', 'provider': 'visa'},
+    {'kind': 'credit_card', 'name': 'Mercado Pago', 'provider': 'mercado_pago'},
+    {'kind': 'wallet', 'name': 'X', 'provider': 'inexistente'},
+    {'kind': 'account', 'name': 'Cuenta', 'provider': 'mercado_pago'},
+    {'kind': 'cash', 'provider': 'visa'},
+])
+def test_the_provider_must_belong_to_the_kind(logged: Client, payload: dict[str, object]) -> None:
+    assert post(logged, payload).status_code == 422
+
+
+@pytest.mark.django_db
+def test_editing_can_change_or_clear_the_provider(logged: Client, ana: User) -> None:
+    wallet = PaymentMethod.objects.create(owner=ana, kind='wallet', name='Ualá', provider='uala')
+
+    changed = patch(logged, wallet, {'kind': 'wallet', 'name': 'Lemon', 'provider': 'lemon'})
+    cleared = patch(logged, wallet, {'kind': 'wallet', 'name': 'Otra'})
+
+    assert changed.json()['provider'] == 'lemon'
+    assert cleared.json()['provider'] == ''

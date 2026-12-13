@@ -34,6 +34,39 @@ class PaymentMethodKind(models.TextChoices):
     CASH = 'cash', 'Efectivo'
 
 
+class WalletProvider(models.TextChoices):
+    MERCADO_PAGO = 'mercado_pago', 'Mercado Pago'
+    UALA = 'uala', 'Ualá'
+    NARANJA_X = 'naranja_x', 'Naranja X'
+    PERSONAL_PAY = 'personal_pay', 'Personal Pay'
+    CUENTA_DNI = 'cuenta_dni', 'Cuenta DNI'
+    MODO = 'modo', 'MODO'
+    BRUBANK = 'brubank', 'Brubank'
+    CLARO_PAY = 'claro_pay', 'Claro Pay'
+    PREX = 'prex', 'Prex'
+    ARQ = 'arq', 'ARQ (DolarApp)'
+    LEMON = 'lemon', 'Lemon'
+    BELO = 'belo', 'Belo'
+    RIPIO = 'ripio', 'Ripio'
+    BUENBIT = 'buenbit', 'Buenbit'
+    BINANCE = 'binance', 'Binance'
+    LETSBIT = 'letsbit', 'Letsbit'
+    ASTROPAY = 'astropay', 'AstroPay'
+    PAYPAL = 'paypal', 'PayPal'
+    WISE = 'wise', 'Wise'
+    PAYONEER = 'payoneer', 'Payoneer'
+
+
+class CardBrand(models.TextChoices):
+    VISA = 'visa', 'Visa'
+    MASTERCARD = 'mastercard', 'Mastercard'
+    AMERICAN_EXPRESS = 'american_express', 'American Express'
+    NARANJA = 'naranja', 'Naranja'
+    CABAL = 'cabal', 'Cabal'
+    DINERS_CLUB = 'diners_club', 'Diners Club'
+    MAESTRO = 'maestro', 'Maestro'
+
+
 class PaymentMethod(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(
@@ -41,6 +74,10 @@ class PaymentMethod(models.Model):
     )
     kind = models.CharField('tipo', max_length=12, choices=PaymentMethodKind)
     name = models.CharField('nombre', max_length=NAME_MAX_LENGTH, validators=[reject_full_number])
+    # Marca o billetera elegida de la lista. Vacío es "Otra": el nombre lo escribe la persona.
+    provider = models.CharField(
+        'proveedor', max_length=16, blank=True, choices=[*WalletProvider.choices, *CardBrand.choices]
+    )
     last4 = models.CharField('últimos 4 dígitos', max_length=4, blank=True, validators=[last4_validator])
     closing_day = models.PositiveSmallIntegerField('día de cierre', null=True, blank=True)
     due_day = models.PositiveSmallIntegerField('día de vencimiento', null=True, blank=True)
@@ -69,6 +106,13 @@ class PaymentMethod(models.Model):
                 condition=models.Q(kind='credit_card')
                 | models.Q(closing_day__isnull=True, due_day__isnull=True),
                 name='payment_method_days_only_in_cards',
+            ),
+            # Las billeteras eligen de una lista y las tarjetas de otra; el resto no tiene proveedor.
+            models.CheckConstraint(
+                condition=models.Q(provider='')
+                | models.Q(kind='wallet', provider__in=WalletProvider.values)
+                | models.Q(kind='credit_card', provider__in=CardBrand.values),
+                name='payment_method_provider_matches_kind',
             ),
             models.CheckConstraint(
                 condition=~models.Q(kind='cash') | models.Q(last4=''),
