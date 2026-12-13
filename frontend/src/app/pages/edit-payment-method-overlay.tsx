@@ -37,6 +37,7 @@ function EditPaymentMethodOverlay() {
           kind,
           // Sin proveedor, una billetera o tarjeta es "Otra": el nombre lo escribió la persona
           provider: method.provider || (kind === "account" ? "" : OTHER_PROVIDER),
+          bank: method.bank,
           name: method.name,
           last4: method.last4,
           closing_day: method.closing_day?.toString() ?? "",

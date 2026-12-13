@@ -1,4 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { Landmark } from "lucide-react"
+import { useRef } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { OverlayFooter } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
@@ -14,12 +16,12 @@ import {
   PAYMENT_METHOD_FORM,
   PAYMENT_METHOD_NAME_MAX_LENGTH,
 } from "@/features/payment-methods/constants"
-import { OTHER_PROVIDER } from "@/features/payment-methods/providers"
+import { BANKS, CARD_BRANDS, OTHER_PROVIDER } from "@/features/payment-methods/providers"
 import { optionsFor } from "@/features/payment-methods/utils/provider-options"
 import { paymentMethodSchema, type PaymentMethodValues } from "@/features/payment-methods/schemas/payment-method-schema"
 import { ApiError } from "@/lib/api-client"
 
-const EMPTY_VALUES: PaymentMethodValues = { kind: "account", provider: "", name: "", last4: "", closing_day: "", due_day: "" }
+const EMPTY_VALUES: PaymentMethodValues = { kind: "account", provider: "", bank: "", name: "", last4: "", closing_day: "", due_day: "" }
 
 type PaymentMethodFormProps = {
   onSubmit: (values: PaymentMethodValues) => void | Promise<void>
@@ -30,6 +32,12 @@ type PaymentMethodFormProps = {
   submitLabel?: string
   // Acción propia de la edición, por ejemplo Eliminar
   extraAction?: React.ReactNode
+}
+
+function suggestedName(kind: PaymentMethodValues["kind"], provider: string, bank: string) {
+  const brand = kind === "credit_card" ? CARD_BRANDS.find((option) => option.value === provider)?.label : undefined
+  const bankName = BANKS.find((option) => option.value === bank)?.label
+  return [brand, bankName].filter(Boolean).join(" ")
 }
 
 function PaymentMethodForm({
@@ -45,12 +53,30 @@ function PaymentMethodForm({
     handleSubmit,
     setError,
     setValue,
+    getValues,
     control,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(paymentMethodSchema), defaultValues: initialValues })
-  const [kind, provider, closingDay, dueDay] = useWatch({ control, name: ["kind", "provider", "closing_day", "due_day"] })
+  const [kind, provider, bank, closingDay, dueDay] = useWatch({
+    control,
+    name: ["kind", "provider", "bank", "closing_day", "due_day"],
+  })
   const choosesProvider = kind === "wallet" || kind === "credit_card"
-  const showsName = !choosesProvider || provider === OTHER_PROVIDER
+  const choosesBank = kind === "account" || kind === "credit_card"
+  const showsName = kind !== "wallet" || provider === OTHER_PROVIDER
+
+  // El nombre se sugiere con la marca y el banco, pero solo mientras la persona no lo haya cambiado
+  const lastSuggestion = useRef(suggestedName(initialValues.kind, initialValues.provider, initialValues.bank))
+
+  function suggestName(nextKind: PaymentMethodValues["kind"], nextProvider: string, nextBank: string) {
+    const next = suggestedName(nextKind, nextProvider, nextBank)
+    const current = getValues("name")
+    // Sin nada que sugerir se deja lo que hay: quitar el banco no tiene que vaciar el nombre
+    if (next !== "" && (current === "" || current === lastSuggestion.current)) {
+      setValue("name", next, { shouldValidate: !!errors.name })
+      lastSuggestion.current = next
+    }
+  }
 
   async function submit(values: PaymentMethodValues) {
     try {
@@ -72,6 +98,8 @@ function PaymentMethodForm({
             if (chosen) {
               setValue("kind", chosen)
               setValue("provider", "")
+              setValue("bank", "")
+              suggestName(chosen, "", "")
             }
           }}
         >
@@ -92,15 +120,36 @@ function PaymentMethodForm({
             label={PAYMENT_METHOD_FORM.provider[kind]}
             options={optionsFor(kind)}
             value={provider}
-            onChange={(next) => setValue("provider", next, { shouldValidate: true })}
+            tail={{ value: OTHER_PROVIDER, label: PAYMENT_METHOD_FORM.otherProvider }}
+            onChange={(next) => {
+              setValue("provider", next, { shouldValidate: true })
+              suggestName(kind, next, bank)
+            }}
             invalid={!!errors.provider}
             describedBy={errors.provider ? "payment-method-provider-error" : undefined}
           />
           <FieldError id="payment-method-provider-error" errors={[errors.provider]} />
         </Field>
       )}
+      {choosesBank && (
+        <Field>
+          <FieldLabel htmlFor="payment-method-bank">{PAYMENT_METHOD_FORM.bank[kind]}</FieldLabel>
+          <ProviderCombobox
+            id="payment-method-bank"
+            label={PAYMENT_METHOD_FORM.bank[kind]}
+            options={BANKS}
+            tail={{ value: "", label: PAYMENT_METHOD_FORM.noBank }}
+            tailIcon={Landmark}
+            value={bank}
+            onChange={(next) => {
+              setValue("bank", next)
+              suggestName(kind, provider, next)
+            }}
+          />
+        </Field>
+      )}
       {showsName && (
-      <Field>
+        <Field>
         <FieldLabel htmlFor="payment-method-name">{PAYMENT_METHOD_FORM.name}</FieldLabel>
         <Input
           id="payment-method-name"

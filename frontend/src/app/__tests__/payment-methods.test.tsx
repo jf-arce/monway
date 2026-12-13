@@ -9,13 +9,14 @@ import { queryClient } from "@/lib/query-client"
 
 const HOUSEHOLD_ID = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
 
-type Method = { id: string; kind: string; name: string; provider: string; last4: string; closing_day: number | null; due_day: number | null }
+type Method = { id: string; kind: string; name: string; provider: string; bank: string; last4: string; closing_day: number | null; due_day: number | null }
 
 const method = (id: string, kind: string, name: string, extra: Partial<Method> = {}): Method => ({
   id,
   kind,
   name,
   provider: "",
+  bank: "",
   last4: "",
   closing_day: null,
   due_day: null,
@@ -119,7 +120,7 @@ test("agrega una tarjeta con sus días", async () => {
     {
       method: "POST",
       url: "/api/personal/payment-methods",
-      body: { kind: "credit_card", name: "Visa", provider: "visa", last4: "4321", closing_day: 25, due_day: null },
+      body: { kind: "credit_card", name: "Visa", provider: "visa", bank: "", last4: "4321", closing_day: 25, due_day: null },
     },
   ])
 })
@@ -133,7 +134,7 @@ test("una cuenta no manda días y explica qué hacer con la débito", async () =
   await user.click(screen.getByRole("button", { name: "Agregar" }))
 
   await waitFor(() => expect(calls).toHaveLength(1))
-  expect(calls[0]?.body).toEqual({ kind: "account", name: "Cuenta sueldo", last4: "" })
+  expect(calls[0]?.body).toEqual({ kind: "account", name: "Cuenta sueldo", bank: "", last4: "" })
 })
 
 test.each([
@@ -202,7 +203,7 @@ test("edita un medio sin poder cambiar su tipo", async () => {
     {
       method: "PATCH",
       url: "/api/personal/payment-methods/c1",
-      body: { kind: "credit_card", name: "Visa Gold", provider: "", last4: "", closing_day: 25, due_day: null },
+      body: { kind: "credit_card", name: "Visa Gold", provider: "", bank: "", last4: "", closing_day: 25, due_day: null },
     },
   ])
 })
@@ -355,4 +356,77 @@ test("la lista muestra el logo de la billetera elegida", async () => {
   await screen.findByText("Mercado Pago")
 
   expect(document.querySelector('img[src="/provider-logos/mercado_pago.svg"]')).toBeInTheDocument()
+})
+
+test("una cuenta con banco sugiere el nombre y manda el banco", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("combobox", { name: "Banco (opcional): Sin banco" }))
+  await user.click(await screen.findByRole("option", { name: "Galicia" }))
+
+  expect(screen.getByLabelText("Nombre")).toHaveValue("Galicia")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({ kind: "account", name: "Galicia", bank: "galicia", last4: "" })
+})
+
+test("una tarjeta compone el nombre con la marca y el banco, y se puede cambiar", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
+  await user.click(screen.getByRole("combobox", { name: "Marca de la tarjeta" }))
+  await user.click(await screen.findByRole("option", { name: "Visa" }))
+  await user.click(screen.getByRole("combobox", { name: "Banco emisor (opcional): Sin banco" }))
+  await user.click(await screen.findByRole("option", { name: "Banco Provincia" }))
+
+  const name = screen.getByLabelText("Nombre")
+  expect(name).toHaveValue("Visa Banco Provincia")
+  await user.clear(name)
+  await user.type(name, "Visa sueldo")
+  await user.click(screen.getByRole("combobox", { name: "Banco emisor (opcional): Banco Provincia" }))
+  await user.click(await screen.findByRole("option", { name: "Galicia" }))
+
+  expect(name).toHaveValue("Visa sueldo")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({
+    kind: "credit_card",
+    name: "Visa sueldo",
+    provider: "visa",
+    bank: "galicia",
+    last4: "",
+    closing_day: null,
+    due_day: null,
+  })
+})
+
+test("el banco se puede quitar con Sin banco", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ methods: [method("a1", "account", "Galicia", { bank: "galicia" })], path: "/personal/payment-methods/a1" })
+
+  await user.click(await screen.findByRole("combobox", { name: "Banco (opcional): Galicia" }))
+  await user.click(await screen.findByRole("option", { name: "Sin banco" }))
+  await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({ kind: "account", name: "Galicia", bank: "", last4: "" })
+})
+
+test("la lista muestra el logo del banco en una tarjeta y en una cuenta", async () => {
+  setup({
+    methods: [
+      method("c1", "credit_card", "Visa Galicia", { provider: "visa", bank: "galicia" }),
+      method("a1", "account", "Cuenta Santander", { bank: "santander" }),
+    ],
+  })
+
+  await screen.findByText("Visa Galicia")
+
+  expect(document.querySelector('img[src="/provider-logos/bank_galicia.png"]')).toBeInTheDocument()
+  expect(document.querySelector('img[src="/provider-logos/bank_santander.png"]')).toBeInTheDocument()
+  expect(document.querySelector('img[src="/provider-logos/visa.svg"]')).not.toBeInTheDocument()
 })

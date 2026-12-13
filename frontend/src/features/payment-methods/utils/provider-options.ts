@@ -1,18 +1,20 @@
 import {
+  BANKS,
   CARD_BRANDS,
   GROUP_LABELS,
   WALLET_PROVIDERS,
+  type Bank,
   type CardBrand,
   type ProviderGroup,
   type ProviderOption,
   type WalletProvider,
 } from "@/features/payment-methods/providers"
 
-type Provider = ProviderOption<WalletProvider> | ProviderOption<CardBrand>
+type Provider = ProviderOption<WalletProvider> | ProviderOption<CardBrand> | ProviderOption<Bank>
 
-const ALL_PROVIDERS: readonly Provider[] = [...WALLET_PROVIDERS, ...CARD_BRANDS]
+const providerOf = (value: string) => [...WALLET_PROVIDERS, ...CARD_BRANDS].find((provider) => provider.value === value)
 
-const providerOf = (value: string) => ALL_PROVIDERS.find((provider) => provider.value === value)
+const bankOf = (value: string) => BANKS.find((bank) => bank.value === value)
 
 // Opciones de un tipo de medio. Los que no eligen de una lista (cuenta, efectivo) no tienen
 function optionsFor(kind: string): readonly Provider[] {
@@ -34,5 +36,5 @@ function sectionsOf(options: readonly Provider[]): ProviderSection[] {
   return sections
 }
 
-export { optionsFor, providerOf, sectionsOf }
+export { bankOf, optionsFor, providerOf, sectionsOf }
 export type { Provider, ProviderSection }

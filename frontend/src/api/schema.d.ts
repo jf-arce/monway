@@ -358,6 +358,8 @@ export interface components {
             name: string;
             /** Provider */
             provider: string;
+            /** Bank */
+            bank: string;
             /** Last4 */
             last4: string;
             /** Closing Day */
@@ -375,11 +377,21 @@ export interface components {
             /** Name */
             name: string;
             /**
+             * Bank
+             * @default
+             */
+            bank: components["schemas"]["Bank"] | "";
+            /**
              * Last4
              * @default
              */
             last4: string;
         };
+        /**
+         * Bank
+         * @enum {string}
+         */
+        Bank: "nacion" | "provincia" | "ciudad" | "galicia" | "santander" | "bbva" | "macro" | "icbc" | "hsbc" | "itau" | "supervielle" | "patagonia" | "credicoop" | "comafi" | "hipotecario";
         /**
          * CardBrand
          * @enum {string}
@@ -407,6 +419,11 @@ export interface components {
              * @default
              */
             provider: components["schemas"]["CardBrand"] | "";
+            /**
+             * Bank
+             * @default
+             */
+            bank: components["schemas"]["Bank"] | "";
             /**
              * Last4
              * @default

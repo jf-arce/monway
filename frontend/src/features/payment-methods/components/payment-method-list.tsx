@@ -12,7 +12,7 @@ import { Switch } from "@/components/ui/switch"
 import type { PaymentMethod } from "@/features/payment-methods/api/payment-methods"
 import { DELETE_PAYMENT_METHOD, KIND_LABELS, KIND_ORDER, PAYMENT_METHODS, type PaymentMethodKind } from "@/features/payment-methods/constants"
 import { ProviderIcon } from "@/features/payment-methods/components/provider-icon"
-import { providerOf } from "@/features/payment-methods/utils/provider-options"
+import { bankOf, providerOf } from "@/features/payment-methods/utils/provider-options"
 import { deleteError } from "@/features/payment-methods/utils/delete-error"
 import { describeMethod } from "@/features/payment-methods/utils/describe-method"
 
@@ -38,7 +38,8 @@ type PaymentMethodListProps = {
 function MethodRow({ method, to, onDelete }: { method: PaymentMethod; to: string; onDelete: (method: PaymentMethod) => Promise<void> }) {
   const [confirming, setConfirming] = useState(false)
   const Icon = KIND_ICONS[method.kind]
-  const provider = providerOf(method.provider)
+  // En una tarjeta o una cuenta el logo del banco distingue más que el de la marca
+  const provider = bankOf(method.bank) ?? providerOf(method.provider)
   const detail = describeMethod(method)
 
   return (

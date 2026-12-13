@@ -46,6 +46,8 @@ const PAYMENT_METHOD_FORM = {
   name: "Nombre",
   provider: { wallet: "Billetera", credit_card: "Marca de la tarjeta" } satisfies Partial<Record<PaymentMethodKind, string>>,
   providerPlaceholder: "Elegí una opción",
+  bank: { account: "Banco (opcional)", credit_card: "Banco emisor (opcional)" } satisfies Partial<Record<PaymentMethodKind, string>>,
+  noBank: "Sin banco",
   providerSearch: "Buscar",
   providerEmpty: "No encontramos esa opción. Probá con Otra.",
   providerRequired: "Elegí una opción o Otra.",

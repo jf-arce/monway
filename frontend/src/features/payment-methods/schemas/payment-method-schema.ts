@@ -22,6 +22,8 @@ const paymentMethodSchema = z
     kind: z.enum(CREATABLE_KINDS),
     // Vacío si todavía no eligió, `other` si escribe el nombre a mano, o el valor de la lista
     provider: z.string(),
+    // Banco de una cuenta o emisor de una tarjeta; vacío si no lo eligió
+    bank: z.string(),
     name: z
       .string()
       .trim()
@@ -36,8 +38,8 @@ const paymentMethodSchema = z
     if (picksFromList && values.provider === "") {
       context.addIssue({ code: "custom", path: ["provider"], message: PAYMENT_METHOD_FORM.providerRequired })
     }
-    // Con una opción de la lista el nombre es el de la opción
-    const needsName = !picksFromList || values.provider === OTHER_PROVIDER
+    // Las cuentas y las tarjetas llevan siempre un nombre (sugerido por el banco y la marca); las billeteras, solo con "Otra"
+    const needsName = values.kind !== "wallet" || values.provider === OTHER_PROVIDER
     if (needsName && values.name === "") {
       context.addIssue({ code: "custom", path: ["name"], message: PAYMENT_METHOD_FORM.nameRequired })
     }
