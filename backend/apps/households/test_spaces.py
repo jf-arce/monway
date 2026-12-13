@@ -79,7 +79,7 @@ def test_a_stranger_gets_404(client: Client, casa: Household) -> None:
 
 @pytest.mark.django_db
 def test_a_pending_member_gets_404(client: Client, ana: User, casa: Household) -> None:
-    HouseholdMember.objects.filter(user=ana).update(status=MemberStatus.PENDING)
+    HouseholdMember.objects.filter(user=ana).update(role=Role.MEMBER, status=MemberStatus.PENDING)
     client.force_login(ana)
 
     assert client.get(household_url(casa)).status_code == 404
