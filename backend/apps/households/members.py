@@ -5,6 +5,7 @@ from uuid import UUID
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
 from django.http import Http404, HttpRequest
+from django.utils import timezone
 from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 from pydantic import UUID4
@@ -117,3 +118,17 @@ def remove_member(request: HttpRequest, member_id: UUID) -> Status:
         raise HttpError(409, 'El Dueño no puede salir del hogar. Transferilo a un Administrador o eliminalo.')
     member.delete()
     return Status(204, None)
+
+
+@router.post('/{uuid:member_id}/approve', response=MemberOut)
+def approve_member(request: HttpRequest, member_id: UUID) -> MemberOut:
+    space = space_of(request)
+    require_role(space, Role.OWNER)
+    member = find_member(space, member_id)
+    if member.status != MemberStatus.PENDING:
+        raise HttpError(409, 'Esta persona ya es parte del hogar.')
+    member.status = MemberStatus.ACTIVE
+    # La fecha de ingreso es la de la aprobación, no la de cuando aceptó el enlace.
+    member.joined_at = timezone.now()
+    member.save(update_fields=['status', 'joined_at'])
+    return members_out([member], space.user)[0]
