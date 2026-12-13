@@ -9,7 +9,7 @@ Leer `docs/architecture.md` antes de tocar código, `docs/design.md` antes de to
 - Dos tipos de espacio, **Personal** y **Hogar**, elegidos con un control global que los formularios no repiten. Una persona puede estar en varios hogares. El espacio activo va en la ruta (`/personal/...`, `/households/:householdId/...`), ver [architecture.md](docs/architecture.md#decisiones). Ingresos, facturas, monotributo y medios de pago son siempre de Personal.
 - Importes en centavos enteros, nunca `float`. Fechas en `America/Argentina/Buenos_Aires`.
 - Los modelos propios usan UUID como clave primaria (`UUIDField`, `primary_key=True`, `default=uuid.uuid4`, `editable=False`). Nunca se exponen enteros autoincrementales en la API, las URLs ni los encabezados. Las tablas internas de Django que no se exponen pueden seguir con enteros.
-- De una tarjeta se guardan como máximo los últimos 4 dígitos. Nunca códigos de seguridad ni claves.
+- De una tarjeta se guardan como máximo los últimos 4 dígitos. Nunca códigos de seguridad ni claves, y el nombre de un medio de pago tampoco acepta un número completo (13 dígitos o más).
 - La app registra y avisa: no ejecuta pagos ni emite facturas.
 - La fórmula de "Libre este mes" con tarjetas no está decidida. Preguntar antes de implementarla.
 

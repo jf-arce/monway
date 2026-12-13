@@ -23,6 +23,10 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 - `ConfirmDialog` (`components/confirm-dialog.tsx`, sobre `alert-dialog`) para confirmar acciones destructivas. Si la acción falla queda abierto y muestra el error.
 - `Avatar` suma el tamaño `xl` (64 px).
 
+## Medios de pago
+
+`/personal/payment-methods`, en una columna de 768 px como Hogar. Una `CardSection` por tipo (Cuentas, Tarjetas de crédito, Billeteras) con filas `Item` que abren la edición, y una sección Efectivo con un `Switch`. Alta y edición van en `Overlay` con URL propia (`/new` y `/:methodId`); el alta elige el tipo con `Tabs` y la edición no, porque el tipo no cambia. Eliminar está en la edición y, si el medio está en uso, el diálogo explica por qué no se puede.
+
 ## Animaciones
 
 Solo se anima lo que explica un cambio: algo se abre, se cierra o sale de una lista. Elegir una opción, tocar un botón o cambiar de pantalla es inmediato.
