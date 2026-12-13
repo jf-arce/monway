@@ -42,6 +42,16 @@ const EDIT_HOUSEHOLD = {
   failed: "No pudimos guardar los cambios. Revisá los datos y probá de nuevo.",
 }
 
+const INVITE_LINK = {
+  label: "Enlace de invitación",
+  copy: "Copiar",
+  copied: "Copiado",
+  copySuccess: "Enlace copiado",
+  copyError: "No pudimos copiar el enlace. Copialo a mano.",
+  qrLabel: "Código QR de la invitación",
+  expiration: (date: string, time: string) => `Vence el ${date} ${time}`,
+}
+
 const ROLE_LABELS: Record<Role, string> = {
   owner: "Dueño",
   admin: "Administrador",
@@ -143,6 +153,7 @@ export {
   HOUSEHOLD_COLORS,
   HOUSEHOLD_NAME_MAX_LENGTH,
   HOUSEHOLD_SCREEN,
+  INVITE_LINK,
   LEAVE_HOUSEHOLD,
   MEMBER_PANEL,
   MEMBERS,
