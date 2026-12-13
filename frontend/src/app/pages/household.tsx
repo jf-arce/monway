@@ -72,6 +72,7 @@ function HouseholdPage() {
         role={household.role}
         hasAdmins={members.data?.some((member) => member.role === "admin" && member.status === "active") ?? false}
         transferPath={`${spacePath(space, "members")}/transfer`}
+        deletePath={`${spacePath(space, "members")}/delete`}
         onLeave={
           myMemberId
             ? async () => {

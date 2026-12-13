@@ -2,18 +2,19 @@ import { useState } from "react"
 import { Link } from "react-router"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
-import { LEAVE_HOUSEHOLD, TRANSFER_HOUSEHOLD, type Role } from "@/features/households/constants"
+import { DELETE_HOUSEHOLD, LEAVE_HOUSEHOLD, TRANSFER_HOUSEHOLD, type Role } from "@/features/households/constants"
 
 type HouseholdActionsProps = {
   householdName: string
   role: Role
   hasAdmins: boolean
   transferPath: string
+  deletePath: string
   // Se necesita la propia membresía para salir; hasta que cargue la lista no se puede
   onLeave: (() => Promise<void>) | undefined
 }
 
-function HouseholdActions({ householdName, role, hasAdmins, transferPath, onLeave }: HouseholdActionsProps) {
+function HouseholdActions({ householdName, role, hasAdmins, transferPath, deletePath, onLeave }: HouseholdActionsProps) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -41,6 +42,9 @@ function HouseholdActions({ householdName, role, hasAdmins, transferPath, onLeav
             {TRANSFER_HOUSEHOLD.action}
           </Link>
         )}
+        <Link to={deletePath} className={buttonVariants({ variant: "destructive", size: "lg" })}>
+          {DELETE_HOUSEHOLD.action}
+        </Link>
       </div>
     )
   }

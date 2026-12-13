@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/layouts/app-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
 import { ExpensesPage } from "@/app/pages/expenses"
+import { DeleteOverlay } from "@/app/pages/delete-overlay"
 import { EditHouseholdPage } from "@/app/pages/edit-household"
 import { HomePage } from "@/app/pages/home"
 import { HouseholdPage } from "@/app/pages/household"
@@ -91,6 +92,7 @@ const routes: RouteObject[] = [
               { path: "more", Component: MorePage },
               { path: "members", Component: HouseholdPage, children: [
                   { path: "transfer", Component: TransferOverlay },
+                  { path: "delete", Component: DeleteOverlay },
                   { path: ":memberId", Component: MemberOverlay },
                 ],
               },

@@ -109,3 +109,41 @@ test("el Dueño transfiere el hogar a un Administrador", async () => {
   await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/households/${CASA}/members`))
   expect(calls).toEqual([{ method: "POST", url: `/api/households/${CASA}/transfer`, body: { member_id: "beto" } }])
 })
+
+test("eliminar el hogar se habilita solo con el nombre exacto y lleva a Personal", async () => {
+  const user = userEvent.setup()
+  const { router, calls } = setup({ role: "owner", people: [OWNER] })
+
+  await user.click(await screen.findByRole("link", { name: "Eliminar el hogar" }))
+  const submit = await screen.findByRole("button", { name: "Eliminar para siempre" })
+  const input = screen.getByLabelText("Escribí Casa para confirmar")
+  expect(submit).toBeDisabled()
+  await user.type(input, "casa")
+  expect(submit).toBeDisabled()
+  await user.clear(input)
+  await user.type(input, "Casa")
+  expect(submit).toBeEnabled()
+  await user.click(submit)
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/personal/home"))
+  expect(calls).toEqual([{ method: "DELETE", url: `/api/households/${CASA}`, body: undefined }])
+})
+
+test("si eliminar falla, avisa y no sale del hogar", async () => {
+  const user = userEvent.setup()
+  const { router } = setup({ role: "owner", people: [OWNER], failWith: 500 })
+
+  await user.click(await screen.findByRole("link", { name: "Eliminar el hogar" }))
+  await user.type(await screen.findByLabelText("Escribí Casa para confirmar"), "Casa")
+  await user.click(screen.getByRole("button", { name: "Eliminar para siempre" }))
+
+  expect(await screen.findByText("No pudimos eliminar el hogar. Probá de nuevo.")).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/members/delete`)
+})
+
+test("solo el Dueño ve Eliminar el hogar", async () => {
+  setup({ role: "admin", people: [OTHER_OWNER, person("yo", "Yo Mismo", "admin", { is_me: true })] })
+
+  expect(await screen.findByRole("button", { name: "Salir del hogar" })).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Eliminar el hogar" })).not.toBeInTheDocument()
+})

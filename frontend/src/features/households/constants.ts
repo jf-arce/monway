@@ -105,6 +105,16 @@ const TRANSFER_HOUSEHOLD = {
   failed: "No pudimos transferir el hogar. Probá de nuevo.",
 }
 
+const DELETE_HOUSEHOLD = {
+  title: "Eliminar el hogar",
+  action: "Eliminar el hogar",
+  warning: "Se borra el hogar y se pierde el acceso de todos los miembros. No se puede deshacer.",
+  confirmLabel: (name: string) => `Escribí ${name} para confirmar`,
+  submit: "Eliminar para siempre",
+  done: "Hogar eliminado",
+  failed: "No pudimos eliminar el hogar. Probá de nuevo.",
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -127,6 +137,7 @@ const NO_ACCESS = {
 export {
   CHANGEABLE_ROLES,
   CREATE_HOUSEHOLD,
+  DELETE_HOUSEHOLD,
   DEFAULT_HOUSEHOLD_COLOR,
   EDIT_HOUSEHOLD,
   HOUSEHOLD_COLORS,
