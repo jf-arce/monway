@@ -17,7 +17,7 @@ from .models import (
     MemberStatus,
     Role,
 )
-from .permissions import space_of
+from .permissions import require_role, space_of
 
 households_router = Router(auth=django_auth)
 household_router = Router()
@@ -32,9 +32,19 @@ class HouseholdOut(Schema):
     member_count: int
 
 
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_MAX_LENGTH)]
+Color = Annotated[str, StringConstraints(pattern=r'^#[0-9A-Fa-f]{6}$')]
+
+
 class HouseholdIn(Schema):
-    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NAME_MAX_LENGTH)]
-    color: Annotated[str, StringConstraints(pattern=r'^#[0-9A-Fa-f]{6}$')] = DEFAULT_COLOR
+    name: Name
+    color: Color = DEFAULT_COLOR
+
+
+# Al editar el color es obligatorio: si se omitiera, volvería al verde sin que nadie lo pida.
+class HouseholdUpdateIn(Schema):
+    name: Name
+    color: Color
 
 
 class SpaceOut(Schema):
@@ -94,3 +104,21 @@ def get_space(request: HttpRequest) -> SpaceOut:
 # Por eso las operaciones de un hogar viven en su propio router y get_space se registra en ambos.
 household_router.get('', response=SpaceOut)(get_space)
 space_router.get('', response=SpaceOut)(get_space)
+
+
+@household_router.patch('', response=HouseholdOut)
+def update_household(request: HttpRequest, payload: HouseholdUpdateIn) -> HouseholdOut:
+    space = space_of(request)
+    require_role(space, Role.ADMIN)
+    household, role = space.household, space.role
+    assert household is not None and role is not None  # HouseholdAuth siempre deja hogar y rol
+    household.name = payload.name
+    household.color = payload.color
+    household.save(update_fields=['name', 'color'])
+    return HouseholdOut(
+        id=household.id,
+        name=household.name,
+        color=household.color,
+        role=role,
+        member_count=household.members.filter(status=MemberStatus.ACTIVE).count(),
+    )
