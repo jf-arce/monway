@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { BrandChips } from "@/features/payment-methods/components/brand-chips"
 import { ProviderCombobox } from "@/features/payment-methods/components/provider-combobox"
 import { DaySelect } from "@/features/payment-methods/components/day-select"
 import {
@@ -147,11 +146,13 @@ function PaymentMethodForm({
       )}
       {kind === "credit_card" && (
         <Field>
-          <FieldLabel id="payment-method-brand-label">{PAYMENT_METHOD_FORM.provider.credit_card}</FieldLabel>
-          <BrandChips
+          <FieldLabel htmlFor="payment-method-provider">{PAYMENT_METHOD_FORM.provider.credit_card}</FieldLabel>
+          <ProviderCombobox
+            id="payment-method-provider"
+            label={PAYMENT_METHOD_FORM.provider.credit_card}
             options={optionsFor("credit_card")}
             value={provider}
-            aria-labelledby="payment-method-brand-label"
+            tail={{ value: OTHER_PROVIDER, label: PAYMENT_METHOD_FORM.otherProvider }}
             onChange={(next) => {
               setValue("provider", next, { shouldValidate: true })
               suggestName(kind, next, bank)

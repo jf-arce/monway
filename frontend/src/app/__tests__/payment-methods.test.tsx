@@ -108,7 +108,8 @@ test("agrega una tarjeta con sus días", async () => {
 
   await user.click(await screen.findByRole("link", { name: "Agregar medio" }))
   await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
-  await user.click(screen.getByRole("radio", { name: "Visa" }))
+  await user.click(screen.getByRole("combobox", { name: "Marca de la tarjeta" }))
+  await user.click(await screen.findByRole("option", { name: "Visa" }))
   await user.type(screen.getByLabelText("Últimos 4 dígitos (opcional)"), "4321")
   await user.click(screen.getByRole("combobox", { name: "Día de cierre (opcional)" }))
   await user.click(await screen.findByRole("option", { name: "Día 25" }))
@@ -376,7 +377,8 @@ test("una tarjeta compone el nombre con la marca y el banco, y se puede cambiar"
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
   await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
-  await user.click(screen.getByRole("radio", { name: "Visa" }))
+  await user.click(screen.getByRole("combobox", { name: "Marca de la tarjeta" }))
+  await user.click(await screen.findByRole("option", { name: "Visa" }))
   await user.click(screen.getByRole("combobox", { name: "Banco emisor (opcional): Sin banco" }))
   await user.click(await screen.findByRole("option", { name: "Banco Provincia" }))
 
@@ -429,7 +431,7 @@ test("la lista muestra el logo del banco en una tarjeta y en una cuenta", async 
   expect(document.querySelector('img[src="/provider-logos/visa.svg"]')).not.toBeInTheDocument()
 })
 
-test("la marca de la tarjeta se elige con botones y es obligatoria", async () => {
+test("la marca de la tarjeta es obligatoria", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
@@ -439,34 +441,4 @@ test("la marca de la tarjeta se elige con botones y es obligatoria", async () =>
 
   expect(await screen.findByText("Elegí una opción o Otra.")).toBeInTheDocument()
   expect(calls).toEqual([])
-
-  await user.click(screen.getByRole("radio", { name: "Mastercard" }))
-
-  expect(screen.getByRole("radio", { name: "Mastercard" })).toBeChecked()
-  expect(screen.getByRole("radio", { name: "Visa" })).not.toBeChecked()
-  expect(screen.queryByText("Elegí una opción o Otra.")).not.toBeInTheDocument()
-})
-
-test("solo tres marcas son botones: el resto se busca detrás de Otra", async () => {
-  const user = userEvent.setup()
-  const { calls } = setup({ path: "/personal/payment-methods/new" })
-
-  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
-  expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label") ?? radio.textContent)).toEqual([
-    "Visa",
-    "Mastercard",
-    "American Express",
-    "Otra",
-  ])
-  expect(screen.queryByRole("combobox", { name: "Elegí la marca" })).not.toBeInTheDocument()
-
-  await user.click(screen.getByRole("radio", { name: "Otra" }))
-  await user.click(screen.getByRole("combobox", { name: "Elegí la marca" }))
-  await user.click(await screen.findByRole("option", { name: "Naranja" }))
-  expect(screen.getByRole("radio", { name: "Otra" })).toBeChecked()
-  expect(screen.getByLabelText("Nombre")).toHaveValue("Naranja")
-  await user.click(screen.getByRole("button", { name: "Agregar" }))
-
-  await waitFor(() => expect(calls).toHaveLength(1))
-  expect(calls[0]?.body).toMatchObject({ kind: "credit_card", provider: "naranja", name: "Naranja" })
 })
