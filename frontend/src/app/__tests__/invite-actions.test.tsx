@@ -1,0 +1,140 @@
+import { QueryClientProvider } from "@tanstack/react-query"
+import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createMemoryRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
+import { afterEach, expect, test, vi } from "vitest"
+import { routes } from "@/app/router"
+import { queryClient } from "@/lib/query-client"
+
+const CASA = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
+const TOKEN = "tok_abc-123"
+
+const OWNER = { id: "ana", name: "Ana Paz", email: "ana@example.com", avatar_url: null, role: "owner", status: "active", is_me: true, email_verified: null }
+const OPEN = { id: "inv1", role: "member", created_by: "Ana Paz", created_at: "2026-12-13T10:00:00Z", expires_at: "2026-12-15T10:00:00Z" }
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  queryClient.clear()
+  queryClient.setDefaultOptions({})
+})
+
+type Setup = { role: string; createFails?: boolean }
+
+function setup({ role, createFails }: Setup, path: string) {
+  queryClient.setDefaultOptions({ queries: { retry: false } })
+  let invites = [OPEN]
+  const calls: { method: string; url: string; body: unknown }[] = []
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? "GET"
+    const body: unknown = init?.body ? JSON.parse(String(init.body)) : undefined
+    if (method === "POST" && url === `/api/households/${CASA}/invites`) {
+      calls.push({ method, url, body })
+      if (createFails) return new Response("{}", { status: 500 })
+      return Response.json({ ...OPEN, id: "inv2", token: TOKEN }, { status: 201 })
+    }
+    if (method === "DELETE" && url === `/api/households/${CASA}/invites/inv1`) {
+      calls.push({ method, url, body })
+      invites = []
+      return new Response(null, { status: 204 })
+    }
+    const responses: Record<string, () => Response> = {
+      "GET /_allauth/browser/v1/auth/session": () => Response.json({ data: { user: { email: "ana@example.com" } } }),
+      "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
+      "GET /api/households": () => Response.json([{ id: CASA, name: "Casa", color: "#FF8800", role, member_count: 1 }]),
+      [`GET /api/households/${CASA}`]: () => Response.json({ kind: "household", name: "Casa", role }),
+      [`GET /api/households/${CASA}/members`]: () => Response.json([OWNER]),
+      [`GET /api/households/${CASA}/invites`]: () => Response.json(invites),
+    }
+    const respond = responses[`${method} ${url}`]
+    if (!respond) throw new Error(`Pedido sin mock: ${method} ${url}`)
+    return respond()
+  })
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  return { router, calls }
+}
+
+const MEMBERS = `/households/${CASA}/members`
+
+test("el Dueño puede invitar con cualquier rol salvo Dueño", async () => {
+  setup({ role: "owner" }, `${MEMBERS}/invite`)
+
+  const dialog = await screen.findByRole("dialog", { name: "Invitar miembros" })
+  expect(within(dialog).getAllByRole("radio")).toHaveLength(3)
+  expect(within(dialog).getByText("Administrador")).toBeInTheDocument()
+  expect(within(dialog).queryByText("Dueño")).not.toBeInTheDocument()
+})
+
+test("el Administrador no puede invitar Administradores", async () => {
+  setup({ role: "admin" }, `${MEMBERS}/invite`)
+
+  const dialog = await screen.findByRole("dialog", { name: "Invitar miembros" })
+  expect(within(dialog).getAllByRole("radio")).toHaveLength(2)
+  expect(within(dialog).queryByText("Administrador")).not.toBeInTheDocument()
+})
+
+test.each(["member", "viewer"])("un %s que entra por URL vuelve a Hogar", async (role) => {
+  const { router } = setup({ role }, `${MEMBERS}/invite`)
+
+  expect(await screen.findByText(/Tu rol/)).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(MEMBERS)
+  expect(screen.queryByRole("link", { name: "Invitar miembros" })).not.toBeInTheDocument()
+})
+
+test("generar una invitación muestra el enlace y el QR", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ role: "owner" }, `${MEMBERS}/invite`)
+
+  await user.click(await screen.findByRole("radio", { name: /Solo lectura/ }))
+  await user.click(screen.getByRole("button", { name: "Generar enlace" }))
+
+  expect(await screen.findByText(`${window.location.origin}/invite/${TOKEN}`)).toBeInTheDocument()
+  expect(screen.getByRole("img", { name: "Código QR de la invitación" })).toBeInTheDocument()
+  expect(calls).toEqual([{ method: "POST", url: `/api/households/${CASA}/invites`, body: { role: "viewer" } }])
+})
+
+test("si falla generar, avisa y deja intentar de nuevo", async () => {
+  const user = userEvent.setup()
+  setup({ role: "owner", createFails: true }, `${MEMBERS}/invite`)
+
+  await user.click(await screen.findByRole("button", { name: "Generar enlace" }))
+
+  expect(await screen.findByText("No pudimos generar el enlace. Probá de nuevo.")).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Generar enlace" })).toBeEnabled()
+})
+
+test("las invitaciones abiertas se anulan desde Hogar", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ role: "admin" }, MEMBERS)
+
+  const section = await screen.findByRole("region", { name: "Invitaciones abiertas" })
+  expect(await within(section).findByText("Miembro")).toBeInTheDocument()
+  expect(section).toHaveTextContent("por Ana Paz")
+  await user.click(within(section).getByRole("button", { name: "Anular" }))
+
+  expect(await within(section).findByText("No hay invitaciones abiertas.")).toBeInTheDocument()
+  expect(calls).toEqual([{ method: "DELETE", url: `/api/households/${CASA}/invites/inv1`, body: undefined }])
+})
+
+test("Miembro y Solo lectura no ven invitaciones ni el botón", async () => {
+  setup({ role: "member" }, MEMBERS)
+
+  expect(await screen.findByText(/Tu rol/)).toBeInTheDocument()
+  expect(screen.queryByRole("region", { name: "Invitaciones abiertas" })).not.toBeInTheDocument()
+})
+
+test("Invitar miembros del menú lleva a la pantalla de invitar", async () => {
+  const user = userEvent.setup()
+  const { router } = setup({ role: "owner" }, `/households/${CASA}/home`)
+
+  await user.click(await screen.findByRole("button", { name: "Espacio activo: Casa" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Invitar miembros" }))
+
+  expect(await screen.findByRole("dialog", { name: "Invitar miembros" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`${MEMBERS}/invite`)
+})

@@ -9,6 +9,7 @@ import { HomePage } from "@/app/pages/home"
 import { HouseholdPage } from "@/app/pages/household"
 import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
 import { IncomePage } from "@/app/pages/income"
+import { InviteOverlay } from "@/app/pages/invite-overlay"
 import { MemberOverlay } from "@/app/pages/member-overlay"
 import { MorePage } from "@/app/pages/more"
 import { NewHouseholdPage } from "@/app/pages/new-household"
@@ -92,6 +93,7 @@ const routes: RouteObject[] = [
               { path: "income/*", loader: incomeInPersonal },
               { path: "more", Component: MorePage },
               { path: "members", Component: HouseholdPage, children: [
+                  { path: "invite", Component: InviteOverlay },
                   { path: "transfer", Component: TransferOverlay },
                   { path: "delete", Component: DeleteOverlay },
                   { path: ":memberId", Component: MemberOverlay },

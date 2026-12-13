@@ -125,6 +125,26 @@ const DELETE_HOUSEHOLD = {
   failed: "No pudimos eliminar el hogar. Probá de nuevo.",
 }
 
+const INVITE = {
+  title: "Invitar miembros",
+  action: "Invitar",
+  role: "Rol de la persona",
+  generate: "Generar enlace",
+  generated: "Enlace listo. Compartilo con la persona: sirve una sola vez y vence en 48 horas.",
+  approval: "Cuando entre, el Dueño tiene que aprobarla.",
+  done: "Listo",
+  failed: "No pudimos generar el enlace. Probá de nuevo.",
+  openTitle: "Invitaciones abiertas",
+  empty: "No hay invitaciones abiertas.",
+  revoke: "Anular",
+  revoked: "Invitación anulada",
+  revokeFailed: "No pudimos anular la invitación. Probá de nuevo.",
+  loadFailed: "No pudimos cargar las invitaciones.",
+  retry: "Reintentar",
+  by: (name: string) => `por ${name}`,
+  expires: (when: string) => `vence ${when}`,
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -153,6 +173,7 @@ export {
   HOUSEHOLD_COLORS,
   HOUSEHOLD_NAME_MAX_LENGTH,
   HOUSEHOLD_SCREEN,
+  INVITE,
   INVITE_LINK,
   LEAVE_HOUSEHOLD,
   MEMBER_PANEL,

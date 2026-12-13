@@ -22,6 +22,7 @@ import { sessionQuery } from "@/features/auth/api/auth-api"
 import { useLogout } from "@/features/auth/hooks/use-logout"
 import { householdsQuery } from "@/features/households/api/households"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
+import { canInvite } from "@/features/households/utils/permissions"
 import { CREATE_HOUSEHOLD, memberCount, SPACE_TEXT } from "@/features/households/constants"
 import { useSpace } from "@/hooks/use-space"
 import { meQuery } from "@/features/users/api/me"
@@ -99,12 +100,18 @@ function SpaceMenu({ variant }: { variant: "sidebar" | "bar" }) {
               {NAV_TEXT.settings}
             </DropdownMenuItem>
           )}
-          {active && (
-            <DropdownMenuItem disabled className="min-h-(--input-button-height)">
-              <UserPlus />
-              {SPACE_TEXT.inviteMembers}
-            </DropdownMenuItem>
-          )}
+          {active &&
+            (canInvite(active.role) ? (
+              <DropdownMenuItem render={<Link to={`${spacePath(space, "members")}/invite`} />} className="min-h-(--input-button-height)">
+                <UserPlus />
+                {SPACE_TEXT.inviteMembers}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem disabled className="min-h-(--input-button-height)">
+                <UserPlus />
+                {SPACE_TEXT.inviteMembers}
+              </DropdownMenuItem>
+            ))}
           <DropdownMenuItem disabled className="min-h-(--input-button-height)">
             <User />
             {NAV_TEXT.myAccount}

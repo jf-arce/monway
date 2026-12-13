@@ -5,14 +5,17 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Title } from "@/components/title"
 import { PERSONAL_HOME, householdEditPath, householdSpace, spacePath } from "@/config/paths"
-import { membersQuery } from "@/features/households/api/households"
+import { invitesQuery, membersQuery } from "@/features/households/api/households"
+import { OpenInvites } from "@/features/households/components/open-invites"
+import { useInviteActions } from "@/features/households/hooks/use-invite-actions"
+import { formatExpiry } from "@/features/households/utils/format-expiry"
 import { HouseholdActions } from "@/features/households/components/household-actions"
 import { MemberList } from "@/features/households/components/member-list"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
-import { HOUSEHOLD_SCREEN, LEAVE_HOUSEHOLD, ROLE_LABELS, SPACE_TEXT } from "@/features/households/constants"
+import { HOUSEHOLD_SCREEN, INVITE, LEAVE_HOUSEHOLD, ROLE_LABELS, SPACE_TEXT } from "@/features/households/constants"
 import { useActiveHousehold } from "@/features/households/hooks/use-active-household"
 import { useHouseholdActions } from "@/features/households/hooks/use-household-actions"
-import { canEditHousehold } from "@/features/households/utils/permissions"
+import { canEditHousehold, canInvite } from "@/features/households/utils/permissions"
 import { UserAvatar } from "@/features/users/components/user-avatar"
 import { nameParts } from "@/features/users/utils/name-parts"
 
@@ -22,6 +25,9 @@ function HouseholdPage() {
   const space = householdSpace(householdId)
   const members = useQuery(membersQuery(space))
   const { leave, forget } = useHouseholdActions(space)
+  const canSeeInvites = household ? canInvite(household.role) : false
+  const invites = useQuery({ ...invitesQuery(space), enabled: canSeeInvites })
+  const { revoke } = useInviteActions(space)
   const navigate = useNavigate()
 
   if (isPending) return <Skeleton className="h-16 w-full max-w-md" />
@@ -67,6 +73,26 @@ function HouseholdPage() {
         }}
         memberPath={(member) => `${spacePath(space, "members")}/${member.id}`}
       />
+      {canInvite(household.role) && (
+        <div className="flex max-w-md flex-col gap-4">
+          <Link to={`${spacePath(space, "members")}/invite`} className={buttonVariants({ size: "lg" })}>
+            {INVITE.title}
+          </Link>
+          <OpenInvites
+            invites={invites.data}
+            isPending={invites.isPending}
+            isError={invites.isError}
+            onRetry={() => void invites.refetch()}
+            onRevoke={(invite) =>
+              revoke.mutate(invite.id, {
+                onSuccess: () => toast.success(INVITE.revoked),
+                onError: () => toast.error(INVITE.revokeFailed),
+              })
+            }
+            formatExpiry={formatExpiry}
+          />
+        </div>
+      )}
       <HouseholdActions
         householdName={household.name}
         role={household.role}

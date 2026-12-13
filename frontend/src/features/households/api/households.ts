@@ -6,6 +6,8 @@ import { apiDelete, apiGet, apiPatch, apiPost, apiPostVoid } from "@/lib/api-cli
 type Household = components["schemas"]["HouseholdOut"]
 type SpaceInfo = components["schemas"]["SpaceOut"]
 type Member = components["schemas"]["MemberOut"]
+type Invite = components["schemas"]["InviteOut"]
+type CreatedInvite = components["schemas"]["InviteCreatedOut"]
 type ChangeableRole = components["schemas"]["RoleIn"]["role"]
 
 const householdsQuery = queryOptions({
@@ -26,6 +28,16 @@ const membersQuery = (space: Space) =>
     queryFn: () => apiGet<Member[]>("members", space),
   })
 
+const invitesQuery = (space: Space) =>
+  queryOptions({
+    queryKey: ["invites", space],
+    queryFn: () => apiGet<Invite[]>("invites", space),
+  })
+
+const createInvite = (space: Space, role: ChangeableRole) => apiPost<CreatedInvite>("invites", { role }, space)
+
+const revokeInvite = (space: Space, inviteId: string) => apiDelete(`invites/${inviteId}`, space)
+
 const createHousehold = (values: components["schemas"]["HouseholdIn"]) => apiPost<Household>("households", values)
 
 const updateHousehold = (space: Space, values: components["schemas"]["HouseholdUpdateIn"]) =>
@@ -40,5 +52,5 @@ const transferHousehold = (space: Space, memberId: string) => apiPostVoid("trans
 
 const deleteHousehold = (space: Space) => apiDelete("", space)
 
-export { changeMemberRole, createHousehold, deleteHousehold, householdsQuery, membersQuery, removeMember, spaceQuery, transferHousehold, updateHousehold }
-export type { ChangeableRole, Household, Member, SpaceInfo }
+export { changeMemberRole, createHousehold, createInvite, deleteHousehold, householdsQuery, invitesQuery, membersQuery, removeMember, revokeInvite, spaceQuery, transferHousehold, updateHousehold }
+export type { ChangeableRole, CreatedInvite, Household, Invite, Member, SpaceInfo }
