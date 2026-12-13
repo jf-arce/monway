@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { DaySelect } from "@/features/payment-methods/components/day-select"
 import {
   CREATABLE_KINDS,
   KIND_LABELS,
@@ -44,7 +45,7 @@ function PaymentMethodForm({
     control,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(paymentMethodSchema), defaultValues: initialValues })
-  const kind = useWatch({ control, name: "kind" })
+  const [kind, closingDay, dueDay] = useWatch({ control, name: ["kind", "closing_day", "due_day"] })
 
   async function submit(values: PaymentMethodValues) {
     try {
@@ -100,7 +101,12 @@ function PaymentMethodForm({
           maxLength={LAST4_LENGTH}
           aria-invalid={errors.last4 ? true : undefined}
           aria-describedby={errors.last4 ? "payment-method-last4-error" : undefined}
-          {...register("last4")}
+          {...register("last4", {
+            // Solo dígitos: una letra no tiene sentido acá y recién avisaría al enviar
+            onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+              event.target.value = event.target.value.replace(/\D/g, "")
+            },
+          })}
         />
         <FieldError id="payment-method-last4-error" errors={[errors.last4]} />
       </Field>
@@ -108,27 +114,23 @@ function PaymentMethodForm({
         <div className="grid grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor="payment-method-closing-day">{PAYMENT_METHOD_FORM.closingDay}</FieldLabel>
-            <Input
+            <DaySelect
               id="payment-method-closing-day"
-              inputMode="numeric"
-              autoComplete="off"
-              maxLength={2}
-              aria-invalid={errors.closing_day ? true : undefined}
-              aria-describedby={errors.closing_day ? "payment-method-closing-day-error" : undefined}
-              {...register("closing_day")}
+              value={closingDay}
+              onChange={(day) => setValue("closing_day", day, { shouldValidate: true })}
+              invalid={!!errors.closing_day}
+              describedBy={errors.closing_day ? "payment-method-closing-day-error" : undefined}
             />
             <FieldError id="payment-method-closing-day-error" errors={[errors.closing_day]} />
           </Field>
           <Field>
             <FieldLabel htmlFor="payment-method-due-day">{PAYMENT_METHOD_FORM.dueDay}</FieldLabel>
-            <Input
+            <DaySelect
               id="payment-method-due-day"
-              inputMode="numeric"
-              autoComplete="off"
-              maxLength={2}
-              aria-invalid={errors.due_day ? true : undefined}
-              aria-describedby={errors.due_day ? "payment-method-due-day-error" : undefined}
-              {...register("due_day")}
+              value={dueDay}
+              onChange={(day) => setValue("due_day", day, { shouldValidate: true })}
+              invalid={!!errors.due_day}
+              describedBy={errors.due_day ? "payment-method-due-day-error" : undefined}
             />
             <FieldError id="payment-method-due-day-error" errors={[errors.due_day]} />
           </Field>

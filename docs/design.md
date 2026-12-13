@@ -25,7 +25,7 @@ Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si
 
 ## Medios de pago
 
-`/personal/payment-methods`, en una columna de 768 px como Hogar. Una `CardSection` por tipo (Cuentas, Tarjetas de crédito, Billeteras) con filas `Item` que no son enlaces: cada una tiene un lápiz que abre la edición y un tachito que confirma y elimina. Y una sección Efectivo con un `Switch`. Alta y edición van en `Overlay` con URL propia (`/new` y `/:methodId`); el alta elige el tipo con `Tabs` y la edición no, porque el tipo no cambia. Eliminar también está dentro de la edición. Si el medio está en uso, el diálogo explica por qué no se puede.
+`/personal/payment-methods`, en una columna de 768 px como Hogar. Una `CardSection` por tipo (Cuentas, Tarjetas de crédito, Billeteras) con filas `Item` que no son enlaces: cada una tiene un lápiz que abre la edición y un tachito que confirma y elimina. Y una sección Efectivo con un `Switch`. Alta y edición van en `Overlay` con URL propia (`/new` y `/:methodId`); el alta elige el tipo con `Tabs` y la edición no, porque el tipo no cambia. El cierre y el vencimiento de una tarjeta se eligen con un selector del 1 al 31 (`DaySelect`), porque se repiten todos los meses y no necesitan mes ni año. Los últimos 4 dígitos son un campo de texto numérico que ignora todo lo que no sea un dígito y no usa `autocomplete="cc-number"`, para que el navegador no ofrezca el número completo. Eliminar también está dentro de la edición. Si el medio está en uso, el diálogo explica por qué no se puede.
 
 ## Animaciones
 

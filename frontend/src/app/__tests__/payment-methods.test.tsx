@@ -108,7 +108,8 @@ test("agrega una tarjeta con sus días", async () => {
   await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
   await user.type(screen.getByLabelText("Nombre"), "  Visa ")
   await user.type(screen.getByLabelText("Últimos 4 dígitos (opcional)"), "4321")
-  await user.type(screen.getByLabelText("Día de cierre (opcional)"), "25")
+  await user.click(screen.getByRole("combobox", { name: "Día de cierre (opcional)" }))
+  await user.click(await screen.findByRole("option", { name: "Día 25" }))
   await user.click(screen.getByRole("button", { name: "Agregar" }))
 
   expect(await screen.findByText("Medio de pago agregado")).toBeInTheDocument()
@@ -148,18 +149,25 @@ test.each([
   expect(calls).toEqual([])
 })
 
-test("los últimos 4 dígitos y los días se validan", async () => {
+test("los últimos 4 dígitos ignoran lo que no sea un número", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/payment-methods/new" })
+
+  const last4 = await screen.findByLabelText("Últimos 4 dígitos (opcional)")
+  await user.type(last4, "1a2-3b4x5")
+
+  expect(last4).toHaveValue("1234")
+})
+
+test("los últimos 4 dígitos incompletos no se mandan", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
-  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
-  await user.type(screen.getByLabelText("Nombre"), "Visa")
+  await user.type(await screen.findByLabelText("Nombre"), "Cuenta")
   await user.type(screen.getByLabelText("Últimos 4 dígitos (opcional)"), "12")
-  await user.type(screen.getByLabelText("Día de vencimiento (opcional)"), "40")
   await user.click(screen.getByRole("button", { name: "Agregar" }))
 
   expect(await screen.findByText("Escribí 4 dígitos.")).toBeInTheDocument()
-  expect(screen.getByText("Escribí un día del 1 al 31.")).toBeInTheDocument()
   expect(calls).toEqual([])
 })
 
