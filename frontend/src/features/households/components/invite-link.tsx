@@ -1,34 +1,14 @@
 import { useState } from "react"
+import { Check, Copy } from "lucide-react"
 import { QRCodeSVG } from "qrcode.react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { INVITE_LINK } from "@/features/households/constants"
 
-const LOCALE = "es-AR"
-const TIME_ZONE = "America/Argentina/Buenos_Aires"
 const QR_MARGIN_MODULES = 4
 
-const dateFormatter = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: TIME_ZONE,
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-})
-const timeFormatter = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: TIME_ZONE,
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-})
-
-type InviteLinkProps = {
-  url: string
-  expiresAt: string
-}
-
-export function InviteLink({ url, expiresAt }: InviteLinkProps) {
+function InviteLink({ url }: { url: string }) {
   const [copiedUrl, setCopiedUrl] = useState<string>()
-  const expiration = new Date(expiresAt)
 
   async function copyLink() {
     try {
@@ -41,17 +21,27 @@ export function InviteLink({ url, expiresAt }: InviteLinkProps) {
     }
   }
 
+  const copied = copiedUrl === url
+
   return (
-    <div className="grid min-w-0 gap-4">
-      <div className="min-w-0 space-y-2">
-        <p className="text-sm font-medium">{INVITE_LINK.label}</p>
-        <p className="select-text wrap-anywhere rounded-lg border border-input p-2.5 text-sm">
+    <div className="min-w-0 space-y-2">
+      <p className="text-sm font-medium">{INVITE_LINK.label}</p>
+      <div className="flex flex-col gap-2">
+        <p className="min-w-0 select-text wrap-anywhere rounded-lg border border-input p-2.5 text-sm">
           {url}
         </p>
-        <Button type="button" onClick={copyLink}>
-          {copiedUrl === url ? INVITE_LINK.copied : INVITE_LINK.copy}
+        <Button type="button" variant="outline" size="lg" className="w-full" onClick={copyLink}>
+          {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+          {copied ? INVITE_LINK.copied : INVITE_LINK.copy}
         </Button>
       </div>
+    </div>
+  )
+}
+
+function InviteQr({ url }: { url: string }) {
+  return (
+    <div className="mx-auto w-full max-w-56 overflow-hidden rounded-xl bg-white">
       <QRCodeSVG
         value={url}
         role="img"
@@ -61,11 +51,10 @@ export function InviteLink({ url, expiresAt }: InviteLinkProps) {
         level="M"
         boostLevel={false}
         marginSize={QR_MARGIN_MODULES}
-        className="h-auto max-w-full"
+        className="block h-auto w-full"
       />
-      <p className="text-sm text-muted-foreground tabular-nums">
-        {INVITE_LINK.expiration(dateFormatter.format(expiration), timeFormatter.format(expiration))}
-      </p>
     </div>
   )
 }
+
+export { InviteLink, InviteQr }

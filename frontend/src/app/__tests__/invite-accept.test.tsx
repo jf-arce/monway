@@ -85,6 +85,20 @@ test("si ya pidió entrar, muestra que espera aprobación y no ofrece aceptar", 
   expect(screen.queryByRole("button", { name: "Aceptar invitación" })).not.toBeInTheDocument()
 })
 
+test.each([
+  ["esperando aprobación", () => Response.json(preview({ status: "pending" }))],
+  ["vencida o usada", () => new Response("{}", { status: 410 })],
+  ["inexistente", () => new Response("{}", { status: 404 })],
+])("una invitación %s deja ir a Inicio", async (_name, previewResponse) => {
+  const user = userEvent.setup()
+  const { router } = setup({ previewResponse })
+
+  await user.click(await screen.findByRole("link", { name: "Ir a Inicio" }))
+
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/personal/home")
+})
+
 test("si ya es miembro, ofrece ir al hogar", async () => {
   setup({ previewResponse: () => Response.json(preview({ status: "member", household_id: CASA })) })
 

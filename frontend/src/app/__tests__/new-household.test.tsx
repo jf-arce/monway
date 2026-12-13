@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query"
 import { render, screen } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { afterEach, expect, test, vi } from "vitest"
@@ -14,7 +14,7 @@ afterEach(() => {
   queryClient.clear()
 })
 
-function setup(create: (body: unknown) => Response) {
+function setup(create: (body: unknown) => Response, path = "/personal/expenses?new=household") {
   const bodies: unknown[] = []
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const key = `${init?.method ?? "GET"} ${url}`
@@ -33,7 +33,7 @@ function setup(create: (body: unknown) => Response) {
     if (!respond) throw new Error(`Pedido sin mock: ${key}`)
     return respond()
   })
-  const router = createMemoryRouter(routes, { initialEntries: ["/households/new"] })
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -88,15 +88,30 @@ test("si el backend falla, muestra el error y se queda en el formulario", async 
   await user.click(screen.getByRole("button", { name: "Crear hogar" }))
 
   expect(await screen.findByText("No pudimos conectarnos. Probá de nuevo en un rato.")).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe("/households/new")
+  expect(screen.getByRole("dialog", { name: "Crear hogar" })).toBeInTheDocument()
+  expect(router.state.location.search).toBe("?new=household")
 })
 
-test("cancelar vuelve a Personal", async () => {
+test.each([
+  ["Cancelar", (user: UserEvent) => user.click(screen.getByRole("button", { name: "Cancelar" }))],
+  ["Cerrar", (user: UserEvent) => user.click(screen.getByRole("button", { name: "Cerrar" }))],
+  ["Escape", (user: UserEvent) => user.keyboard("{Escape}")],
+])("%s cierra el diálogo y deja la pantalla de abajo", async (_name, close) => {
   const user = userEvent.setup()
-  const { router } = setup(created)
+  const { router } = setup(created, "/personal/expenses?month=2026-12&new=household")
 
-  await user.click(await screen.findByRole("link", { name: "Cancelar" }))
+  await screen.findByRole("dialog", { name: "Crear hogar" })
+  await close(user)
 
-  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  await vi.waitFor(() => expect(router.state.location.search).toBe("?month=2026-12"))
+  expect(router.state.location.pathname).toBe("/personal/expenses")
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  expect(screen.getByRole("heading", { name: "Gastos" })).toBeInTheDocument()
+})
+
+test("la URL vieja abre el diálogo sobre Inicio", async () => {
+  const { router } = setup(created, "/households/new")
+
+  expect(await screen.findByRole("dialog", { name: "Crear hogar" })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe("/personal/home")
 })

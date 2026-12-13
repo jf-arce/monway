@@ -18,11 +18,27 @@ const spacePrefix = (space: Space) => (space.kind === "personal" ? "/personal" :
 
 const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${section}`
 
-const householdEditPath = (householdId: string) => `${spacePrefix(householdSpace(householdId))}/edit`
+const householdEditPath = (householdId: string) => `${spacePath(householdSpace(householdId), "members")}/edit`
 
 const PERSONAL_HOME = spacePath(PERSONAL, "home")
 
-const NEW_HOUSEHOLD = "/households/new"
+// Crear un hogar se abre sobre la pantalla actual, así que va como parámetro y no como ruta
+const NEW_PARAM = "new"
+const NEW_HOUSEHOLD = "household"
+
+const isNewHousehold = (search: string) => new URLSearchParams(search).get(NEW_PARAM) === NEW_HOUSEHOLD
+
+function withNewHousehold(search: string) {
+  const params = new URLSearchParams(search)
+  params.set(NEW_PARAM, NEW_HOUSEHOLD)
+  return `?${params}`
+}
+
+function withoutNewHousehold(search: string) {
+  const params = new URLSearchParams(search)
+  params.delete(NEW_PARAM)
+  return params.size > 0 ? `?${params}` : ""
+}
 
 const invitePath = (token: string) => `/invite/${token}`
 
@@ -30,10 +46,15 @@ const isSection = (value: string | undefined): value is Section => SECTIONS.some
 
 const SPACE_PATH = /^\/(?:personal|households\/[^/]+)\/([^/]+)/
 
+function sectionOf(pathname: string): Section | undefined {
+  const section = SPACE_PATH.exec(pathname)?.[1]
+  return isSection(section) ? section : undefined
+}
+
 // Cambiar de espacio conserva solo la sección: los ids de un espacio no existen en el otro
 function switchSpacePath(pathname: string, target: Space) {
-  const section = SPACE_PATH.exec(pathname)?.[1]
-  return spacePath(target, isSection(section) && SPACE_SECTIONS[target.kind].includes(section) ? section : "home")
+  const section = sectionOf(pathname)
+  return spacePath(target, section && SPACE_SECTIONS[target.kind].includes(section) ? section : "home")
 }
 
 const paths = {
@@ -48,7 +69,6 @@ const paths = {
 } as const
 
 export {
-  NEW_HOUSEHOLD,
   PERSONAL,
   PERSONAL_HOME,
   SECTIONS,
@@ -56,9 +76,13 @@ export {
   householdEditPath,
   householdSpace,
   invitePath,
+  isNewHousehold,
   paths,
+  sectionOf,
   spacePath,
   spacePrefix,
   switchSpacePath,
+  withNewHousehold,
+  withoutNewHousehold,
 }
 export type { Section, Space }

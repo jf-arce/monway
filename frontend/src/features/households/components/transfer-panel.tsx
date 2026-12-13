@@ -1,17 +1,20 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import { OverlayFooter } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import type { Member } from "@/features/households/api/households"
+import { RoleOptions } from "@/features/households/components/role-options"
 import { TRANSFER_HOUSEHOLD } from "@/features/households/constants"
 import { actionError } from "@/features/households/utils/action-error"
 
 type TransferPanelProps = {
   admins: Member[]
+  // El avatar de una persona es de la feature de usuarios: lo pone quien arma la pantalla
+  renderAvatar: (member: Member) => ReactNode
   onTransfer: (memberId: string) => Promise<void>
 }
 
-function TransferPanel({ admins, onTransfer }: TransferPanelProps) {
+function TransferPanel({ admins, renderAvatar, onTransfer }: TransferPanelProps) {
   const [selected, setSelected] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -31,23 +34,25 @@ function TransferPanel({ admins, onTransfer }: TransferPanelProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <p className="text-sm text-muted-foreground">{TRANSFER_HOUSEHOLD.description}</p>
-      <RadioGroup aria-label={TRANSFER_HOUSEHOLD.choose} value={selected ?? ""} onValueChange={(next) => setSelected(String(next))}>
-        {admins.map((admin) => (
-          <label key={admin.id} className="flex min-h-(--input-button-height) cursor-pointer items-center gap-3 rounded-lg border p-3">
-            <RadioGroupItem value={admin.id} />
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate font-medium">{admin.name || admin.email}</span>
-              {admin.name && <span className="truncate text-sm text-muted-foreground">{admin.email}</span>}
-            </span>
-          </label>
-        ))}
-      </RadioGroup>
-      <Button size="lg" disabled={!selected || busy} onClick={() => void submit()}>
-        {TRANSFER_HOUSEHOLD.submit}
-      </Button>
+      <RoleOptions
+        label={TRANSFER_HOUSEHOLD.choose}
+        value={selected}
+        onChange={setSelected}
+        options={admins.map((admin) => ({
+          value: admin.id,
+          title: admin.name || admin.email,
+          description: admin.name ? admin.email : undefined,
+          media: renderAvatar(admin),
+        }))}
+      />
       <FieldError errors={error ? [{ message: error }] : []} />
+      <OverlayFooter>
+        <Button size="lg" disabled={!selected || busy} onClick={() => void submit()}>
+          {TRANSFER_HOUSEHOLD.submit}
+        </Button>
+      </OverlayFooter>
     </div>
   )
 }

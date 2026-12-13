@@ -12,6 +12,27 @@ Reglas y medidas de la interfaz. El tono de los textos y el vocabulario fijo est
 
 Los títulos de pantalla usan `Title` (`components/title.tsx`), con `as="h2"` si no es el principal.
 
+## Estructura de pantalla
+
+- `AppLayout` centra el contenido en `max-w-6xl`, con padding lateral de 20 px en celular, 32 px desde `sm` y 40 px desde `lg`.
+- Las columnas se deciden por el ancho del contenido (`@container`, `@4xl`) y no por el de la ventana, porque el sidebar se contrae. Por debajo, una columna. El orden del DOM es el de lectura en las dos.
+- `PageHeader` (`components/page-header.tsx`): `Title`, con un avatar a la izquierda si hace falta, y una acción a la derecha, que baja de línea si no entra.
+- Las secciones usan `Card` de shadcn, una sola superficie sin cards adentro. `CardSection` (`components/card-section.tsx`) suma la región y, arriba de la card, el título (16 px, peso medio), el contador y una acción. El encabezado mide lo mismo con botón o sin él. El padding es de 16 px en celular y 24 px desde `sm` (`--card-spacing`, ajustado en `card.tsx`). Entre secciones van 16 px.
+- Filas con `Item` (mínimo 64 px) dentro de `CardRow`, y `CARD_ROWS` en el contenedor: el texto queda alineado con el padding de la card, el divisor ocupa el ancho del contenido y el fondo de hover sobresale. En una fila, el avatar, el texto, la insignia y los botones comparten el centro. Nombre y detalle van en 14 px con interlineado de 20 px, y las insignias en 12 px. Una fila es enlace, con flecha, solo si hay algo para hacer ahí. Íconos con `IconTile`, estados vacíos con `Empty`.
+- `Badge`: solo `default`, `outline`, `secondary`, `primary-light` y `warning-light`, en tamaños `default`, `lg` y `xl` (los menores tienen texto de menos de 12 px). `RoleBadge` muestra siempre ícono y texto.
+- `ConfirmDialog` (`components/confirm-dialog.tsx`, sobre `alert-dialog`) para confirmar acciones destructivas. Si la acción falla queda abierto y muestra el error.
+- `Avatar` suma el tamaño `xl` (64 px).
+
+## Animaciones
+
+Solo se anima lo que explica un cambio: algo se abre, se cierra o sale de una lista. Elegir una opción, tocar un botón o cambiar de pantalla es inmediato.
+
+- **Diálogos, hojas y menús:** apertura y cierre en CSS, como vienen de shadcn.
+- **Listas** (Miembros, Por aprobar, Invitaciones abiertas): la fila que sale se funde y las demás ocupan su lugar. Usan `AnimatePresence` y `layout`, con `layoutDependency` igual a la posición de la fila para que no se animen cuando se mueve la card entera. Los tiempos están en `config/motion.ts`. Se usa `m` y no `motion`, porque `LazyMotion` es `strict`.
+- **Hover y foco:** solo cambian de color.
+- Con "reducir movimiento" las listas solo funden. Ninguna animación bloquea un clic ni demora un guardado.
+- En los tests las animaciones se saltean (`MotionGlobalConfig.skipAnimations` en `testing/setup.ts`).
+
 ## Alturas
 
 | Control | Con mouse | Táctil | Clases |
@@ -37,26 +58,47 @@ El corte entre celular y escritorio es **1024 px** (`lg`), el mismo del acceso y
 
 - **Escritorio:** sidebar de 16 rem, o 4 rem contraído (`SIDEBAR_WIDTH_ICON`). Arriba van el logo y el botón de contraer; en el medio, "Cargar gasto" y la navegación; abajo, el menú de espacio y cuenta. Contraído se oculta el logo, el menú de espacio queda como avatar y cada ítem muestra su nombre en un tooltip. El estado queda en la cookie `sidebar_state`. Ctrl/Cmd+B funciona solo en escritorio.
 - **Celular:** barra superior (menú de espacio y cuenta) y barra inferior, las dos con el safe area. La barra inferior es Inicio, Gastos, +, Ingresos, Más en Personal e Inicio, Gastos, +, Movimientos, Más en un hogar (`config/navigation.ts`). Con rol de solo lectura no hay "Cargar gasto" ni +, y el lugar queda vacío.
-- **Menú de espacio y cuenta** (`app/layouts/space-menu.tsx`): un solo control, abajo en el sidebar (abre hacia arriba) y arriba a la izquierda en celular, como en Notion. El botón muestra el avatar del espacio activo, su nombre (en Personal, el tuyo; en un hogar, el del hogar, por ejemplo "Casa") y una flecha. El menú abre con el espacio activo (en Personal, tu nombre y tu email; en un hogar, su nombre y "N miembros · gastos compartidos"), seguido de **Configuración** (la del espacio activo, y en un hogar "Configuración del hogar"), **Invitar miembros** (solo en un hogar) y **Mi cuenta** (siempre, lo tuyo como persona: nombre, foto, email y acceso). Después, en un hogar el email de la cuenta (en Personal ya está en la cabecera), y la lista de Personal y los hogares, con el activo marcado y scroll si son muchos; **Crear hogar** (lleva a `/households/new`); y, separado por una línea, **Cerrar sesión**. **Configuración del hogar** lleva a Hogar (`/members`) e **Invitar miembros** abre la pantalla de invitar, que solo se habilita al Dueño y al Administrador. Configuración (en Personal) y Mi cuenta están deshabilitados hasta que existan sus pantallas. Mientras carga muestra un `Skeleton`, y si falla la lista el menú ofrece "Reintentar".
+- **Menú de espacio y cuenta** (`app/layouts/space-menu.tsx`): un solo control, abajo en el sidebar (abre hacia arriba) y arriba a la izquierda en celular, como en Notion. El botón muestra el avatar del espacio activo, su nombre (en Personal, el tuyo; en un hogar, el del hogar, por ejemplo "Casa") y una flecha. El menú abre con el espacio activo (en Personal, tu nombre y tu email; en un hogar, su nombre y "N miembros · gastos compartidos"), seguido de **Configuración** (la del espacio activo, y en un hogar "Configuración del hogar") y **Mi cuenta** (siempre, lo tuyo como persona: nombre, foto, email y acceso). Después, en un hogar el email de la cuenta (en Personal ya está en la cabecera), y la lista de Personal y los hogares, con el activo marcado y scroll si son muchos; **Crear hogar** (abre el diálogo sobre la pantalla actual); y, separado por una línea, **Cerrar sesión**. **Configuración del hogar** lleva a Hogar (`/members`). Configuración (en Personal) y Mi cuenta están deshabilitados hasta que existan sus pantallas. Mientras carga muestra un `Skeleton`, y si falla la lista el menú ofrece "Reintentar".
 - **Avatar del espacio:** Personal usa la foto de la cuenta (`UserAvatar`) o, si no hay, las iniciales. Un hogar usa `SpaceAvatar`: la inicial del nombre sobre el color del hogar, en blanco o negro según cuál contraste más (`readableForeground`). El color es libre, así que se usa solo en el avatar, nunca en textos ni fondos grandes, y el nombre siempre se ve.
 - **Botones del sidebar:** son `SidebarMenuButton`, no `Button`, pero usan el mismo cursor y radio. Contraído, todos miden lo mismo que `SidebarTrigger` y quedan centrados en una columna.
-- **Ítem activo:** `aria-current="page"`, peso semibold y un indicador (fondo en el sidebar, línea arriba del ícono en la barra inferior). Nunca solo el color.
+- **Ítem activo:** `aria-current="page"`, peso semibold y un indicador (fondo en el sidebar, línea arriba del ícono en la barra inferior). Nunca solo el color. En Hogar se marca **Más**, que es desde donde se llega (`hooks/use-nav-items.ts`).
 - **Avatar:** la foto de Google y, si no hay, las iniciales de nombre y apellido (`features/users/components/user-avatar.tsx`).
-- **Avisos:** con Sonner (`toast`), en tema oscuro y sin `next-themes`.
+- **Avisos:** con Sonner (`toast`), abajo a la derecha, en tema oscuro y sin `next-themes`. Llevan color según el tipo (`richColors`), siempre con su ícono, y usan la tipografía de la app. En celular y tablet quedan por encima de la barra inferior.
 
 ## Overlay
 
-`components/overlay.tsx` muestra un detalle o formulario con URL propia: hoja inferior por debajo de 1024 px (`sheet`) y diálogo centrado desde ahí (`dialog`, instalado con la CLI de shadcn). Lleva título obligatorio (es el nombre accesible), descripción opcional, foco atrapado y cierra con Escape o con el botón Cerrar. En la hoja el botón de cierre es propio porque el de `sheet.tsx` (`icon-sm`) no llega a 44 px; en `dialog.tsx` se cambió a `icon`. Las pantallas que lo usan son rutas anidadas: al cerrar vuelven a la de abajo.
+`components/overlay.tsx` (diálogo de 512 px con padding de 24 px; hoja con padding de 20 px, `max-w-xl` centrada, con safe area; los dos con alto máximo y scroll interno, y fondo `bg-black/60`) muestra un detalle o formulario con URL propia: hoja inferior por debajo de 1024 px (`sheet`) y diálogo centrado desde ahí (`dialog`, instalado con la CLI de shadcn). Lleva título obligatorio (es el nombre accesible), descripción opcional, foco atrapado y cierra con Escape o con el botón Cerrar. El botón de cierre es propio en los dos: queda centrado con el título y con la X alineada al borde del contenido. Toma el alto de su contenido.
+
+Las acciones van al pie en `OverlayFooter`, separadas por una línea: en la hoja a todo el ancho con la principal arriba, y en el diálogo a la derecha. Los que lo usan son rutas anidadas y al cerrar vuelven a la pantalla de abajo. La excepción es **Crear hogar**, que se puede abrir desde cualquier pantalla: usa el parámetro `?new=household` y al cerrar lo saca.
 
 ## Hogar
 
-Una sola pantalla en `/households/:householdId/members`, que se abre desde "Configuración del hogar" y desde Más. De arriba abajo: nombre, color y tu rol (con **Editar** para Dueño y Administrador), **Por aprobar** (solo Dueño y Administrador; el Administrador la ve sin botones), **Miembros** (cada fila abre `/members/:memberId`), **Invitar miembros** con las **Invitaciones abiertas** y su **Anular**, y al final las acciones del hogar: **Salir del hogar** (todos menos el Dueño) y, para el Dueño, **Transferir el hogar** y **Eliminar el hogar** (hay que escribir el nombre). Las acciones que no corresponden al rol no se muestran: el backend es el que decide.
+Una sola pantalla en `/households/:householdId/members`, que se abre desde "Configuración del hogar" y desde Más. Es una sola columna centrada de 768 px (`max-w-3xl`), más angosta que el resto para que cada nombre quede cerca de su acción. En este orden:
 
-Las pantallas que cuelgan de ella son `Overlay`: `/members/:memberId` (rol con `radio-group` y una descripción por rol, y Quitar del hogar con confirmación), `/members/invite` (rol, **Generar enlace**, y el enlace con su QR sobre fondo blanco y la fecha de vencimiento), `/members/transfer` y `/members/delete`. Editar el nombre y el color es una página, `/households/:householdId/edit`. La invitación que abre quien recibe el enlace es `/invite/:token`, fuera de la app, con su propio layout.
+| Sección | Dueño | Administrador | Miembro y Solo lectura |
+|---|---|---|---|
+| Encabezado: avatar, nombre del hogar como título y menú "⋯" | Editar, Transferir y Eliminar | Editar y Salir | Salir |
+| **Por aprobar** (solo si hay) | Con Aprobar y Rechazar | Sin botones, con la aclaración | No aparece |
+| **Miembros** | Con **Invitar**. Cada fila ajena tiene un selector de rol y un botón para quitar | Con **Invitar**. Filas fijas, con el rol en una insignia | Ídem |
+| **Invitaciones abiertas** (solo si hay) | Con Anular | Con Anular | No aparece |
+
+**Invitar** va en verde, a la derecha de la barra de búsqueda y filtros, por ser la acción principal de la pantalla. La cantidad de miembros activos va junto al título de la sección, no debajo del nombre del hogar, para no repetirla. **Por aprobar** es igual a las demás secciones, con la card en color de aviso. Editar, transferir, eliminar y salir van en el menú "⋯" del encabezado (`household-actions.tsx`), porque se usan muy de vez en cuando. El Dueño no puede salir: el diálogo de transferir le explica cómo hacerlo. Lo que no corresponde al rol no se muestra, según `utils/permissions.ts`, pero el backend es el que decide.
+
+En Miembros, el Dueño cambia el rol de los demás con el selector de la fila (se guarda al elegir; cada rol lleva una descripción corta bajo el nombre, definida en `CHANGEABLE_ROLES`) y los quita con el botón de papelera, que pide confirmación con `ConfirmDialog`. Una fila no se abre.
+
+Justo debajo del título "Miembros", pegada a él, hay una barra (`toolbar` de `CardSection`) con un buscador y un selector de rol, e Invitar pegado a la derecha (apilados en celular). Se ven siempre que la lista haya cargado, en una línea desde `sm` y apilados en celular. En Miembros, la insignia de rol de las filas sin acciones (por ejemplo la tuya) va pegada al borde derecho, sin reservar el lugar del botón de quitar. El buscador ignora mayúsculas y tildes y acepta las palabras en cualquier orden, sobre el nombre que muestra la fila (el email si no cargó nombre). El selector es múltiple y queda abierto mientras se elige: sin selección dice "Todos los roles", con uno su nombre y con más "2 roles". Varios roles suman y se combinan con el buscador. Sin resultados aparece "No hay miembros que coincidan" con **Limpiar filtros**. Se filtra en el frontend, no afectan a Por aprobar ni a Invitaciones abiertas, y se reinician al cambiar de hogar.
+
+Lo que cuelga de la pantalla es un `Overlay`. Si se entra por URL sin permiso, vuelve a Hogar:
+
+- `/members/edit`: nombre y color, con vista previa. Usa el mismo formulario que Crear hogar.
+- `/members/invite`: pestañas **Enlace** y **QR** (el contenido entra de izquierda a derecha al cambiar), selector "Entran como" (la lista de roles es la misma que la del selector de Miembros, con una descripción corta bajo cada nombre, y la del rol elegido queda debajo del select) y las reglas de la invitación. **Generar enlace** (o **Generar QR**) muestra el enlace con Copiar o el QR sobre fondo blanco, y la fecha de vencimiento en las reglas. Con la invitación generada desaparece el selector de rol y el pie ofrece **Listo** y **Generar otro**, que vuelve al estado anterior para elegir un rol y generar de nuevo. La pestaña Correo se suma cuando haya proveedor de correo.
+- `/members/transfer` y `/members/delete` (hay que escribir el nombre): solo para el Dueño.
+
+**Salir del hogar** se confirma con `ConfirmDialog`. La invitación que abre quien recibe el enlace es `/invite/:token`, fuera de la app, con su propio layout. Si ya no hay nada para hacer ahí (esperando aprobación, vencida o inexistente), ofrece **Ir a Inicio**.
 
 ## Foco y errores
 
-- El foco y el error cambian solo el color del borde, sin ring. Los componentes recién instalados traen `ring-3`: sacarlo.
+- El foco y el error cambian solo el color del borde, sin ring. Los componentes recién instalados traen `ring-3`: sacarlo. En el botón verde el borde de foco es `foreground`, porque el verde no se distingue del fondo.
 - En modo oscuro, `dark:border-input` le gana al borde de foco o de error. Hay que repetirlo con `dark:`.
 
 ## Formularios

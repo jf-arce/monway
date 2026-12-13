@@ -5,21 +5,19 @@ import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
 import { ExpensesPage } from "@/app/pages/expenses"
 import { DeleteOverlay } from "@/app/pages/delete-overlay"
-import { EditHouseholdPage } from "@/app/pages/edit-household"
+import { EditHouseholdOverlay } from "@/app/pages/edit-household-overlay"
 import { HomePage } from "@/app/pages/home"
 import { HouseholdPage } from "@/app/pages/household"
 import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
 import { IncomePage } from "@/app/pages/income"
 import { InviteOverlay } from "@/app/pages/invite-overlay"
-import { MemberOverlay } from "@/app/pages/member-overlay"
 import { InvitePage } from "@/app/pages/invite"
 import { MorePage } from "@/app/pages/more"
-import { NewHouseholdPage } from "@/app/pages/new-household"
 import { NotFoundPage } from "@/app/pages/not-found"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
-import { PERSONAL, PERSONAL_HOME, householdSpace, paths, spacePath } from "@/config/paths"
+import { PERSONAL, PERSONAL_HOME, householdEditPath, householdSpace, paths, spacePath, withNewHousehold } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { readNext } from "@/features/auth/utils/next-path"
 import { spaceQuery } from "@/features/households/api/households"
@@ -62,6 +60,10 @@ async function householdLoader({ params }: LoaderFunctionArgs): Promise<Househol
 const incomeInPersonal = ({ params }: LoaderFunctionArgs) =>
   redirect([spacePath(PERSONAL, "income"), params["*"]].filter(Boolean).join("/"))
 
+// Crear y Editar eran páginas: los enlaces viejos abren el diálogo
+const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNewHousehold("")}`)
+const toHouseholdEdit = ({ params }: LoaderFunctionArgs) => redirect(householdEditPath(params.householdId ?? ""))
+
 const routes: RouteObject[] = [
   {
     ErrorBoundary: RouteErrorPage,
@@ -82,7 +84,7 @@ const routes: RouteObject[] = [
               { path: "more", Component: MorePage },
             ],
           },
-          { path: paths.newHousehold, Component: NewHouseholdPage },
+          { path: paths.newHousehold, loader: toNewHousehold },
           {
             path: paths.household,
             loader: householdLoader,
@@ -98,10 +100,10 @@ const routes: RouteObject[] = [
                   { path: "invite", Component: InviteOverlay },
                   { path: "transfer", Component: TransferOverlay },
                   { path: "delete", Component: DeleteOverlay },
-                  { path: ":memberId", Component: MemberOverlay },
+                  { path: "edit", Component: EditHouseholdOverlay },
                 ],
               },
-              { path: "edit", Component: EditHouseholdPage },
+              { path: "edit", loader: toHouseholdEdit },
             ],
           },
         ],

@@ -49,7 +49,6 @@ const INVITE_LINK = {
   copySuccess: "Enlace copiado",
   copyError: "No pudimos copiar el enlace. Copialo a mano.",
   qrLabel: "Código QR de la invitación",
-  expiration: (date: string, time: string) => `Vence el ${date} ${time}`,
 }
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -59,29 +58,37 @@ const ROLE_LABELS: Record<Role, string> = {
   viewer: "Solo lectura",
 }
 
+const ROLE_ORDER: Role[] = ["owner", "admin", "member", "viewer"]
+
 const HOUSEHOLD_SCREEN = {
   title: "Hogar",
-  edit: "Editar",
-  yourRole: "Tu rol",
+  actions: "Acciones del hogar",
 }
 
 const MEMBERS = {
   title: "Miembros",
-  detail: "Miembro",
   you: "Vos",
   loadFailed: "No pudimos cargar los miembros.",
   retry: "Reintentar",
+  searchLabel: "Buscar miembros",
+  searchPlaceholder: "Buscar por nombre",
+  rolesLabel: "Filtrar por rol",
+  allRoles: "Todos los roles",
+  manyRoles: (count: number) => `${count} roles`,
+  noResults: "No hay miembros que coincidan",
+  clearFilters: "Limpiar filtros",
+  results: (count: number) => `${count} ${count === 1 ? "resultado" : "resultados"}`,
+  roleOf: (name: string) => `Rol de ${name}`,
+  removeOf: (name: string) => `Quitar a ${name} del hogar`,
 }
 
 const CHANGEABLE_ROLES = [
-  { value: "admin", description: "Edita el hogar, invita personas y anula invitaciones." },
-  { value: "member", description: "Ve y carga los gastos del hogar." },
-  { value: "viewer", description: "Solo ve los gastos del hogar." },
+  { value: "admin", description: "Edita el hogar e invita" },
+  { value: "member", description: "Ve y carga gastos" },
+  { value: "viewer", description: "Solo ve gastos" },
 ] as const
 
 const MEMBER_PANEL = {
-  role: "Rol",
-  save: "Guardar rol",
   saved: "Rol actualizado",
   remove: "Quitar del hogar",
   confirmRemove: (name: string) => `¿Quitar a ${name} del hogar? Pierde el acceso enseguida.`,
@@ -98,14 +105,12 @@ const LEAVE_HOUSEHOLD = {
   cancel: "Cancelar",
   left: "Saliste del hogar",
   failed: "No pudimos sacarte del hogar. Probá de nuevo.",
-  ownerWithAdmins: "Sos el Dueño: para salir, antes transferí el hogar a un Administrador.",
-  ownerWithoutAdmins: "Sos el Dueño: para salir, antes nombrá a un Administrador desde la lista de miembros y transferile el hogar.",
 }
 
 const TRANSFER_HOUSEHOLD = {
   title: "Transferir el hogar",
   action: "Transferir el hogar",
-  description: "El Administrador que elijas pasa a ser Dueño y vos quedás como Administrador.",
+  description: "El Administrador que elijas pasa a ser Dueño y vos quedás como Administrador. Después vas a poder salir del hogar.",
   choose: "Nuevo Dueño",
   submit: "Transferir",
   noAdmins: "No hay Administradores. Nombrá a uno desde la lista de miembros.",
@@ -124,23 +129,30 @@ const DELETE_HOUSEHOLD = {
 }
 
 const INVITE = {
-  title: "Invitar miembros",
+  title: "Invitar",
+  dialogTitle: "Invitar al hogar",
   action: "Invitar",
-  role: "Rol de la persona",
+  role: "Entran como",
+  tabs: "Cómo compartir la invitación",
+  linkTab: "Enlace",
+  qrTab: "QR",
+  linkIntro: "Generá un enlace y mandáselo a quien quieras invitar.",
+  qrIntro: "Generá un QR para que la persona lo escanee.",
   generate: "Generar enlace",
-  generated: "Enlace listo. Compartilo con la persona: sirve una sola vez y vence en 48 horas.",
-  approval: "Cuando entre, el Dueño tiene que aprobarla.",
+  generateQr: "Generar QR",
+  cancel: "Cancelar",
+  rules: ["Vence en 48 horas", "Sirve una sola vez", "Cuando entre, el Dueño tiene que aprobarla"],
   done: "Listo",
+  another: "Generar otro",
   failed: "No pudimos generar el enlace. Probá de nuevo.",
   openTitle: "Invitaciones abiertas",
-  empty: "No hay invitaciones abiertas.",
   revoke: "Anular",
   revoked: "Invitación anulada",
   revokeFailed: "No pudimos anular la invitación. Probá de nuevo.",
   loadFailed: "No pudimos cargar las invitaciones.",
   retry: "Reintentar",
-  by: (name: string) => `por ${name}`,
-  expires: (when: string) => `vence ${when}`,
+  by: (name: string) => `Por ${name}`,
+  expires: (when: string) => `Vence ${when}`,
 }
 
 const INVITE_SCREEN = {
@@ -191,9 +203,10 @@ const SPACE_TEXT = {
   household: "Hogar",
   loadFailed: "No pudimos cargar tus hogares",
   retry: "Reintentar",
-  inviteMembers: "Invitar miembros",
   householdSettings: "Configuración del hogar",
 }
+
+const memberCountLabel = (count: number) => `${count} ${count === 1 ? "miembro" : "miembros"}`
 
 const memberCount = (count: number) => `${count} ${count === 1 ? "miembro" : "miembros"} · gastos compartidos`
 
@@ -220,9 +233,11 @@ export {
   MEMBER_PANEL,
   MEMBERS,
   memberCount,
+  memberCountLabel,
   NO_ACCESS,
   PENDING_MEMBERS,
   ROLE_LABELS,
+  ROLE_ORDER,
   SPACE_TEXT,
   TRANSFER_HOUSEHOLD,
 }

@@ -118,8 +118,9 @@ test("sin hogares el menú solo ofrece Personal y crear un hogar", async () => {
   await user.click(await screen.findByRole("button", { name: "Espacio activo: Personal" }))
   await user.click(await screen.findByRole("menuitem", { name: "Crear hogar" }))
 
-  expect(await screen.findByRole("heading", { name: "Crear hogar" })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe("/households/new")
+  expect(await screen.findByRole("dialog", { name: "Crear hogar" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/personal/home")
+  expect(router.state.location.search).toBe("?new=household")
 })
 
 test("si falla la lista de hogares, ofrece reintentar y sigue en el espacio actual", async () => {

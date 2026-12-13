@@ -1,16 +1,13 @@
-import { NavLink, useMatch } from "react-router"
+import { Link } from "react-router"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { NAV_TEXT, type NavItem } from "@/config/navigation"
 import { useNavItems } from "@/hooks/use-nav-items"
 
-function NavMainItem({ path, section, label, icon: Icon }: NavItem) {
-  // Inicio solo coincide exacto; las demás también con sus subrutas
-  const isActive = useMatch({ path, end: section === "home" }) !== null
-
+function NavMainItem({ path, label, icon: Icon, isActive }: NavItem) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        render={<NavLink to={path} />}
+        render={<Link to={path} aria-current={isActive ? "page" : undefined} />}
         isActive={isActive}
         tooltip={label}
         className="data-active:font-semibold"

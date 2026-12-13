@@ -36,7 +36,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 - **Archivos:** bucket privado. Se suben y se leen con URLs firmadas, sin pasar por el servidor.
 - **Sin conexión:** las escrituras van a una cola en IndexedDB con un `client_id` generado en el cliente. El backend ignora los repetidos.
 - **Tareas programadas:** comandos de Django ejecutados por el cron de Railway. Correrlos dos veces no puede duplicar nada.
-- **Detalles y formularios:** cada uno tiene URL propia (rutas anidadas) y se muestra en un `Overlay` (`components/overlay.tsx`). Hoy está el tamaño corto: hoja inferior por debajo de 1024 px y diálogo centrado desde ahí. El panel y el tamaño largo se suman cuando haga falta.
+- **Detalles y formularios:** cada uno tiene URL propia (rutas anidadas, salvo Crear hogar, que es el parámetro `?new=household` para abrirse sobre cualquier pantalla) y se muestra en un `Overlay` (`components/overlay.tsx`). Hoy está el tamaño corto: hoja inferior por debajo de 1024 px y diálogo centrado desde ahí. Al cerrar se anima primero y recién después se navega (`hooks/use-route-overlay.ts`). El panel y el tamaño largo se suman cuando haga falta.
 
 ## Convenciones del backend
 
@@ -51,10 +51,11 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 ## Convenciones del frontend
 
 - `src/components/ui/` es shadcn (estilo `base-nova`) ya ajustado al diseño (ver [design.md](design.md)). Los componentes propios van en `src/components/`, fuera de `ui/`. Lo instalado desde otros registros va en su carpeta (`components/reui/`).
+- Las animaciones de las listas usan `motion` con `LazyMotion` y el componente `m` (`app/provider.tsx`, tiempos en `config/motion.ts`). Se carga en un chunk aparte.
 - `cn` viene del paquete `cn`. El alias `@/` apunta a `src/`.
 - Los tokens son variables CSS en `src/index.css`, no hay `tailwind.config`.
 - La app usa el tema oscuro (`class="dark"` en `index.html`). `:root` conserva la paleta neutra de shadcn.
-- `primary` es el verde, `accent` el verde profundo y `chart-4` el ámbar (falta un token de aviso propio).
+- `primary` es el verde, `accent` el verde profundo y `warning` el ámbar (`#F0A020`, para pendientes y avisos).
 
 ## Organización del frontend
 

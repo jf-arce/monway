@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query"
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
@@ -55,46 +55,45 @@ function setup({ role = "owner", action }: { role?: string; action?: () => Respo
       "GET /api/households": () => Response.json([{ id: CASA, name: "Casa", color: "#FF8800", role, member_count: people.length }]),
       [`GET /api/households/${CASA}`]: () => Response.json({ kind: "household", name: "Casa", role }),
       [`GET /api/households/${CASA}/members`]: () => Response.json(people),
+      [`GET /api/households/${CASA}/invites`]: () => Response.json([]),
     }
     const respond = responses[key]
     if (!respond) throw new Error(`Pedido sin mock: ${key}`)
     return respond()
   })
-  const router = createMemoryRouter(routes, { initialEntries: [`/households/${CASA}/members/beto`] })
+  const router = createMemoryRouter(routes, { initialEntries: [`/households/${CASA}/members`] })
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return { router, calls }
+  return { calls }
 }
 
-test("el Dueño cambia el rol y vuelve a la lista con el rol nuevo", async () => {
+test("el Dueño cambia el rol desde la fila", async () => {
   const user = userEvent.setup()
-  const { router, calls } = setup()
+  const { calls } = setup()
 
-  const dialog = await screen.findByRole("dialog", { name: "Miembro" })
-  expect(dialog).toHaveTextContent("Beto Ruiz")
-  expect(screen.getByRole("radio", { name: /Solo lectura/ })).toBeChecked()
-  expect(screen.getByRole("button", { name: "Guardar rol" })).toBeDisabled()
-  await user.click(screen.getByText("Edita el hogar, invita personas y anula invitaciones."))
-  await user.click(screen.getByRole("button", { name: "Guardar rol" }))
+  const select = await screen.findByRole("combobox", { name: "Rol de Beto Ruiz" })
+  expect(select).toHaveTextContent("Solo lectura")
+  await user.click(select)
+  await user.click(await screen.findByRole("option", { name: /Administrador/ }))
 
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/households/${CASA}/members`))
+  expect(await screen.findByText("Rol actualizado")).toBeInTheDocument()
   expect(calls).toEqual([{ method: "PATCH", url: `/api/households/${CASA}/members/beto`, body: { role: "admin" } }])
-  expect(await screen.findByText("Administrador")).toBeInTheDocument()
+  await vi.waitFor(() => expect(screen.getByRole("combobox", { name: "Rol de Beto Ruiz" })).toHaveTextContent("Administrador"))
 })
 
 test("quitar pide confirmación y después saca a la persona de la lista", async () => {
   const user = userEvent.setup()
-  const { router, calls } = setup()
+  const { calls } = setup()
 
-  await user.click(await screen.findByRole("button", { name: "Quitar del hogar" }))
+  await user.click(await screen.findByRole("button", { name: "Quitar a Beto Ruiz del hogar" }))
   expect(calls).toEqual([])
   expect(screen.getByText("¿Quitar a Beto Ruiz del hogar? Pierde el acceso enseguida.")).toBeInTheDocument()
   await user.click(screen.getByRole("button", { name: "Quitar" }))
 
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/households/${CASA}/members`))
+  expect(await screen.findByText("Se quitó a la persona del hogar")).toBeInTheDocument()
   expect(calls).toEqual([{ method: "DELETE", url: `/api/households/${CASA}/members/beto`, body: undefined }])
   await vi.waitFor(() => expect(screen.queryByText("Beto Ruiz")).not.toBeInTheDocument())
 })
@@ -103,35 +102,50 @@ test("cancelar la confirmación no quita a nadie", async () => {
   const user = userEvent.setup()
   const { calls } = setup()
 
-  await user.click(await screen.findByRole("button", { name: "Quitar del hogar" }))
+  await user.click(await screen.findByRole("button", { name: "Quitar a Beto Ruiz del hogar" }))
   await user.click(screen.getByRole("button", { name: "Cancelar" }))
 
-  expect(screen.getByRole("button", { name: "Quitar del hogar" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Quitar a Beto Ruiz del hogar" })).toBeInTheDocument()
   expect(calls).toEqual([])
 })
 
-test.each(["admin", "member", "viewer"])("un %s ve el rol pero no las acciones", async (role) => {
+test("el Dueño edita a los demás, pero no a sí mismo", async () => {
+  setup()
+
+  const list = within(await within(await screen.findByRole("region", { name: "Miembros" })).findByRole("list"))
+  expect(await list.findByText(/Ana Paz/)).toBeInTheDocument()
+  expect(list.getAllByRole("combobox")).toHaveLength(1)
+  expect(list.getAllByRole("button")).toHaveLength(1)
+  expect(list.getByText("Dueño")).toBeInTheDocument()
+})
+
+test.each(["admin", "member", "viewer"])("un %s ve los roles fijos, sin selector ni botón de quitar", async (role) => {
   setup({ role })
 
-  expect(await screen.findByRole("dialog", { name: "Miembro" })).toHaveTextContent("Rol: Solo lectura")
-  expect(screen.queryByRole("radio")).not.toBeInTheDocument()
-  expect(screen.queryByRole("button", { name: "Quitar del hogar" })).not.toBeInTheDocument()
+  const list = within(await within(await screen.findByRole("region", { name: "Miembros" })).findByRole("list"))
+  expect(await list.findByText("Beto Ruiz")).toBeInTheDocument()
+  expect(list.queryByRole("combobox")).not.toBeInTheDocument()
+  expect(list.queryByRole("button")).not.toBeInTheDocument()
 })
 
-test("si el servidor responde 409, avisa y deja el panel abierto", async () => {
+test("si el servidor responde 409 al cambiar el rol, avisa y deja el rol anterior", async () => {
   const user = userEvent.setup()
-  const { router } = setup({ action: () => new Response("{}", { status: 409 }) })
+  setup({ action: () => new Response("{}", { status: 409 }) })
 
-  await user.click(await screen.findByRole("button", { name: "Quitar del hogar" }))
-  await user.click(screen.getByRole("button", { name: "Quitar" }))
+  await user.click(await screen.findByRole("combobox", { name: "Rol de Beto Ruiz" }))
+  await user.click(await screen.findByRole("option", { name: /Administrador/ }))
 
   expect(await screen.findByText("Algo cambió en el hogar. Actualizá la pantalla y probá de nuevo.")).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`/households/${CASA}/members/beto`)
+  expect(screen.getByRole("combobox", { name: "Rol de Beto Ruiz" })).toHaveTextContent("Solo lectura")
 })
 
-test("un miembro que ya no existe vuelve a la lista", async () => {
-  const { router } = setup()
-  await router.navigate(`/households/${CASA}/members/nadie`)
+test("si el servidor responde 409 al quitar, avisa y deja el diálogo abierto", async () => {
+  const user = userEvent.setup()
+  setup({ action: () => new Response("{}", { status: 409 }) })
 
-  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/households/${CASA}/members`))
+  await user.click(await screen.findByRole("button", { name: "Quitar a Beto Ruiz del hogar" }))
+  await user.click(screen.getByRole("button", { name: "Quitar" }))
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Algo cambió en el hogar. Actualizá la pantalla y probá de nuevo.")
+  expect(screen.getByRole("button", { name: "Quitar" })).toBeInTheDocument()
 })

@@ -2,10 +2,9 @@ import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { expect, test, vi } from "vitest"
 import { Toaster } from "@/components/ui/sonner"
-import { InviteLink } from "../invite-link"
+import { InviteLink, InviteQr } from "../invite-link"
 
 const URL = "https://monway.example/invitations/example-token"
-const EXPIRES_AT = "2026-12-15T10:19:00Z"
 
 function renderCopyTest(writeText: (text: string) => Promise<void>) {
   const user = userEvent.setup()
@@ -15,7 +14,7 @@ function renderCopyTest(writeText: (text: string) => Promise<void>) {
   })
   render(
     <>
-      <InviteLink url={URL} expiresAt={EXPIRES_AT} />
+      <InviteLink url={URL} />
       <Toaster />
     </>,
   )
@@ -42,10 +41,14 @@ test("avisa si falla la copia del enlace", async () => {
   expect(screen.getByRole("button", { name: "Copiar" })).toBeVisible()
 })
 
-test("muestra el enlace, el QR accesible y el vencimiento en Buenos Aires", () => {
-  render(<InviteLink url={URL} expiresAt={EXPIRES_AT} />)
+test("muestra el enlace", () => {
+  render(<InviteLink url={URL} />)
 
   expect(screen.getByText(URL)).toBeVisible()
+})
+
+test("muestra el QR accesible", () => {
+  render(<InviteQr url={URL} />)
+
   expect(screen.getByRole("img", { name: "Código QR de la invitación" })).toBeVisible()
-  expect(screen.getByText("Vence el 15/12/2026 07:19")).toBeVisible()
 })

@@ -1,76 +1,89 @@
+import { ArrowLeftRight, Ellipsis, LogOut, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Link } from "react-router"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { FieldError } from "@/components/ui/field"
-import { DELETE_HOUSEHOLD, LEAVE_HOUSEHOLD, TRANSFER_HOUSEHOLD, type Role } from "@/features/households/constants"
+import { ConfirmDialog } from "@/components/confirm-dialog"
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
+  DELETE_HOUSEHOLD,
+  EDIT_HOUSEHOLD,
+  HOUSEHOLD_SCREEN,
+  LEAVE_HOUSEHOLD,
+  TRANSFER_HOUSEHOLD,
+} from "@/features/households/constants"
 import { actionError } from "@/features/households/utils/action-error"
 
 type HouseholdActionsProps = {
   householdName: string
-  role: Role
-  hasAdmins: boolean
+  canEdit: boolean
+  // El Dueño transfiere o elimina; el resto sale
+  canManage: boolean
+  editPath: string
   transferPath: string
   deletePath: string
   // Se necesita la propia membresía para salir; hasta que cargue la lista no se puede
   onLeave: (() => Promise<void>) | undefined
 }
 
-function HouseholdActions({ householdName, role, hasAdmins, transferPath, deletePath, onLeave }: HouseholdActionsProps) {
+const ITEM = "min-h-(--input-button-height)"
+
+// En un menú y no a la vista: son acciones de una vez cada tanto
+function HouseholdActions({ householdName, canEdit, canManage, editPath, transferPath, deletePath, onLeave }: HouseholdActionsProps) {
   const [confirming, setConfirming] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string>()
-
-  async function leave() {
-    if (!onLeave) return
-    setBusy(true)
-    setError(undefined)
-    try {
-      await onLeave()
-    } catch (caught) {
-      setError(actionError(caught, LEAVE_HOUSEHOLD.failed))
-      setBusy(false)
-    }
-  }
-
-  if (role === "owner") {
-    return (
-      <div className="flex max-w-md flex-col items-start gap-3">
-        <p className="text-sm text-muted-foreground">
-          {hasAdmins ? LEAVE_HOUSEHOLD.ownerWithAdmins : LEAVE_HOUSEHOLD.ownerWithoutAdmins}
-        </p>
-        {hasAdmins && (
-          <Link to={transferPath} className={buttonVariants({ variant: "outline", size: "lg" })}>
-            {TRANSFER_HOUSEHOLD.action}
-          </Link>
-        )}
-        <Link to={deletePath} className={buttonVariants({ variant: "destructive", size: "lg" })}>
-          {DELETE_HOUSEHOLD.action}
-        </Link>
-      </div>
-    )
-  }
 
   return (
-    <div className="flex max-w-md flex-col gap-3">
-      {confirming ? (
-        <div className="flex flex-col gap-3 rounded-lg border border-destructive p-3" role="group" aria-label={LEAVE_HOUSEHOLD.action}>
-          <p>{LEAVE_HOUSEHOLD.confirm(householdName)}</p>
-          <div className="flex flex-col gap-2 sm:flex-row-reverse">
-            <Button variant="destructive" size="lg" disabled={busy || !onLeave} onClick={() => void leave()}>
-              {LEAVE_HOUSEHOLD.confirmButton}
-            </Button>
-            <Button variant="outline" size="lg" disabled={busy} onClick={() => setConfirming(false)}>
-              {LEAVE_HOUSEHOLD.cancel}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <Button variant="outline" size="lg" className="self-start" onClick={() => setConfirming(true)}>
-          {LEAVE_HOUSEHOLD.action}
-        </Button>
+    <>
+      {/* El margen alinea el ícono, y no el borde invisible del botón, con el de las cards */}
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="-mr-2.5" />} aria-label={HOUSEHOLD_SCREEN.actions}>
+          <Ellipsis className="size-5" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          {canEdit && (
+            <DropdownMenuItem render={<Link to={editPath} />} className={ITEM}>
+              <Pencil />
+              {EDIT_HOUSEHOLD.title}
+            </DropdownMenuItem>
+          )}
+          {canManage && (
+            <DropdownMenuItem render={<Link to={transferPath} />} className={ITEM}>
+              <ArrowLeftRight />
+              {TRANSFER_HOUSEHOLD.action}
+            </DropdownMenuItem>
+          )}
+          {canEdit && <DropdownMenuSeparator />}
+          {canManage ? (
+            <DropdownMenuItem variant="destructive" render={<Link to={deletePath} />} className={ITEM}>
+              <Trash2 />
+              {DELETE_HOUSEHOLD.action}
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem variant="destructive" disabled={!onLeave} onClick={() => setConfirming(true)} className={ITEM}>
+              <LogOut />
+              {LEAVE_HOUSEHOLD.action}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {onLeave && (
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={LEAVE_HOUSEHOLD.action}
+          description={LEAVE_HOUSEHOLD.confirm(householdName)}
+          confirmLabel={LEAVE_HOUSEHOLD.confirmButton}
+          cancelLabel={LEAVE_HOUSEHOLD.cancel}
+          onConfirm={onLeave}
+          errorMessage={(error) => actionError(error, LEAVE_HOUSEHOLD.failed)}
+        />
       )}
-      <FieldError errors={error ? [{ message: error }] : []} />
-    </div>
+    </>
   )
 }
 

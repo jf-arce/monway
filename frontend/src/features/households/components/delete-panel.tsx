@@ -1,4 +1,6 @@
+import { TriangleAlert } from "lucide-react"
 import { useState } from "react"
+import { OverlayFooter } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -29,21 +31,26 @@ function DeletePanel({ householdName, onDelete }: DeletePanelProps) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault()
         if (typed === householdName) void submit()
       }}
     >
-      <p>{DELETE_HOUSEHOLD.warning}</p>
+      <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4">
+        <TriangleAlert className="size-5 shrink-0 text-destructive" aria-hidden />
+        <p>{DELETE_HOUSEHOLD.warning}</p>
+      </div>
       <Field>
         <FieldLabel htmlFor="delete-confirmation">{DELETE_HOUSEHOLD.confirmLabel(householdName)}</FieldLabel>
         <Input id="delete-confirmation" autoComplete="off" value={typed} onChange={(event) => setTyped(event.target.value)} />
       </Field>
-      <Button type="submit" variant="destructive" size="lg" disabled={typed !== householdName || busy}>
-        {DELETE_HOUSEHOLD.submit}
-      </Button>
       <FieldError errors={error ? [{ message: error }] : []} />
+      <OverlayFooter>
+        <Button type="submit" variant="destructive" size="lg" disabled={typed !== householdName || busy}>
+          {DELETE_HOUSEHOLD.submit}
+        </Button>
+      </OverlayFooter>
     </form>
   )
 }

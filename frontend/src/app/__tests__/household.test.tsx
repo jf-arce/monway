@@ -63,35 +63,18 @@ function renderAt(path: string) {
   return router
 }
 
-test("el Dueño ve su rol y el botón Editar", async () => {
-  setup()
-  renderAt(`/households/${CASA}/members`)
-
-  expect(await screen.findByRole("heading", { name: "Hogar" })).toBeInTheDocument()
-  expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
-  expect(screen.getByRole("link", { name: "Editar" })).toHaveAttribute("href", `/households/${CASA}/edit`)
-})
-
-test("un Miembro no ve Editar", async () => {
-  setup({ role: "member" })
-  renderAt(`/households/${CASA}/members`)
-
-  expect(await screen.findByText("Tu rol: Miembro")).toBeInTheDocument()
-  expect(screen.queryByRole("link", { name: "Editar" })).not.toBeInTheDocument()
-})
-
 test("un Miembro que abre la edición por URL vuelve a Hogar", async () => {
   setup({ role: "member" })
-  const router = renderAt(`/households/${CASA}/edit`)
+  const router = renderAt(`/households/${CASA}/members/edit`)
 
-  expect(await screen.findByRole("heading", { name: "Hogar" })).toBeInTheDocument()
+  expect(await screen.findByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(`/households/${CASA}/members`)
 })
 
 test("guardar manda los cambios y el menú muestra el nombre nuevo", async () => {
   const user = userEvent.setup()
   const { bodies } = setup()
-  const router = renderAt(`/households/${CASA}/edit`)
+  const router = renderAt(`/households/${CASA}/members/edit`)
 
   const name = await screen.findByLabelText("Nombre")
   expect(name).toHaveValue("Casa")
@@ -101,22 +84,45 @@ test("guardar manda los cambios y el menú muestra el nombre nuevo", async () =>
   await user.click(screen.getByRole("radio", { name: "Violeta" }))
   await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
 
-  expect(await screen.findByRole("heading", { name: "Hogar" })).toBeInTheDocument()
+  expect(await screen.findByRole("heading", { level: 1, name: "Campo" })).toBeInTheDocument()
   expect(bodies).toEqual([{ name: "Campo", color: "#A78BFA" }])
   expect(router.state.location.pathname).toBe(`/households/${CASA}/members`)
   expect(await screen.findByRole("button", { name: "Espacio activo: Campo" })).toBeInTheDocument()
-  expect(within(screen.getByRole("main")).getByText("Campo")).toBeInTheDocument()
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
 })
 
 test("si el servidor rechaza los datos, muestra el error y se queda en el formulario", async () => {
   const user = userEvent.setup()
   setup({ patch: () => new Response("{}", { status: 422 }) })
-  const router = renderAt(`/households/${CASA}/edit`)
+  const router = renderAt(`/households/${CASA}/members/edit`)
 
   await user.click(await screen.findByRole("button", { name: "Guardar cambios" }))
 
   expect(await screen.findByText("No pudimos guardar los cambios. Revisá los datos y probá de nuevo.")).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`/households/${CASA}/edit`)
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/members/edit`)
+})
+
+test("Editar abre un diálogo y cancelar vuelve a Hogar sin guardar", async () => {
+  const user = userEvent.setup()
+  const { bodies } = setup()
+  const router = renderAt(`/households/${CASA}/members`)
+
+  await user.click(await screen.findByRole("button", { name: "Acciones del hogar" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Editar hogar" }))
+  expect(await screen.findByRole("dialog", { name: "Editar hogar" })).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Cancelar" }))
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(`/households/${CASA}/members`))
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  expect(bodies).toEqual([])
+})
+
+test("la URL vieja de edición abre el diálogo", async () => {
+  setup()
+  const router = renderAt(`/households/${CASA}/edit`)
+
+  expect(await screen.findByRole("dialog", { name: "Editar hogar" })).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(`/households/${CASA}/members/edit`)
 })
 
 test("Hogar se abre desde Más en el celular", async () => {
@@ -127,7 +133,7 @@ test("Hogar se abre desde Más en el celular", async () => {
 
   await user.click(await screen.findByRole("link", { name: /Hogar/ }))
 
-  expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
+  expect(await screen.findByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument()
 })
 
 test("Más no ofrece Hogar en Personal", async () => {
@@ -146,7 +152,7 @@ test("Configuración del hogar lleva a Hogar", async () => {
   await user.click(await screen.findByRole("button", { name: "Espacio activo: Casa" }))
   await user.click(await screen.findByRole("menuitem", { name: "Configuración del hogar" }))
 
-  expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
+  expect(await screen.findByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument()
 })
 
 test("la lista muestra a cada persona activa con su rol", async () => {
@@ -163,6 +169,15 @@ test("la lista muestra a cada persona activa con su rol", async () => {
   expect(beto).toHaveTextContent("Solo lectura")
 })
 
+test("Hogar marca Más en la navegación, que es desde donde se llega", async () => {
+  setup()
+  renderAt(`/households/${CASA}/members`)
+
+  const nav = within(await screen.findByRole("navigation", { name: "Principal" }))
+  expect(nav.getByRole("link", { name: "Más" })).toHaveAttribute("aria-current", "page")
+  expect(nav.getByRole("link", { name: "Inicio" })).not.toHaveAttribute("aria-current")
+})
+
 test("si falla la lista, ofrece Reintentar y la carga de nuevo", async () => {
   const user = userEvent.setup()
   let fail = true
@@ -174,4 +189,46 @@ test("si falla la lista, ofrece Reintentar y la carga de nuevo", async () => {
   await user.click(screen.getByRole("button", { name: "Reintentar" }))
 
   expect(await screen.findByText("Ana Paz")).toBeInTheDocument()
+})
+
+const LUCIA = { id: "m4", name: "Lucía Gil", email: "lucia@example.com", avatar_url: null, role: "admin", status: "active", is_me: false, email_verified: null }
+
+const DIEGO = { id: "m5", name: "Diego Ruiz", email: "diego@example.com", avatar_url: null, role: "member", status: "active", is_me: false, email_verified: null }
+const EVA = { id: "m6", name: "Eva Sosa", email: "eva@example.com", avatar_url: null, role: "member", status: "active", is_me: false, email_verified: null }
+
+test("los filtros buscan por nombre, suman roles y se limpian", async () => {
+  const user = userEvent.setup()
+  setup({ members: () => Response.json([ANA, BETO, LUCIA, DIEGO, EVA]) })
+  renderAt(`/households/${CASA}/members`)
+
+  const search = await screen.findByRole("searchbox", { name: "Buscar miembros" })
+  const list = screen.getByRole("region", { name: "Miembros" })
+  expect(within(list).getAllByRole("listitem")).toHaveLength(5)
+
+  await user.type(search, "gil lucia")
+  expect(within(list).getAllByRole("listitem")).toHaveLength(1)
+  expect(screen.getByRole("status")).toHaveTextContent("1 resultado")
+
+  await user.clear(search)
+  await user.click(screen.getByRole("combobox", { name: "Filtrar por rol" }))
+  await user.click(await screen.findByRole("option", { name: "Dueño" }))
+  await user.click(screen.getByRole("option", { name: "Administrador" }))
+  expect(screen.getByRole("combobox", { name: "Filtrar por rol" })).toHaveTextContent("2 roles")
+  expect(screen.getByRole("listbox")).toBeInTheDocument()
+  await user.keyboard("{Escape}")
+  expect(within(list).getAllByRole("listitem")).toHaveLength(2)
+
+  await user.type(search, "beto")
+  expect(await screen.findByText("No hay miembros que coincidan")).toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: "Limpiar filtros" }))
+  expect(within(list).getAllByRole("listitem")).toHaveLength(5)
+  expect(search).toHaveValue("")
+})
+
+test("los filtros se ven aunque haya un solo miembro", async () => {
+  setup({ members: () => Response.json([ANA]) })
+  renderAt(`/households/${CASA}/members`)
+
+  expect(await screen.findByRole("searchbox", { name: "Buscar miembros" })).toBeInTheDocument()
 })

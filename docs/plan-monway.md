@@ -279,7 +279,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 - **Descargar Excel** (celular: botón «Excel»).
 
 ### 4.10 Hogar
-- Miembros con rol y estado; invitaciones pendientes con **Aprobar / Rechazar**.
+- Miembros con rol y estado, con buscador por nombre y filtro por rol; invitaciones pendientes con **Aprobar / Rechazar**.
 - **Invitar** (hoja o diálogo con pestañas **Correo · Enlace · QR**, rol de entrada, vence en 48 horas, sirve una sola vez, requiere aprobación).
 - **Detalle de miembro:** cargó este mes, pagó este mes, rol (Administrador, Miembro, Solo lectura), **Quitar del hogar**.
 - **Quién pagó** (barras por persona) y **Gastos compartidos** del mes.
@@ -387,7 +387,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | 15 | Detalle de tarjeta | Tarjeta (C); D-Tarjeta (E) | `/payment-methods/:id` | V1A | Hecho |
 | 16 | Resumen | Resumen (C); D-Resumen (E) | `/summary` | V1B | Hecho |
 | 17 | Hogar | Hogar (C); D-Hogar (E) | `/members` | Base | Hecho |
-| 18 | Invitar y miembro | Hogar-invitar, Hogar-miembro (C); D-Hogar-invitar (E) | `/members/invite`, `/members/:memberId` | Base | Hecho |
+| 18 | Invitar y miembro | Hogar-invitar, Hogar-miembro (C); D-Hogar-invitar (E) | `/members/invite` | Base | Hecho |
 | 19 | Acceso | Acceso-ingresar, Acceso-crear, Acceso-recuperar (C); D-Acceso (E) | `/auth/login`, `/auth/register`, `/auth/forgot-password` | Base | Hecho |
 | 20 | Primeros pasos | Primeros-pasos-0…4 y variantes (C); D-Primeros-pasos-0…4 (E) | `/onboarding/:step` | V1A | Hecho |
 | 21 | Ajustes | Ajustes (C); D-Ajustes (E) | `/settings` | V1A | Hecho |
@@ -403,7 +403,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | `home`, `expenses`, `transactions`, `more` | Sí | Sí |
 | `income` (con `invoices` y `monotributo`) | Sí | Redirige a Personal |
 | `payment-methods` | Sí | Redirige a Personal |
-| `members`, `members/invite`, `members/:memberId`, `members/transfer`, `members/delete`, `edit` | No existe | Sí |
+| `members`, `members/invite`, `members/transfer`, `members/delete`, `members/edit` | No existe | Sí |
 | `/invite/:token` (fuera de los espacios, sin sesión obligatoria) | Sí | Sí |
 
 `/` y `/personal` van a `/personal/home`. Fuera de los espacios quedan `/auth/*`, `/settings` y `/onboarding`. Al cambiar de espacio se conserva solo la sección, porque los ids no existen en el otro espacio.

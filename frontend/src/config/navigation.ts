@@ -2,7 +2,7 @@ import { ArrowLeftRight, Ellipsis, House, type LucideIcon, Receipt, Wallet } fro
 import type { Section, Space } from "@/config/paths"
 
 type NavEntry = { section: Section; label: string; icon: LucideIcon }
-type NavItem = NavEntry & { path: string }
+type NavItem = NavEntry & { path: string; isActive: boolean }
 
 const HOME: NavEntry = { section: "home", label: "Inicio", icon: House }
 const EXPENSES: NavEntry = { section: "expenses", label: "Gastos", icon: Receipt }

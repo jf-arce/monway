@@ -62,39 +62,45 @@ function setup({ role, createFails, createStatus = 500 }: Setup, path: string) {
 const MEMBERS = `/households/${CASA}/members`
 
 test("el Dueño puede invitar con cualquier rol salvo Dueño", async () => {
+  const user = userEvent.setup()
   setup({ role: "owner" }, `${MEMBERS}/invite`)
 
-  const dialog = await screen.findByRole("dialog", { name: "Invitar miembros" })
-  expect(within(dialog).getAllByRole("radio")).toHaveLength(3)
-  expect(within(dialog).getByText("Administrador")).toBeInTheDocument()
-  expect(within(dialog).queryByText("Dueño")).not.toBeInTheDocument()
+  const dialog = await screen.findByRole("dialog", { name: "Invitar al hogar" })
+  await user.click(within(dialog).getByRole("combobox", { name: "Entran como" }))
+  expect(await screen.findAllByRole("option")).toHaveLength(3)
+  expect(screen.getByRole("option", { name: /Administrador/ })).toBeInTheDocument()
+  expect(screen.queryByRole("option", { name: /Dueño/ })).not.toBeInTheDocument()
 })
 
 test("el Administrador no puede invitar Administradores", async () => {
+  const user = userEvent.setup()
   setup({ role: "admin" }, `${MEMBERS}/invite`)
 
-  const dialog = await screen.findByRole("dialog", { name: "Invitar miembros" })
-  expect(within(dialog).getAllByRole("radio")).toHaveLength(2)
-  expect(within(dialog).queryByText("Administrador")).not.toBeInTheDocument()
+  const dialog = await screen.findByRole("dialog", { name: "Invitar al hogar" })
+  await user.click(within(dialog).getByRole("combobox", { name: "Entran como" }))
+  expect(await screen.findAllByRole("option")).toHaveLength(2)
+  expect(screen.queryByRole("option", { name: /Administrador/ })).not.toBeInTheDocument()
 })
 
 test.each(["member", "viewer"])("un %s que entra por URL vuelve a Hogar", async (role) => {
   const { router } = setup({ role }, `${MEMBERS}/invite`)
 
-  expect(await screen.findByText(/Tu rol/)).toBeInTheDocument()
+  expect(await screen.findByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(MEMBERS)
-  expect(screen.queryByRole("link", { name: "Invitar miembros" })).not.toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Invitar" })).not.toBeInTheDocument()
 })
 
 test("generar una invitación muestra el enlace y el QR", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ role: "owner" }, `${MEMBERS}/invite`)
 
-  await user.click(await screen.findByRole("radio", { name: /Solo lectura/ }))
+  await user.click(await screen.findByRole("combobox", { name: "Entran como" }))
+  await user.click(await screen.findByRole("option", { name: /Solo lectura/ }))
   await user.click(screen.getByRole("button", { name: "Generar enlace" }))
 
   expect(await screen.findByText(`${window.location.origin}/invite/${TOKEN}`)).toBeInTheDocument()
-  expect(screen.getByRole("img", { name: "Código QR de la invitación" })).toBeInTheDocument()
+  await user.click(screen.getByRole("tab", { name: "QR" }))
+  expect(await screen.findByRole("img", { name: "Código QR de la invitación" })).toBeInTheDocument()
   expect(calls).toEqual([{ method: "POST", url: `/api/households/${CASA}/invites`, body: { role: "viewer" } }])
 })
 
@@ -114,28 +120,45 @@ test("las invitaciones abiertas se anulan desde Hogar", async () => {
 
   const section = await screen.findByRole("region", { name: "Invitaciones abiertas" })
   expect(await within(section).findByText("Miembro")).toBeInTheDocument()
-  expect(section).toHaveTextContent("por Ana Paz")
+  expect(section).toHaveTextContent("Por Ana Paz")
   await user.click(within(section).getByRole("button", { name: "Anular" }))
 
-  expect(await within(section).findByText("No hay invitaciones abiertas.")).toBeInTheDocument()
+  await vi.waitFor(() =>
+    expect(screen.queryByRole("region", { name: "Invitaciones abiertas" })).not.toBeInTheDocument(),
+  )
   expect(calls).toEqual([{ method: "DELETE", url: `/api/households/${CASA}/invites/inv1`, body: undefined }])
 })
 
 test("Miembro y Solo lectura no ven invitaciones ni el botón", async () => {
   setup({ role: "member" }, MEMBERS)
 
-  expect(await screen.findByText(/Tu rol/)).toBeInTheDocument()
+  expect(await screen.findByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument()
   expect(screen.queryByRole("region", { name: "Invitaciones abiertas" })).not.toBeInTheDocument()
 })
 
-test("Invitar miembros del menú lleva a la pantalla de invitar", async () => {
+test("con la invitación generada desaparece el rol y Generar otro vuelve al estado anterior", async () => {
   const user = userEvent.setup()
-  const { router } = setup({ role: "owner" }, `/households/${CASA}/home`)
+  setup({ role: "owner" }, `${MEMBERS}/invite`)
 
-  await user.click(await screen.findByRole("button", { name: "Espacio activo: Casa" }))
-  await user.click(await screen.findByRole("menuitem", { name: "Invitar miembros" }))
+  await user.click(await screen.findByRole("button", { name: "Generar enlace" }))
+  expect(await screen.findByText(`${window.location.origin}/invite/${TOKEN}`)).toBeInTheDocument()
+  expect(screen.queryByRole("combobox", { name: "Entran como" })).not.toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Listo" })).toBeInTheDocument()
 
-  expect(await screen.findByRole("dialog", { name: "Invitar miembros" })).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Generar otro" }))
+
+  expect(screen.getByRole("combobox", { name: "Entran como" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Generar enlace" })).toBeEnabled()
+  expect(screen.queryByText(`${window.location.origin}/invite/${TOKEN}`)).not.toBeInTheDocument()
+})
+
+test("Invitar se abre desde Hogar", async () => {
+  const user = userEvent.setup()
+  const { router } = setup({ role: "owner" }, MEMBERS)
+
+  await user.click(await screen.findByRole("link", { name: "Invitar" }))
+
+  expect(await screen.findByRole("dialog", { name: "Invitar al hogar" })).toBeInTheDocument()
   expect(router.state.location.pathname).toBe(`${MEMBERS}/invite`)
 })
 

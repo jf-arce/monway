@@ -1,8 +1,14 @@
 import type { ReactNode } from "react"
+import { AnimatePresence } from "motion/react"
+import * as m from "motion/react-m"
+import { CARD_ROWS, CardRow, CardSection } from "@/components/card-section"
 import { Button } from "@/components/ui/button"
-import { Title } from "@/components/title"
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
+import { motionTransition } from "@/config/motion"
 import type { Member } from "@/features/households/api/households"
-import { PENDING_MEMBERS, ROLE_LABELS } from "@/features/households/constants"
+import { RoleBadge } from "@/features/households/components/role-badge"
+import { PENDING_MEMBERS } from "@/features/households/constants"
+import { cn } from "cn"
 
 type PendingMembersProps = {
   pending: Member[]
@@ -18,40 +24,54 @@ function PendingMembers({ pending, canDecide, busy, renderAvatar, onApprove, onR
   if (pending.length === 0) return null
 
   return (
-    <section aria-labelledby="pending-members-title" className="flex max-w-md flex-col gap-3">
-      <Title as="h2" id="pending-members-title" className="text-lg md:text-xl">
-        {PENDING_MEMBERS.title}
-      </Title>
-      {!canDecide && <p className="text-sm text-muted-foreground">{PENDING_MEMBERS.ownerOnly}</p>}
-      <ul className="flex flex-col divide-y rounded-lg border">
-        {pending.map((member) => (
-          <li key={member.id} className="flex flex-col gap-3 p-3">
-            <div className="flex items-center gap-3">
-              {renderAvatar(member)}
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-medium">{member.name || member.email}</span>
-                {member.name && <span className="truncate text-sm text-muted-foreground">{member.email}</span>}
-                <span className="text-sm text-muted-foreground">{ROLE_LABELS[member.role]}</span>
-              </div>
-            </div>
-            <p className="text-sm">
-              <span className="font-medium">{member.email_verified ? PENDING_MEMBERS.verified : PENDING_MEMBERS.unverified}</span>
-              {!member.email_verified && <span className="text-muted-foreground">. {PENDING_MEMBERS.warning}</span>}
-            </p>
-            {canDecide && (
-              <div className="flex flex-col gap-2 sm:flex-row-reverse">
-                <Button size="lg" disabled={busy} onClick={() => onApprove(member)}>
-                  {PENDING_MEMBERS.approve}
-                </Button>
-                <Button size="lg" variant="outline" disabled={busy} onClick={() => onReject(member)}>
-                  {PENDING_MEMBERS.reject}
-                </Button>
-              </div>
-            )}
-          </li>
-        ))}
+    <CardSection
+      id="pending-members-title"
+      title={PENDING_MEMBERS.title}
+      count={pending.length}
+      cardClassName="bg-warning/5 ring-warning/50"
+    >
+      {!canDecide && <p className="mb-4 text-muted-foreground">{PENDING_MEMBERS.ownerOnly}</p>}
+      <ul className={cn(CARD_ROWS, "divide-warning/30")}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {pending.map((member, index) => (
+            <m.li
+              key={member.id}
+              layout
+              layoutDependency={index}
+              transition={motionTransition.layout}
+              exit={{ opacity: 0, scale: 0.98, transition: motionTransition.fade }}
+            >
+              <CardRow>
+                <Item>
+                  <ItemMedia>{renderAvatar(member)}</ItemMedia>
+                  <ItemContent className="min-w-0 gap-0.5">
+                    <ItemTitle className="max-w-full">
+                      <span className="truncate">{member.name || member.email}</span>
+                    </ItemTitle>
+                    {member.name && <ItemDescription className="truncate">{member.email}</ItemDescription>}
+                    <p className="leading-5">
+                      {member.email_verified ? PENDING_MEMBERS.verified : PENDING_MEMBERS.unverified}
+                      {!member.email_verified && <span className="text-muted-foreground">. {PENDING_MEMBERS.warning}</span>}
+                    </p>
+                  </ItemContent>
+                  <RoleBadge role={member.role} />
+                  {canDecide && (
+                    <ItemActions className="grid basis-full grid-cols-2 sm:ml-1.5 sm:flex sm:basis-auto">
+                      <Button variant="outline" disabled={busy} onClick={() => onReject(member)}>
+                        {PENDING_MEMBERS.reject}
+                      </Button>
+                      <Button disabled={busy} onClick={() => onApprove(member)}>
+                        {PENDING_MEMBERS.approve}
+                      </Button>
+                    </ItemActions>
+                  )}
+                </Item>
+              </CardRow>
+            </m.li>
+          ))}
+        </AnimatePresence>
       </ul>
-    </section>
+    </CardSection>
   )
 }
 

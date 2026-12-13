@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { ChevronsUpDown, LogOut, Plus, Settings, User, UserPlus } from "lucide-react"
+import { ChevronsUpDown, LogOut, Plus, Settings, User } from "lucide-react"
 import type { ReactElement } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
@@ -17,12 +17,11 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NAV_TEXT } from "@/config/navigation"
-import { NEW_HOUSEHOLD, PERSONAL, householdSpace, spacePath, switchSpacePath } from "@/config/paths"
+import { PERSONAL, householdSpace, spacePath, switchSpacePath, withNewHousehold } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { useLogout } from "@/features/auth/hooks/use-logout"
 import { householdsQuery } from "@/features/households/api/households"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
-import { canInvite } from "@/features/households/utils/permissions"
 import { CREATE_HOUSEHOLD, memberCount, SPACE_TEXT } from "@/features/households/constants"
 import { useSpace } from "@/hooks/use-space"
 import { meQuery } from "@/features/users/api/me"
@@ -32,7 +31,7 @@ const PERSONAL_VALUE = "personal"
 
 function SpaceMenu({ variant }: { variant: "sidebar" | "bar" }) {
   const space = useSpace()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const { data: households, isPending, isError, refetch } = useQuery(householdsQuery)
   const { data: session } = useQuery(sessionQuery)
@@ -100,18 +99,6 @@ function SpaceMenu({ variant }: { variant: "sidebar" | "bar" }) {
               {NAV_TEXT.settings}
             </DropdownMenuItem>
           )}
-          {active &&
-            (canInvite(active.role) ? (
-              <DropdownMenuItem render={<Link to={`${spacePath(space, "members")}/invite`} />} className="min-h-(--input-button-height)">
-                <UserPlus />
-                {SPACE_TEXT.inviteMembers}
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem disabled className="min-h-(--input-button-height)">
-                <UserPlus />
-                {SPACE_TEXT.inviteMembers}
-              </DropdownMenuItem>
-            ))}
           <DropdownMenuItem disabled className="min-h-(--input-button-height)">
             <User />
             {NAV_TEXT.myAccount}
@@ -147,7 +134,7 @@ function SpaceMenu({ variant }: { variant: "sidebar" | "bar" }) {
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
-        <DropdownMenuItem render={<Link to={NEW_HOUSEHOLD} />} className="min-h-(--input-button-height)">
+        <DropdownMenuItem render={<Link to={{ pathname, search: withNewHousehold(search) }} />} className="min-h-(--input-button-height)">
           <Plus />
           {CREATE_HOUSEHOLD.title}
         </DropdownMenuItem>
