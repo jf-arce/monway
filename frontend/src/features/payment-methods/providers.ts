@@ -67,6 +67,9 @@ const BANKS: readonly ProviderOption<Bank>[] = [
   { value: "hipotecario", label: "Banco Hipotecario", group: "banks", aliases: ["hipotecario"], logo: "bank_hipotecario.png" },
 ]
 
+// Las marcas que van como botones; el resto se busca en una lista detrás de "Otra"
+const FEATURED_CARD_BRANDS: readonly CardBrand[] = ["visa", "mastercard", "american_express"]
+
 const GROUP_LABELS: Record<ProviderGroup, string> = {
   wallets: "Billeteras",
   crypto: "Dólares y cripto",
@@ -78,5 +81,5 @@ const GROUP_LABELS: Record<ProviderGroup, string> = {
 // Valor del selector cuando la persona escribe el nombre a mano
 const OTHER_PROVIDER = "other"
 
-export { BANKS, CARD_BRANDS, GROUP_LABELS, OTHER_PROVIDER, WALLET_PROVIDERS }
+export { BANKS, CARD_BRANDS, FEATURED_CARD_BRANDS, GROUP_LABELS, OTHER_PROVIDER, WALLET_PROVIDERS }
 export type { Bank, CardBrand, ProviderGroup, ProviderOption, WalletProvider }

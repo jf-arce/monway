@@ -52,6 +52,8 @@ const PAYMENT_METHOD_FORM = {
   providerEmpty: "No encontramos esa opción. Probá con Otra.",
   providerRequired: "Elegí una opción o Otra.",
   otherProvider: "Otra",
+  otherBrand: "Elegí la marca",
+  noneOfThese: "Ninguna de estas",
   namePlaceholder: { account: "Cuenta sueldo", credit_card: "Visa", wallet: "Mercado Pago", cash: "Efectivo" } satisfies Record<PaymentMethodKind, string>,
   nameRequired: "Escribí el nombre.",
   nameTooLong: `Usá hasta ${PAYMENT_METHOD_NAME_MAX_LENGTH} caracteres.`,

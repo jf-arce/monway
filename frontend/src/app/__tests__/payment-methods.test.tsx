@@ -446,3 +446,27 @@ test("la marca de la tarjeta se elige con botones y es obligatoria", async () =>
   expect(screen.getByRole("radio", { name: "Visa" })).not.toBeChecked()
   expect(screen.queryByText("Elegí una opción o Otra.")).not.toBeInTheDocument()
 })
+
+test("solo tres marcas son botones: el resto se busca detrás de Otra", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
+  expect(screen.getAllByRole("radio").map((radio) => radio.getAttribute("aria-label") ?? radio.textContent)).toEqual([
+    "Visa",
+    "Mastercard",
+    "American Express",
+    "Otra",
+  ])
+  expect(screen.queryByRole("combobox", { name: "Elegí la marca" })).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole("radio", { name: "Otra" }))
+  await user.click(screen.getByRole("combobox", { name: "Elegí la marca" }))
+  await user.click(await screen.findByRole("option", { name: "Naranja" }))
+  expect(screen.getByRole("radio", { name: "Otra" })).toBeChecked()
+  expect(screen.getByLabelText("Nombre")).toHaveValue("Naranja")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toMatchObject({ kind: "credit_card", provider: "naranja", name: "Naranja" })
+})
