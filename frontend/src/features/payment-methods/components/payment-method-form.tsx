@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { BrandChips } from "@/features/payment-methods/components/brand-chips"
 import { ProviderCombobox } from "@/features/payment-methods/components/provider-combobox"
 import { DaySelect } from "@/features/payment-methods/components/day-select"
 import {
@@ -61,7 +62,6 @@ function PaymentMethodForm({
     control,
     name: ["kind", "provider", "bank", "closing_day", "due_day"],
   })
-  const choosesProvider = kind === "wallet" || kind === "credit_card"
   const choosesBank = kind === "account" || kind === "credit_card"
   const showsName = kind !== "wallet" || provider === OTHER_PROVIDER
 
@@ -112,19 +112,16 @@ function PaymentMethodForm({
           </TabsList>
         </Tabs>
       )}
-      {choosesProvider && (
+      {kind === "wallet" && (
         <Field>
-          <FieldLabel htmlFor="payment-method-provider">{PAYMENT_METHOD_FORM.provider[kind]}</FieldLabel>
+          <FieldLabel htmlFor="payment-method-provider">{PAYMENT_METHOD_FORM.provider.wallet}</FieldLabel>
           <ProviderCombobox
             id="payment-method-provider"
-            label={PAYMENT_METHOD_FORM.provider[kind]}
-            options={optionsFor(kind)}
+            label={PAYMENT_METHOD_FORM.provider.wallet}
+            options={optionsFor("wallet")}
             value={provider}
             tail={{ value: OTHER_PROVIDER, label: PAYMENT_METHOD_FORM.otherProvider }}
-            onChange={(next) => {
-              setValue("provider", next, { shouldValidate: true })
-              suggestName(kind, next, bank)
-            }}
+            onChange={(next) => setValue("provider", next, { shouldValidate: true })}
             invalid={!!errors.provider}
             describedBy={errors.provider ? "payment-method-provider-error" : undefined}
           />
@@ -146,6 +143,23 @@ function PaymentMethodForm({
               suggestName(kind, provider, next)
             }}
           />
+        </Field>
+      )}
+      {kind === "credit_card" && (
+        <Field>
+          <FieldLabel id="payment-method-brand-label">{PAYMENT_METHOD_FORM.provider.credit_card}</FieldLabel>
+          <BrandChips
+            options={optionsFor("credit_card")}
+            value={provider}
+            aria-labelledby="payment-method-brand-label"
+            onChange={(next) => {
+              setValue("provider", next, { shouldValidate: true })
+              suggestName(kind, next, bank)
+            }}
+            invalid={!!errors.provider}
+            describedBy={errors.provider ? "payment-method-provider-error" : undefined}
+          />
+          <FieldError id="payment-method-provider-error" errors={[errors.provider]} />
         </Field>
       )}
       {showsName && (
