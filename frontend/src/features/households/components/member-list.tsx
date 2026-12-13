@@ -43,10 +43,7 @@ function MemberList({ members, isPending, isError, onRetry, renderAvatar, member
                     {member.is_me && <span className="font-normal text-muted-foreground"> · {MEMBERS.you}</span>}
                   </span>
                   {member.name && <span className="truncate text-sm text-muted-foreground">{member.email}</span>}
-                  <span className="text-sm text-muted-foreground">
-                    {ROLE_LABELS[member.role]}
-                    {member.status === "pending" && ` · ${MEMBERS.pending}`}
-                  </span>
+                  <span className="text-sm text-muted-foreground">{ROLE_LABELS[member.role]}</span>
                 </div>
               </Link>
             </li>

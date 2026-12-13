@@ -56,11 +56,13 @@ const updateHousehold = (space: Space, values: components["schemas"]["HouseholdU
 const changeMemberRole = (space: Space, memberId: string, role: ChangeableRole) =>
   apiPatch<Member>(`members/${memberId}`, { role }, space)
 
+const approveMember = (space: Space, memberId: string) => apiPost<Member>(`members/${memberId}/approve`, undefined, space)
+
 const removeMember = (space: Space, memberId: string) => apiDelete(`members/${memberId}`, space)
 
 const transferHousehold = (space: Space, memberId: string) => apiPostVoid("transfer", { member_id: memberId }, space)
 
 const deleteHousehold = (space: Space) => apiDelete("", space)
 
-export { acceptInvite, changeMemberRole, createHousehold, createInvite, deleteHousehold, householdsQuery, invitePreviewQuery, invitesQuery, membersQuery, removeMember, revokeInvite, spaceQuery, transferHousehold, updateHousehold }
+export { acceptInvite, approveMember, changeMemberRole, createHousehold, createInvite, deleteHousehold, householdsQuery, invitePreviewQuery, invitesQuery, membersQuery, removeMember, revokeInvite, spaceQuery, transferHousehold, updateHousehold }
 export type { ChangeableRole, CreatedInvite, Household, Invite, InvitePreview, Member, SpaceInfo }

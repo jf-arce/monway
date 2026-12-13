@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { Space } from "@/config/paths"
 import {
   type ChangeableRole,
+  approveMember,
   changeMemberRole,
   householdsQuery,
   membersQuery,
@@ -21,12 +22,16 @@ function useMemberActions(space: Space) {
     mutationFn: ({ memberId, role }: { memberId: string; role: ChangeableRole }) => changeMemberRole(space, memberId, role),
     onSuccess: refresh,
   })
+  const approve = useMutation({
+    mutationFn: (memberId: string) => approveMember(space, memberId),
+    onSuccess: refresh,
+  })
   const remove = useMutation({
     mutationFn: (memberId: string) => removeMember(space, memberId),
     onSuccess: refresh,
   })
 
-  return { changeRole, remove }
+  return { approve, changeRole, remove }
 }
 
 export { useMemberActions }

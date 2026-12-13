@@ -5,19 +5,26 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Title } from "@/components/title"
 import { PERSONAL_HOME, householdEditPath, householdSpace, spacePath } from "@/config/paths"
-import { invitesQuery, membersQuery } from "@/features/households/api/households"
+import { invitesQuery, type Member, membersQuery } from "@/features/households/api/households"
 import { OpenInvites } from "@/features/households/components/open-invites"
+import { useMemberActions } from "@/features/households/hooks/use-member-actions"
 import { useInviteActions } from "@/features/households/hooks/use-invite-actions"
 import { formatExpiry } from "@/features/households/utils/format-expiry"
 import { HouseholdActions } from "@/features/households/components/household-actions"
+import { PendingMembers } from "@/features/households/components/pending-members"
 import { MemberList } from "@/features/households/components/member-list"
 import { SpaceAvatar } from "@/features/households/components/space-avatar"
-import { HOUSEHOLD_SCREEN, INVITE, LEAVE_HOUSEHOLD, ROLE_LABELS, SPACE_TEXT } from "@/features/households/constants"
+import { HOUSEHOLD_SCREEN, INVITE, LEAVE_HOUSEHOLD, PENDING_MEMBERS, ROLE_LABELS, SPACE_TEXT } from "@/features/households/constants"
 import { useActiveHousehold } from "@/features/households/hooks/use-active-household"
 import { useHouseholdActions } from "@/features/households/hooks/use-household-actions"
 import { canEditHousehold, canInvite } from "@/features/households/utils/permissions"
 import { UserAvatar } from "@/features/users/components/user-avatar"
 import { nameParts } from "@/features/users/utils/name-parts"
+
+function renderAvatar(member: Member) {
+  const { firstName, lastName } = nameParts(member.name)
+  return <UserAvatar firstName={firstName} lastName={lastName} email={member.email} avatarUrl={member.avatar_url} />
+}
 
 function HouseholdPage() {
   const { householdId = "" } = useParams()
@@ -28,6 +35,7 @@ function HouseholdPage() {
   const canSeeInvites = household ? canInvite(household.role) : false
   const invites = useQuery({ ...invitesQuery(space), enabled: canSeeInvites })
   const { revoke } = useInviteActions(space)
+  const { approve, remove } = useMemberActions(space)
   const navigate = useNavigate()
 
   if (isPending) return <Skeleton className="h-16 w-full max-w-md" />
@@ -62,15 +70,30 @@ function HouseholdPage() {
           </Link>
         )}
       </div>
+      <PendingMembers
+        pending={canInvite(household.role) ? (members.data?.filter((member) => member.status === "pending") ?? []) : []}
+        canDecide={household.role === "owner"}
+        busy={approve.isPending || remove.isPending}
+        renderAvatar={renderAvatar}
+        onApprove={(member) =>
+          approve.mutate(member.id, {
+            onSuccess: () => toast.success(PENDING_MEMBERS.approved),
+            onError: () => toast.error(PENDING_MEMBERS.failed),
+          })
+        }
+        onReject={(member) =>
+          remove.mutate(member.id, {
+            onSuccess: () => toast.success(PENDING_MEMBERS.rejected),
+            onError: () => toast.error(PENDING_MEMBERS.failed),
+          })
+        }
+      />
       <MemberList
-        members={members.data}
+        members={members.data?.filter((member) => member.status === "active")}
         isPending={members.isPending}
         isError={members.isError}
         onRetry={() => void members.refetch()}
-        renderAvatar={(member) => {
-          const { firstName, lastName } = nameParts(member.name)
-          return <UserAvatar firstName={firstName} lastName={lastName} email={member.email} avatarUrl={member.avatar_url} />
-        }}
+        renderAvatar={renderAvatar}
         memberPath={(member) => `${spacePath(space, "members")}/${member.id}`}
       />
       {canInvite(household.role) && (

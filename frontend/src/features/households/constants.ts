@@ -69,7 +69,6 @@ const MEMBERS = {
   title: "Miembros",
   detail: "Miembro",
   you: "Vos",
-  pending: "Pendiente de aprobación",
   loadFailed: "No pudimos cargar los miembros.",
   retry: "Reintentar",
 }
@@ -168,6 +167,19 @@ const INVITE_SCREEN = {
   retry: "Reintentar",
 }
 
+const PENDING_MEMBERS = {
+  title: "Por aprobar",
+  verified: "Email verificado",
+  unverified: "Email sin verificar",
+  warning: "Aprobá solo si sabés quién es.",
+  approve: "Aprobar",
+  reject: "Rechazar",
+  approved: "Persona aprobada",
+  rejected: "Solicitud rechazada",
+  failed: "No pudimos hacer el cambio. Probá de nuevo.",
+  ownerOnly: "Solo el Dueño aprueba o rechaza.",
+}
+
 const SPACE_TEXT = {
   switch: "Espacio activo",
   personal: "Personal",
@@ -204,6 +216,7 @@ export {
   MEMBERS,
   memberCount,
   NO_ACCESS,
+  PENDING_MEMBERS,
   ROLE_LABELS,
   SPACE_TEXT,
   TRANSFER_HOUSEHOLD,

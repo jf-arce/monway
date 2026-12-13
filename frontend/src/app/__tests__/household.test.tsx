@@ -149,19 +149,18 @@ test("Configuración del hogar lleva a Hogar", async () => {
   expect(await screen.findByText("Tu rol: Dueño")).toBeInTheDocument()
 })
 
-test("la lista muestra a cada persona con su rol y su estado en texto", async () => {
+test("la lista muestra a cada persona activa con su rol", async () => {
   setup()
   renderAt(`/households/${CASA}/members`)
 
   const list = within(await screen.findByRole("region", { name: "Miembros" })).getByRole("list")
-  const [ana, beto, carla] = within(list).getAllByRole("listitem")
+  const [ana, beto, ...others] = within(list).getAllByRole("listitem")
+  expect(others).toHaveLength(0)
   expect(ana).toHaveTextContent("Ana Paz · Vos")
   expect(ana).toHaveTextContent("ana@example.com")
   expect(ana).toHaveTextContent("Dueño")
   expect(beto).toHaveTextContent("beto@example.com")
   expect(beto).toHaveTextContent("Solo lectura")
-  expect(carla).toHaveTextContent("Carla Gil")
-  expect(carla).toHaveTextContent("Miembro · Pendiente de aprobación")
 })
 
 test("si falla la lista, ofrece Reintentar y la carga de nuevo", async () => {
