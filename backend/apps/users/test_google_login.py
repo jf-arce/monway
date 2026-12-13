@@ -43,8 +43,8 @@ def google(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(GoogleOAuth2Adapter, '_decode_id_token', decode_id_token)
 
 
-def start_login(client: Client) -> str:
-    data = {'provider': 'google', 'process': 'login', 'callback_url': FRONTEND_URL}
+def start_login(client: Client, callback_url: str = FRONTEND_URL) -> str:
+    data = {'provider': 'google', 'process': 'login', 'callback_url': callback_url}
     response = client.post(REDIRECT_URL, data)
     assert response.status_code == 302
     return response['Location']
@@ -107,3 +107,15 @@ def test_lost_state_returns_to_the_login_screen(client: Client) -> None:
 
     assert response.status_code == 302
     assert response['Location'].startswith(f'{FRONTEND_URL}?error=')
+
+
+@pytest.mark.django_db
+def test_google_returns_to_the_invite_the_person_came_from(client: Client) -> None:
+    callback_url = f'{FRONTEND_URL}?next=%2Finvite%2Fabc123'
+    state = parse_qs(urlsplit(start_login(client, callback_url)).query)['state'][0]
+
+    response = client.get(CALLBACK_URL, {'code': 'codigo', 'state': state})
+
+    assert response.status_code == 302
+    assert response['Location'] == callback_url
+    assert client.get(SESSION_URL).status_code == 200

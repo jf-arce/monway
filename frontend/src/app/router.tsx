@@ -18,6 +18,7 @@ import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
 import { PERSONAL, PERSONAL_HOME, householdSpace, paths, spacePath } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
+import { readNext } from "@/features/auth/utils/next-path"
 import { spaceQuery } from "@/features/households/api/households"
 import { ApiError } from "@/lib/api-client"
 import { queryClient } from "@/lib/query-client"
@@ -33,10 +34,10 @@ async function requireSession() {
   return null
 }
 
-async function requireGuest() {
+async function requireGuest({ request }: LoaderFunctionArgs) {
   // Si el servidor no responde, igual se muestra el formulario
   const user = await getCachedSession().catch(() => null)
-  if (user) throw replace(PERSONAL_HOME)
+  if (user) throw replace(readNext(new URL(request.url).searchParams) ?? PERSONAL_HOME)
   return null
 }
 

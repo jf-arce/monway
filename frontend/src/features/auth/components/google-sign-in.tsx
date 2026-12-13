@@ -7,6 +7,7 @@ import { paths } from "@/config/paths"
 import { PROVIDER_REDIRECT_URL } from "@/features/auth/api/allauth-client"
 import { GoogleIcon } from "@/features/auth/components/google-icon"
 import { ERRORS } from "@/features/auth/constants"
+import { withNext } from "@/features/auth/utils/next-path"
 import { getCsrfToken } from "@/lib/csrf"
 
 // El backend vuelve con ?error=<código> si no pudo abrir la sesión
@@ -18,7 +19,7 @@ function useProviderError() {
 }
 
 // Es un formulario y no un fetch porque el navegador tiene que irse a Google
-function GoogleSignIn() {
+function GoogleSignIn({ next }: { next: string | null }) {
   const csrfInput = useRef<HTMLInputElement>(null)
   const error = useProviderError()
 
@@ -31,8 +32,8 @@ function GoogleSignIn() {
     <form method="post" action={PROVIDER_REDIRECT_URL} className="flex flex-col gap-4" onSubmit={addCsrfToken}>
       <input type="hidden" name="provider" value="google" />
       <input type="hidden" name="process" value="login" />
-      {/* Con la sesión ya abierta, el login redirige solo a Inicio */}
-      <input type="hidden" name="callback_url" value={`${window.location.origin}${paths.auth.login}`} />
+      {/* Con la sesión ya abierta, el login redirige solo a Inicio o, si hay `next`, a la invitación */}
+      <input type="hidden" name="callback_url" value={`${window.location.origin}${withNext(paths.auth.login, next)}`} />
       <input type="hidden" name="csrfmiddlewaretoken" ref={csrfInput} />
       <FieldError>{error}</FieldError>
       <Button type="submit" variant="outline" size="lg">

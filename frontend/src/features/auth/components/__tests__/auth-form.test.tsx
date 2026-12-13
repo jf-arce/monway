@@ -128,3 +128,48 @@ test.each([
 
   expect(screen.getByRole("alert")).toHaveTextContent(message)
 })
+
+test("con next válido, ingresar vuelve a la invitación", async () => {
+  const user = userEvent.setup()
+  mockFetch({ [LOGIN]: () => Response.json({ data: {} }) })
+  const router = createMemoryRouter(
+    [
+      { path: "/invite/:token", element: null },
+      { path: PERSONAL_HOME, element: null },
+      { path: "*", Component: AuthForm },
+    ],
+    { initialEntries: ["/auth/login?next=%2Finvite%2Fabc"] },
+  )
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "ana@example.com")
+  await user.type(screen.getByLabelText("Contraseña"), "Secreta123")
+  await user.click(screen.getByRole("button", { name: "Ingresar" }))
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/invite/abc"))
+})
+
+test("con next ajeno, ingresar va a Inicio", async () => {
+  const user = userEvent.setup()
+  mockFetch({ [LOGIN]: () => Response.json({ data: {} }) })
+  const router = renderAt("/auth/login?next=%2F%2Fevil.com")
+
+  await user.type(screen.getByRole("textbox", { name: "Email" }), "ana@example.com")
+  await user.type(screen.getByLabelText("Contraseña"), "Secreta123")
+  await user.click(screen.getByRole("button", { name: "Ingresar" }))
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe(PERSONAL_HOME))
+})
+
+test("el enlace a registrarse conserva el destino y el botón de Google lo manda de vuelta", () => {
+  renderAt("/auth/login?next=%2Finvite%2Fabc")
+
+  expect(screen.getByRole("link", { name: "Registrate" })).toHaveAttribute("href", "/auth/register?next=%2Finvite%2Fabc")
+  expect(document.querySelector<HTMLInputElement>("input[name=callback_url]")?.value).toBe(
+    `${window.location.origin}/auth/login?next=%2Finvite%2Fabc`,
+  )
+})

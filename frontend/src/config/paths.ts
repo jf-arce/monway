@@ -24,6 +24,8 @@ const PERSONAL_HOME = spacePath(PERSONAL, "home")
 
 const NEW_HOUSEHOLD = "/households/new"
 
+const invitePath = (token: string) => `/invite/${token}`
+
 const isSection = (value: string | undefined): value is Section => SECTIONS.some((section) => section === value)
 
 const SPACE_PATH = /^\/(?:personal|households\/[^/]+)\/([^/]+)/
@@ -38,6 +40,7 @@ const paths = {
   personal: "personal",
   household: "households/:householdId",
   newHousehold: "households/new",
+  invite: "invite/:token",
   auth: {
     login: "/auth/login",
     register: "/auth/register",
@@ -52,6 +55,7 @@ export {
   SPACE_SECTIONS,
   householdEditPath,
   householdSpace,
+  invitePath,
   paths,
   spacePath,
   spacePrefix,
