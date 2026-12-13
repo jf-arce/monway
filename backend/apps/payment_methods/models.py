@@ -67,6 +67,24 @@ class CardBrand(models.TextChoices):
     MAESTRO = 'maestro', 'Maestro'
 
 
+class Bank(models.TextChoices):
+    NACION = 'nacion', 'Banco Nación'
+    PROVINCIA = 'provincia', 'Banco Provincia'
+    CIUDAD = 'ciudad', 'Banco Ciudad'
+    GALICIA = 'galicia', 'Galicia'
+    SANTANDER = 'santander', 'Santander'
+    BBVA = 'bbva', 'BBVA'
+    MACRO = 'macro', 'Macro'
+    ICBC = 'icbc', 'ICBC'
+    HSBC = 'hsbc', 'HSBC'
+    ITAU = 'itau', 'Itaú'
+    SUPERVIELLE = 'supervielle', 'Supervielle'
+    PATAGONIA = 'patagonia', 'Banco Patagonia'
+    CREDICOOP = 'credicoop', 'Credicoop'
+    COMAFI = 'comafi', 'Comafi'
+    HIPOTECARIO = 'hipotecario', 'Banco Hipotecario'
+
+
 class PaymentMethod(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(
@@ -78,6 +96,8 @@ class PaymentMethod(models.Model):
     provider = models.CharField(
         'proveedor', max_length=16, blank=True, choices=[*WalletProvider.choices, *CardBrand.choices]
     )
+    # Banco de una cuenta o emisor de una tarjeta. Vacío si la persona no lo eligió.
+    bank = models.CharField('banco', max_length=16, blank=True, choices=Bank)
     last4 = models.CharField('últimos 4 dígitos', max_length=4, blank=True, validators=[last4_validator])
     closing_day = models.PositiveSmallIntegerField('día de cierre', null=True, blank=True)
     due_day = models.PositiveSmallIntegerField('día de vencimiento', null=True, blank=True)
@@ -113,6 +133,10 @@ class PaymentMethod(models.Model):
                 | models.Q(kind='wallet', provider__in=WalletProvider.values)
                 | models.Q(kind='credit_card', provider__in=CardBrand.values),
                 name='payment_method_provider_matches_kind',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(bank='') | models.Q(kind__in=['account', 'credit_card'], bank__in=Bank.values),
+                name='payment_method_bank_only_in_accounts_and_cards',
             ),
             models.CheckConstraint(
                 condition=~models.Q(kind='cash') | models.Q(last4=''),

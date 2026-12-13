@@ -14,6 +14,7 @@ from .models import (
     DAY_RANGE,
     FULL_NUMBER_MESSAGE,
     NAME_MAX_LENGTH,
+    Bank,
     CardBrand,
     PaymentMethod,
     PaymentMethodKind,
@@ -44,6 +45,7 @@ class PaymentMethodOut(Schema):
     kind: PaymentMethodKind
     name: str
     provider: str
+    bank: str
     last4: str
     closing_day: int | None
     due_day: int | None
@@ -57,6 +59,7 @@ class Body(Schema):
 class AccountIn(Body):
     kind: Literal['account']
     name: Name
+    bank: Bank | Literal[''] = ''
     last4: Last4 = ''
 
 
@@ -71,6 +74,7 @@ class CreditCardIn(Body):
     kind: Literal['credit_card']
     name: Name
     provider: CardBrand | Literal[''] = ''
+    bank: Bank | Literal[''] = ''
     last4: Last4 = ''
     closing_day: Day | None = None
     due_day: Day | None = None
@@ -89,6 +93,7 @@ def method_out(method: PaymentMethod) -> PaymentMethodOut:
         kind=PaymentMethodKind(method.kind),
         name=method.name,
         provider=method.provider,
+        bank=method.bank,
         last4=method.last4,
         closing_day=method.closing_day,
         due_day=method.due_day,
@@ -96,18 +101,25 @@ def method_out(method: PaymentMethod) -> PaymentMethodOut:
 
 
 def fields_of(payload: AccountIn | WalletIn | CreditCardIn | CashIn) -> dict[str, str | int | None]:
+    # Lo que no corresponde al tipo se deja vacío, para que editar no arrastre valores viejos.
+    fields: dict[str, str | int | None] = {
+        'name': CASH_NAME, 'provider': '', 'bank': '', 'last4': '', 'closing_day': None, 'due_day': None
+    }
     if isinstance(payload, CashIn):
-        return {'name': CASH_NAME, 'provider': '', 'last4': '', 'closing_day': None, 'due_day': None}
-    if isinstance(payload, CreditCardIn):
-        return {
-            'name': payload.name,
+        return fields
+    fields |= {'name': payload.name, 'last4': payload.last4}
+    if isinstance(payload, AccountIn):
+        fields['bank'] = payload.bank
+    elif isinstance(payload, WalletIn):
+        fields['provider'] = payload.provider
+    else:
+        fields |= {
             'provider': payload.provider,
-            'last4': payload.last4,
+            'bank': payload.bank,
             'closing_day': payload.closing_day,
             'due_day': payload.due_day,
         }
-    provider = payload.provider if isinstance(payload, WalletIn) else ''
-    return {'name': payload.name, 'provider': provider, 'last4': payload.last4, 'closing_day': None, 'due_day': None}
+    return fields
 
 
 @router.get('', response=list[PaymentMethodOut])

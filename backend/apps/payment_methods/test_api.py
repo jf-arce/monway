@@ -60,7 +60,7 @@ def test_creates_and_lists_only_my_methods(logged: Client, ana: User) -> None:
     assert account.json()['name'] == 'Cuenta sueldo'
     assert card.status_code == 201
     assert card.json() | {'id': None} == {
-        'id': None, 'kind': 'credit_card', 'name': 'Visa', 'provider': '', 'last4': '', 'closing_day': 25, 'due_day': 5,
+        'id': None, 'kind': 'credit_card', 'name': 'Visa', 'provider': '', 'bank': '', 'last4': '', 'closing_day': 25, 'due_day': 5,
     }
     assert [m['name'] for m in logged.get(URL).json()] == ['Cuenta sueldo', 'Visa']
 
@@ -192,3 +192,22 @@ def test_editing_can_change_or_clear_the_provider(logged: Client, ana: User) -> 
 
     assert changed.json()['provider'] == 'lemon'
     assert cleared.json()['provider'] == ''
+
+
+@pytest.mark.django_db
+def test_accounts_and_cards_can_pick_a_bank(logged: Client) -> None:
+    account = post(logged, {'kind': 'account', 'name': 'Galicia', 'bank': 'galicia'})
+    card = post(logged, {'kind': 'credit_card', 'name': 'Visa Provincia', 'provider': 'visa', 'bank': 'provincia'})
+
+    assert account.json()['bank'] == 'galicia'
+    assert (card.json()['provider'], card.json()['bank']) == ('visa', 'provincia')
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('payload', [
+    {'kind': 'wallet', 'name': 'MP', 'bank': 'galicia'},
+    {'kind': 'cash', 'bank': 'galicia'},
+    {'kind': 'account', 'name': 'Cuenta', 'bank': 'inexistente'},
+])
+def test_the_bank_only_applies_to_accounts_and_cards(logged: Client, payload: dict[str, object]) -> None:
+    assert post(logged, payload).status_code == 422

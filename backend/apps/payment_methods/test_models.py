@@ -32,6 +32,8 @@ def test_one_cash_per_owner(ana: User) -> None:
     {'kind': 'wallet', 'provider': 'visa'},
     {'kind': 'credit_card', 'provider': 'uala'},
     {'kind': 'account', 'provider': 'uala'},
+    {'kind': 'wallet', 'bank': 'galicia'},
+    {'kind': 'account', 'bank': 'uala'},
 ])
 def test_the_database_rejects_invalid_rows(ana: User, fields: dict[str, object]) -> None:
     with pytest.raises(IntegrityError), transaction.atomic():

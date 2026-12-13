@@ -44,3 +44,21 @@ def test_a_method_that_already_has_a_provider_is_left_alone() -> None:
     migration.assign_known_providers(apps, None)
 
     assert PaymentMethod.objects.get().name == 'Mi Mercado Pago'
+
+
+@pytest.mark.django_db
+def test_existing_accounts_are_matched_to_their_bank() -> None:
+    banks = import_module('apps.payment_methods.migrations.0005_assign_known_banks')
+    ana = User.objects.create_user('ana@example.com')
+    for kind, name in [('account', 'galicia'), ('account', 'Banco Provincia'), ('account', 'Cuenta sueldo'), ('wallet', 'Galicia')]:
+        PaymentMethod.objects.create(owner=ana, kind=kind, name=name)
+
+    banks.assign_known_banks(apps, None)
+
+    found = {(m.kind, m.bank, m.name) for m in PaymentMethod.objects.all()}
+    assert found == {
+        ('account', 'galicia', 'Galicia'),
+        ('account', 'provincia', 'Banco Provincia'),
+        ('account', '', 'Cuenta sueldo'),
+        ('wallet', '', 'Galicia'),
+    }
