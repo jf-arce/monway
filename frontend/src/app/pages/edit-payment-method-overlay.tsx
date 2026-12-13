@@ -10,14 +10,11 @@ import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-meth
 import { PaymentMethodForm } from "@/features/payment-methods/components/payment-method-form"
 import { DELETE_PAYMENT_METHOD, PAYMENT_METHOD_FORM, CREATABLE_KINDS } from "@/features/payment-methods/constants"
 import { usePaymentMethodActions } from "@/features/payment-methods/hooks/use-payment-method-actions"
+import { deleteError } from "@/features/payment-methods/utils/delete-error"
 import { toBody } from "@/features/payment-methods/utils/to-body"
-import { ApiError } from "@/lib/api-client"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
 const BACK = spacePath(PERSONAL, "payment-methods")
-
-const deleteError = (error: unknown) =>
-  error instanceof ApiError && error.status === 409 ? DELETE_PAYMENT_METHOD.inUse : DELETE_PAYMENT_METHOD.failed
 
 function EditPaymentMethodOverlay() {
   const { methodId } = useParams()

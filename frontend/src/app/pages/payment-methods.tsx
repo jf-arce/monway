@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { PERSONAL, spacePath } from "@/config/paths"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { PaymentMethodList } from "@/features/payment-methods/components/payment-method-list"
-import { PAYMENT_METHODS } from "@/features/payment-methods/constants"
+import { DELETE_PAYMENT_METHOD, PAYMENT_METHODS } from "@/features/payment-methods/constants"
 import { usePaymentMethodActions } from "@/features/payment-methods/hooks/use-payment-method-actions"
 
 // Columna angosta como Hogar: en filas más anchas el nombre queda lejos de su acción
@@ -44,6 +44,10 @@ function PaymentMethodsPage() {
         isError={methods.isError}
         onRetry={() => void methods.refetch()}
         editPath={(method) => `${BASE_PATH}/${method.id}`}
+        onDelete={async (method) => {
+          await remove.mutateAsync(method.id)
+          toast.success(DELETE_PAYMENT_METHOD.deleted)
+        }}
         onToggleCash={toggleCash}
         cashBusy={create.isPending || remove.isPending}
       />

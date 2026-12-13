@@ -32,6 +32,8 @@ const PAYMENT_METHODS = {
   cashDescription: "Para lo que pagás en mano.",
   cashSwitch: "Pago en efectivo",
   cashFailed: "No pudimos actualizar el efectivo. Probá de nuevo.",
+  edit: (name: string) => `Editar ${name}`,
+  remove: (name: string) => `Eliminar ${name}`,
   last4: (digits: string) => `Termina en ${digits}`,
   closingDay: (day: number) => `Cierra el ${day}`,
   dueDay: (day: number) => `Vence el ${day}`,

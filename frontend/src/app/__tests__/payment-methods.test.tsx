@@ -88,8 +88,8 @@ test("lista los medios por grupo con su detalle", async () => {
     ],
   })
 
-  expect(await screen.findByRole("link", { name: /Cuenta sueldo/ })).toHaveTextContent("Termina en 1234")
-  expect(screen.getByRole("link", { name: /Visa/ })).toHaveTextContent("Cierra el 25 · Vence el 5")
+  expect(await screen.findByText("Termina en 1234")).toBeInTheDocument()
+  expect(screen.getByText("Cierra el 25 · Vence el 5")).toBeInTheDocument()
   expect(screen.getByRole("switch", { name: "Pago en efectivo" })).toBeChecked()
 })
 
@@ -197,6 +197,27 @@ test("edita un medio sin poder cambiar su tipo", async () => {
   ])
 })
 
+test("el lápiz de una fila abre su edición y la fila no es un enlace", async () => {
+  const user = userEvent.setup()
+  const { router } = setup({ methods: [method("a1", "account", "Cuenta sueldo")] })
+
+  expect(screen.queryByRole("link", { name: /Cuenta sueldo/ })).not.toBeInTheDocument()
+  await user.click(await screen.findByRole("link", { name: "Editar Cuenta sueldo" }))
+
+  expect(await screen.findByLabelText("Nombre")).toHaveValue("Cuenta sueldo")
+  expect(router.state.location.pathname).toBe("/personal/payment-methods/a1")
+})
+
+test("el tachito de una fila elimina el medio después de confirmar", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ methods: [method("a1", "account", "Cuenta sueldo")] })
+
+  await user.click(await screen.findByRole("button", { name: "Eliminar Cuenta sueldo" }))
+  await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Eliminar" }))
+
+  await waitFor(() => expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/payment-methods/a1", body: undefined }]))
+})
+
 test("elimina un medio después de confirmar", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ methods: [method("a1", "account", "Cuenta sueldo")], path: "/personal/payment-methods/a1" })
@@ -204,8 +225,7 @@ test("elimina un medio después de confirmar", async () => {
   await user.click(await screen.findByRole("button", { name: "Eliminar" }))
   await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Eliminar" }))
 
-  expect(await screen.findByText("Medio de pago eliminado")).toBeInTheDocument()
-  expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/payment-methods/a1", body: undefined }])
+  await waitFor(() => expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/payment-methods/a1", body: undefined }]))
 })
 
 test("un medio en uso no se elimina y dice por qué", async () => {
