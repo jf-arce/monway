@@ -13,6 +13,8 @@ import { IncomePage } from "@/app/pages/income"
 import { InviteOverlay } from "@/app/pages/invite-overlay"
 import { InvitePage } from "@/app/pages/invite"
 import { MorePage } from "@/app/pages/more"
+import { EditPaymentMethodOverlay } from "@/app/pages/edit-payment-method-overlay"
+import { NewPaymentMethodOverlay } from "@/app/pages/new-payment-method-overlay"
 import { NotFoundPage } from "@/app/pages/not-found"
 import { PaymentMethodsPage } from "@/app/pages/payment-methods"
 import { RouteErrorPage } from "@/app/pages/route-error"
@@ -89,6 +91,10 @@ const routes: RouteObject[] = [
               {
                 path: "payment-methods",
                 Component: PaymentMethodsPage,
+                children: [
+                  { path: "new", Component: NewPaymentMethodOverlay },
+                  { path: ":methodId", Component: EditPaymentMethodOverlay },
+                ],
               },
             ],
           },

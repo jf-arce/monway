@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query"
-import { render, screen } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
@@ -98,6 +98,144 @@ test("si falla la carga, avisa y deja reintentar", async () => {
 
   expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar tus medios de pago.")
   expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument()
+})
+
+test("agrega una tarjeta con sus días", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup()
+
+  await user.click(await screen.findByRole("link", { name: "Agregar medio" }))
+  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
+  await user.type(screen.getByLabelText("Nombre"), "  Visa ")
+  await user.type(screen.getByLabelText("Últimos 4 dígitos (opcional)"), "4321")
+  await user.type(screen.getByLabelText("Día de cierre (opcional)"), "25")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  expect(await screen.findByText("Medio de pago agregado")).toBeInTheDocument()
+  expect(calls).toEqual([
+    {
+      method: "POST",
+      url: "/api/personal/payment-methods",
+      body: { kind: "credit_card", name: "Visa", last4: "4321", closing_day: 25, due_day: null },
+    },
+  ])
+})
+
+test("una cuenta no manda días y explica qué hacer con la débito", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  expect(await screen.findByText("¿Tenés tarjeta de débito? Usá la cuenta de la que sale la plata.")).toBeInTheDocument()
+  await user.type(screen.getByLabelText("Nombre"), "Cuenta sueldo")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({ kind: "account", name: "Cuenta sueldo", last4: "" })
+})
+
+test.each([
+  ["4111 1111 1111 1111", "No escribas el número completo. Alcanza con el nombre y los últimos 4 dígitos."],
+  ["", "Escribí el nombre."],
+])("el nombre %j no se manda", async (name, message) => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  const input = await screen.findByLabelText("Nombre")
+  if (name) await user.type(input, name)
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  expect(await screen.findByText(message)).toBeInTheDocument()
+  expect(calls).toEqual([])
+})
+
+test("los últimos 4 dígitos y los días se validan", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
+  await user.type(screen.getByLabelText("Nombre"), "Visa")
+  await user.type(screen.getByLabelText("Últimos 4 dígitos (opcional)"), "12")
+  await user.type(screen.getByLabelText("Día de vencimiento (opcional)"), "40")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  expect(await screen.findByText("Escribí 4 dígitos.")).toBeInTheDocument()
+  expect(screen.getByText("Escribí un día del 1 al 31.")).toBeInTheDocument()
+  expect(calls).toEqual([])
+})
+
+test("si el servidor rechaza el medio, lo explica y conserva lo escrito", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/payment-methods/new", write: () => new Response("{}", { status: 422 }) })
+
+  await user.type(await screen.findByLabelText("Nombre"), "Cuenta")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  expect(await screen.findByText("No pudimos guardar el medio de pago. Revisá los datos y probá de nuevo.")).toBeInTheDocument()
+  expect(screen.getByLabelText("Nombre")).toHaveValue("Cuenta")
+})
+
+test("edita un medio sin poder cambiar su tipo", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({
+    methods: [method("c1", "credit_card", "Visa", { closing_day: 25 })],
+    path: "/personal/payment-methods/c1",
+  })
+
+  const name = await screen.findByLabelText("Nombre")
+  expect(screen.queryByRole("tab")).not.toBeInTheDocument()
+  await user.clear(name)
+  await user.type(name, "Visa Gold")
+  await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
+
+  expect(await screen.findByText("Cambios guardados")).toBeInTheDocument()
+  expect(calls).toEqual([
+    {
+      method: "PATCH",
+      url: "/api/personal/payment-methods/c1",
+      body: { kind: "credit_card", name: "Visa Gold", last4: "", closing_day: 25, due_day: null },
+    },
+  ])
+})
+
+test("elimina un medio después de confirmar", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ methods: [method("a1", "account", "Cuenta sueldo")], path: "/personal/payment-methods/a1" })
+
+  await user.click(await screen.findByRole("button", { name: "Eliminar" }))
+  await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Eliminar" }))
+
+  expect(await screen.findByText("Medio de pago eliminado")).toBeInTheDocument()
+  expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/payment-methods/a1", body: undefined }])
+})
+
+test("un medio en uso no se elimina y dice por qué", async () => {
+  const user = userEvent.setup()
+  setup({
+    methods: [method("a1", "account", "Cuenta sueldo")],
+    path: "/personal/payment-methods/a1",
+    write: () => new Response("{}", { status: 409 }),
+  })
+
+  await user.click(await screen.findByRole("button", { name: "Eliminar" }))
+  await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Eliminar" }))
+
+  expect(await within(screen.getByRole("alertdialog")).findByRole("alert")).toHaveTextContent("Lo usan gastos o ingresos")
+})
+
+test("el efectivo se prende y se apaga desde su fila", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ methods: [method("k1", "cash", "Efectivo")] })
+
+  await user.click(await screen.findByRole("switch", { name: "Pago en efectivo" }))
+
+  expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/payment-methods/k1", body: undefined }])
+})
+
+test("un id que no existe vuelve a la lista", async () => {
+  const { router } = setup({ path: "/personal/payment-methods/nope" })
+
+  expect(await screen.findByText("Todavía no cargaste medios de pago")).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/personal/payment-methods")
 })
 
 test("bajo un hogar redirige a los medios de Personal", async () => {
