@@ -1,17 +1,19 @@
 from collections import defaultdict
+from typing import Literal
 from uuid import UUID
 
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
-from django.http import HttpRequest
+from django.http import Http404, HttpRequest
 from ninja import Router, Schema
+from ninja.errors import HttpError
 from pydantic import UUID4
 
 from apps.users.api import google_avatar_url
 from apps.users.models import User
 
 from .models import HouseholdMember, MemberStatus, Role
-from .permissions import ROLE_RANK, space_of
+from .permissions import ROLE_RANK, Space, require_role, space_of
 
 router = Router()
 
@@ -48,6 +50,19 @@ def member_out(
     )
 
 
+def members_out(members: list[HouseholdMember], viewer: User) -> list[MemberOut]:
+    # Dos consultas para todos, en lugar de una por miembro.
+    user_ids = [m.user_id for m in members]
+    google_accounts: dict[UUID, list[SocialAccount]] = defaultdict(list)
+    for account in SocialAccount.objects.filter(user_id__in=user_ids, provider='google'):
+        google_accounts[account.user_id].append(account)
+    verified_emails = {
+        (address.user_id, address.email.lower())
+        for address in EmailAddress.objects.filter(user_id__in=user_ids, verified=True)
+    }
+    return [member_out(m, viewer, google_accounts, verified_emails) for m in members]
+
+
 @router.get('', response=list[MemberOut])
 def list_members(request: HttpRequest) -> list[MemberOut]:
     space = space_of(request)
@@ -58,14 +73,33 @@ def list_members(request: HttpRequest) -> list[MemberOut]:
     if not can_see_pending:
         members = members.filter(status=MemberStatus.ACTIVE)
     ordered = sorted(members, key=lambda m: (-ROLE_RANK[Role(m.role)], m.joined_at))
+    return members_out(ordered, space.user)
 
-    # Dos consultas para todos, en lugar de una por miembro.
-    user_ids = [m.user_id for m in ordered]
-    google_accounts: dict[UUID, list[SocialAccount]] = defaultdict(list)
-    for account in SocialAccount.objects.filter(user_id__in=user_ids, provider='google'):
-        google_accounts[account.user_id].append(account)
-    verified_emails = {
-        (address.user_id, address.email.lower())
-        for address in EmailAddress.objects.filter(user_id__in=user_ids, verified=True)
-    }
-    return [member_out(m, space.user, google_accounts, verified_emails) for m in ordered]
+
+class RoleIn(Schema):
+    # El rol Dueño solo se mueve con la transferencia
+    role: Literal[Role.ADMIN, Role.MEMBER, Role.VIEWER]
+
+
+def find_member(space: Space, member_id: UUID) -> HouseholdMember:
+    household = space.household
+    assert household is not None  # HouseholdAuth siempre deja el hogar
+    member = household.members.select_related('user').filter(id=member_id).first()
+    if member is None:
+        raise Http404
+    return member
+
+
+@router.patch('/{uuid:member_id}', response=MemberOut)
+def change_role(request: HttpRequest, member_id: UUID, payload: RoleIn) -> MemberOut:
+    space = space_of(request)
+    require_role(space, Role.OWNER)
+    member = find_member(space, member_id)
+    if member.role == Role.OWNER:
+        raise HttpError(409, 'El Dueño no puede cambiar su rol. Transferí el hogar a un Administrador.')
+    if member.status == MemberStatus.PENDING:
+        raise HttpError(409, 'Primero hay que aprobar a la persona.')
+    if member.role != payload.role:
+        member.role = payload.role
+        member.save(update_fields=['role'])
+    return members_out([member], space.user)[0]

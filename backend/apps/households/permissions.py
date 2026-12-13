@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from uuid import UUID
 
 from django.db.models import Model, QuerySet
 from django.http import Http404, HttpRequest
@@ -18,6 +19,7 @@ class Space:
     user: User
     household: Household | None = None
     role: Role | None = None
+    member_id: UUID | None = None
 
 
 class PersonalAuth(SessionAuth):
@@ -42,7 +44,7 @@ class HouseholdAuth(SessionAuth):
         )
         if member is None:
             raise Http404
-        return Space(user=user, household=member.household, role=Role(member.role))
+        return Space(user=user, household=member.household, role=Role(member.role), member_id=member.id)
 
 
 def space_of(request: HttpRequest) -> Space:
