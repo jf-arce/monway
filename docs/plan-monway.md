@@ -88,14 +88,19 @@ Primero es para uso propio, pero está preparada para sumar a la familia.
 | Cargar gastos | Sí | Sí | Sí | No |
 | Editar o borrar los propios | Sí | Sí | Sí | No |
 | Editar o borrar los de otros | Sí | Sí | No | No |
-| Invitar personas | Sí | Sí | No | No |
-| Aprobar el ingreso de un invitado | Sí | No | No | No |
+| Editar nombre y color del hogar | Sí | Sí | No | No |
+| Invitar como Miembro o Solo lectura | Sí | Sí | No | No |
+| Invitar como Administrador | Sí | No | No | No |
+| Ver pendientes e invitaciones abiertas, y anular una invitación | Sí | Sí | No | No |
+| Aprobar o rechazar el ingreso de un invitado | Sí | No | No | No |
 | Cambiar roles | Sí | No | No | No |
 | Quitar miembros | Sí | No | No | No |
-| Eliminar el hogar | Sí | No | No | No |
+| Salir del hogar | No (antes transfiere) | Sí | Sí | Sí |
+| Transferir o eliminar el hogar | Sí | No | No | No |
 
-- El rol **Dueño es único**: lo tiene quien creó el hogar.
-- **Invitaciones:** por correo, enlace o QR. Vencen a las 48 horas, se usan una sola vez y las aprueba el dueño. Quien acepta queda "pendiente de aprobación" y el dueño lo ve en Inicio y en Hogar con **Aprobar / Rechazar**. El rol inicial es Miembro y se puede cambiar.
+- El rol **Dueño es único**: lo tiene quien creó el hogar, hasta que lo transfiere. La transferencia es inmediata: el Administrador elegido pasa a Dueño y el anterior queda como Administrador. El Dueño no puede salir ni cambiarse el rol; si está solo, puede eliminar el hogar. Eliminar es definitivo (revisarlo en el Hito 5, cuando haya gastos compartidos).
+- **Invitaciones:** por enlace o QR (el correo se suma cuando haya proveedor de correo). Vencen a las 48 horas para aceptar, se usan una sola vez y las aprueba siempre el Dueño. Quien acepta queda "pendiente de aprobación" y el Dueño lo ve en Hogar con **Aprobar / Rechazar** (el aviso en Inicio queda para el Hito 8). El rol lo elige quien invita, dentro de lo que su rol permite, y se puede cambiar después. Un pendiente no vence.
+- **Salir o ser quitado** borra la membresía, sin historial. Cuando existan los gastos, "quién pagó" tiene que apuntar al usuario y no a la membresía.
 - **Idea a evaluar:** un rol "Hijo" con supervisión.
 
 ---
@@ -398,7 +403,8 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | `home`, `expenses`, `transactions`, `more` | Sí | Sí |
 | `income` (con `invoices` y `monotributo`) | Sí | Redirige a Personal |
 | `payment-methods` | Sí | Redirige a Personal |
-| `members`, `members/invite`, `members/:memberId` | No existe | Sí |
+| `members`, `members/invite`, `members/:memberId`, `members/transfer`, `members/delete`, `edit` | No existe | Sí |
+| `/invite/:token` (fuera de los espacios, sin sesión obligatoria) | Sí | Sí |
 
 `/` y `/personal` van a `/personal/home`. Fuera de los espacios quedan `/auth/*`, `/settings` y `/onboarding`. Al cambiar de espacio se conserva solo la sección, porque los ids no existen en el otro espacio.
 
@@ -689,7 +695,7 @@ Borrador listo para pasar a modelos de Django. Los nombres son lógicos: Django 
 | `profiles` (usuario) | `id` (modelo de usuario propio de Django, con `email` único), `name`, `email`, `fiscal_status` (`monotributo`, `dependencia`, `ri`, `none`…), `base_currency`, `onboarding` (jsonb: pasos hechos, salteados) |
 | `households` | `name`, `color` (`#RRGGBB`). Sin `owner_id`: el dueño es el miembro con rol `owner`. La foto se suma cuando exista la subida a R2 |
 | `household_members` | `household_id`, `user_id`, `role` (`owner`, `admin`, `member`, `viewer`), `status` (`pending`, `active`), `joined_at`. Único por hogar y usuario (se puede estar en varios hogares) y un solo `owner` por hogar |
-| `household_invites` | `household_id`, `channel` (`email`, `link`, `qr`), `email`, `token_hash`, `role`, `expires_at` (+48 h), `used_at`, `status` (`open`, `accepted`, `approved`, `rejected`, `expired`) |
+| `household_invites` | `household_id`, `role` (nunca `owner`), `token_hash` (único), `created_by`, `used_by`, `created_at`, `expires_at` (+48 h), `used_at`. Sin `status`, que repetiría lo que ya dicen las fechas y el miembro, ni `channel`, porque el enlace y el QR son la misma invitación. `channel` y `email` se suman con el proveedor de correo |
 
 ### Medios y categorías
 
@@ -817,7 +823,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Listo cuando:** se crea una cuenta, se entra, se cambia de espacio y la navegación cambia según el espacio, con las reglas de acceso verificadas.
 
 ### Hito 3 · Hogar (1 semana)
-- Editar el nombre y el color del hogar (Dueño y administradores); invitar (correo, enlace, QR), aceptar, aprobar o rechazar, roles, quitar miembros.
+- Editar el nombre y el color del hogar (Dueño y administradores); invitar (enlace y QR; el correo queda para cuando haya proveedor), aceptar, aprobar o rechazar, roles, quitar miembros, salir, transferir y eliminar el hogar. Hecho.
 - Pantallas: **Hogar**, **Invitar**, **Miembro del hogar**.
 - **Listo cuando:** dos usuarios de prueba arman un hogar y cada rol puede (o no puede) hacer lo que dice la tabla del apartado 2.
 

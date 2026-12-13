@@ -64,6 +64,12 @@ El navegador manda un formulario (no un `fetch`, porque se va a Google) a `/_all
 
 Para activarlo hay que crear en Google Cloud Console un ID de cliente OAuth de tipo "Aplicación web", con la URI de redirección `http://localhost:5173/accounts/google/login/callback/`, y cargar `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en `backend/.env`.
 
+## Volver a una invitación
+
+La pantalla `/invite/:token` es pública: muestra la invitación (hogar, rol y nombre de pila de quien invita) y ofrece **Iniciar sesión** o **Crear cuenta**. Los dos llevan `?next=/invite/<token>`, y después de ingresar, registrarse o volver de Google la app va ahí en lugar de a Inicio (`features/auth/utils/next-path.ts`). `next` solo se acepta si es exactamente `/invite/<token>`: cualquier otro valor se ignora, para que no sirva de redirección a otro sitio. Se conserva al pasar de ingreso a registro y viaja dentro del `callback_url` de Google. El backend no interviene: `callback_url` ya vuelve tal cual (`test_google_login.py`).
+
+`GET /api/invites/{token}` es público a propósito y por eso devuelve lo mínimo: nombre y color del hogar, rol, nombre de pila de quien invita, vencimiento y estado para quien mira. Nunca emails, apellidos ni cantidades. Quien ya es miembro recibe además el id del hogar. `POST /api/invites/{token}/accept` pide sesión y CSRF.
+
 ## Errores del servidor
 
 allauth responde con `{ code, param, message }`. `frontend/src/features/auth/utils/show-server-errors.ts` muestra cada error en el campo que indica `param`, o arriba del botón si no hay campo.
@@ -92,7 +98,7 @@ Antes de que se registre alguien de afuera:
 
 - Enviar correos de verdad: elegir proveedor (hoy `MAILERS` escribe en la consola). Lo necesitan los dos puntos siguientes.
 - Recuperar contraseña: el botón está, no hace nada.
-- Verificación del email (`ACCOUNT_EMAIL_VERIFICATION = 'none'`).
+- Verificación del email (`ACCOUNT_EMAIL_VERIFICATION = 'none'`). Es el bloque siguiente, antes de abrir la app a gente de afuera. Mientras tanto, aprobar a alguien en un hogar depende de que el Dueño lo reconozca: la pantalla muestra si el email está verificado (solo lo está quien entró con Google) y avisa "Aprobá solo si sabés quién es".
 - Términos y privacidad, en los pendientes de [architecture.md](architecture.md#pendientes).
 
 Al publicar:
