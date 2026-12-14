@@ -107,7 +107,7 @@ test("agrega una tarjeta con sus días", async () => {
   const { calls } = setup()
 
   await user.click(await screen.findByRole("link", { name: "Agregar medio" }))
-  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
+  await user.click(await screen.findByRole("tab", { name: "Crédito" }))
   await user.click(screen.getByRole("combobox", { name: "Marca de la tarjeta" }))
   await user.click(await screen.findByRole("option", { name: "Visa" }))
   await user.type(screen.getByLabelText("Últimos 4 dígitos (opcional)"), "4321")
@@ -125,11 +125,11 @@ test("agrega una tarjeta con sus días", async () => {
   ])
 })
 
-test("una cuenta no manda días y explica qué hacer con la débito", async () => {
+test("una cuenta no manda días y explica para qué sirve", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
-  expect(await screen.findByText("¿Tenés tarjeta de débito? Usá la cuenta de la que sale la plata.")).toBeInTheDocument()
+  expect(await screen.findByText("Caja de ahorro o cuenta corriente. Sirve para gastos con débito o transferencia.")).toBeInTheDocument()
   await user.type(screen.getByLabelText("Nombre"), "Cuenta sueldo")
   await user.click(screen.getByRole("button", { name: "Agregar" }))
 
@@ -376,7 +376,7 @@ test("una tarjeta compone el nombre con la marca y el banco, y se puede cambiar"
   const user = userEvent.setup()
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
-  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
+  await user.click(await screen.findByRole("tab", { name: "Crédito" }))
   await user.click(screen.getByRole("combobox", { name: "Marca de la tarjeta" }))
   await user.click(await screen.findByRole("option", { name: "Visa" }))
   await user.click(screen.getByRole("combobox", { name: "Banco emisor (opcional): Sin banco" }))
@@ -435,10 +435,22 @@ test("la marca de la tarjeta es obligatoria", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
-  await user.click(await screen.findByRole("tab", { name: "Tarjeta" }))
+  await user.click(await screen.findByRole("tab", { name: "Crédito" }))
   await user.type(screen.getByLabelText("Nombre"), "Mi tarjeta")
   await user.click(screen.getByRole("button", { name: "Agregar" }))
 
   expect(await screen.findByText("Elegí una opción o Otra.")).toBeInTheDocument()
   expect(calls).toEqual([])
+})
+
+test("la ayuda debajo de las pestañas cambia con el tipo", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/payment-methods/new" })
+
+  expect(await screen.findByText(/Caja de ahorro o cuenta corriente/)).toBeInTheDocument()
+  await user.click(screen.getByRole("tab", { name: "Crédito" }))
+  expect(screen.getByText(/resumen de la tarjeta/)).toBeInTheDocument()
+  expect(screen.queryByText(/Caja de ahorro/)).not.toBeInTheDocument()
+  await user.click(screen.getByRole("tab", { name: "Billetera" }))
+  expect(screen.getByText(/Mercado Pago, Ualá/)).toBeInTheDocument()
 })

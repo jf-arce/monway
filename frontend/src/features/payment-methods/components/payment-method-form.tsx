@@ -4,7 +4,7 @@ import { useRef } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { OverlayFooter } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ProviderCombobox } from "@/features/payment-methods/components/provider-combobox"
@@ -111,6 +111,11 @@ function PaymentMethodForm({
           </TabsList>
         </Tabs>
       )}
+      {canChooseKind && (
+        <p id="payment-method-kind-help" className="-mt-2 text-sm text-muted-foreground">
+          {PAYMENT_METHOD_FORM.kindHelp[kind]}
+        </p>
+      )}
       {kind === "wallet" && (
         <Field>
           <FieldLabel htmlFor="payment-method-provider">{PAYMENT_METHOD_FORM.provider.wallet}</FieldLabel>
@@ -172,12 +177,9 @@ function PaymentMethodForm({
           maxLength={PAYMENT_METHOD_NAME_MAX_LENGTH}
           placeholder={PAYMENT_METHOD_FORM.namePlaceholder[kind]}
           aria-invalid={errors.name ? true : undefined}
-          aria-describedby={errors.name ? "payment-method-name-error" : kind === "account" ? "payment-method-help" : undefined}
+          aria-describedby={errors.name ? "payment-method-name-error" : undefined}
           {...register("name")}
         />
-        {kind === "account" && !errors.name && (
-          <FieldDescription id="payment-method-help">{PAYMENT_METHOD_FORM.accountHelp}</FieldDescription>
-        )}
         <FieldError id="payment-method-name-error" errors={[errors.name]} />
       </Field>
       )}

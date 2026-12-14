@@ -16,7 +16,7 @@ const KIND_ORDER = ["account", "credit_card", "wallet", "cash"] as const satisfi
 
 const KIND_LABELS: Record<PaymentMethodKind, { group: string; tab: string; one: string }> = {
   account: { group: "Cuentas", tab: "Cuenta", one: "Cuenta" },
-  credit_card: { group: "Tarjetas de crédito", tab: "Tarjeta", one: "Tarjeta de crédito" },
+  credit_card: { group: "Tarjetas de crédito", tab: "Crédito", one: "Tarjeta de crédito" },
   wallet: { group: "Billeteras", tab: "Billetera", one: "Billetera" },
   cash: { group: "Efectivo", tab: "Efectivo", one: "Efectivo" },
 }
@@ -63,7 +63,12 @@ const PAYMENT_METHOD_FORM = {
   dayInvalid: `Elegí un día del 1 al ${MONTH_DAY_MAX}.`,
   noDay: "Sin definir",
   dayOfMonth: (day: number) => `Día ${day}`,
-  accountHelp: "¿Tenés tarjeta de débito? Usá la cuenta de la que sale la plata.",
+  kindHelp: {
+    account: "Caja de ahorro o cuenta corriente. Sirve para gastos con débito o transferencia.",
+    credit_card: "Para gastos que pagás después, en el resumen de la tarjeta.",
+    wallet: "Mercado Pago, Ualá y otras billeteras o apps de pago.",
+    cash: "",
+  } satisfies Record<PaymentMethodKind, string>,
   submitNew: "Agregar",
   submitEdit: "Guardar cambios",
   cancel: "Cancelar",
