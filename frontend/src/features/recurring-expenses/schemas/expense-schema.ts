@@ -1,5 +1,6 @@
 import { z } from "zod"
-import { EXPENSE_FORM, EXPENSE_NAME_MAX_LENGTH, FREQUENCIES } from "@/features/recurring-expenses/constants"
+import { EXPENSE_FORM, EXPENSE_NAME_MAX_LENGTH } from "@/features/recurring-expenses/constants"
+import { FREQUENCIES } from "@/lib/frequency"
 import { parseAmount } from "@/lib/money"
 
 // Los campos van como texto porque así los escribe la persona; `toBody` los convierte

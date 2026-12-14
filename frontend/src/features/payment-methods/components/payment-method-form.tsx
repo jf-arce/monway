@@ -21,6 +21,8 @@ import { optionsFor } from "@/features/payment-methods/utils/provider-options"
 import { paymentMethodSchema, type PaymentMethodValues } from "@/features/payment-methods/schemas/payment-method-schema"
 import { ApiError } from "@/lib/api-client"
 
+type CreatableKind = (typeof CREATABLE_KINDS)[number]
+
 const EMPTY_VALUES: PaymentMethodValues = { kind: "account", provider: "", bank: "", name: "", last4: "", closing_day: "", due_day: "" }
 
 type PaymentMethodFormProps = {
@@ -29,6 +31,8 @@ type PaymentMethodFormProps = {
   initialValues?: PaymentMethodValues
   // El tipo no cambia después del alta: al editar no se ofrece elegirlo
   canChooseKind?: boolean
+  // Tipos que se ofrecen al elegir; por defecto, todos los que se pueden agregar
+  kinds?: readonly CreatableKind[]
   submitLabel?: string
 }
 
@@ -44,6 +48,7 @@ function PaymentMethodForm({
   onCancel,
   initialValues = EMPTY_VALUES,
   canChooseKind = false,
+  kinds = CREATABLE_KINDS,
   submitLabel = PAYMENT_METHOD_FORM.submitNew,
 }: PaymentMethodFormProps) {
   const {
@@ -96,7 +101,7 @@ function PaymentMethodForm({
         <Tabs
           value={kind}
           onValueChange={(next) => {
-            const chosen = CREATABLE_KINDS.find((candidate) => candidate === next)
+            const chosen = kinds.find((candidate) => candidate === next)
             if (chosen) {
               setValue("kind", chosen)
               setValue("provider", "")
@@ -106,7 +111,7 @@ function PaymentMethodForm({
           }}
         >
           <TabsList aria-label={PAYMENT_METHOD_FORM.kind} className="w-full">
-            {CREATABLE_KINDS.map((option) => (
+            {kinds.map((option) => (
               <TabsTrigger key={option} value={option}>
                 {KIND_LABELS[option].tab}
               </TabsTrigger>

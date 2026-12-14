@@ -2,24 +2,21 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { type ReactNode, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { CategoryIcon } from "@/components/category-icon"
+import { CurrencySelect } from "@/components/currency-select"
 import { DatePicker } from "@/components/date-picker"
 import { MoneyInput } from "@/components/money-input"
 import { OverlayFooter } from "@/components/overlay"
+import { type MethodOption, PaymentMethodSelect, type RenderAddMethod } from "@/components/payment-method-select"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import {
-  CURRENCY_LABELS,
-  EXPENSE_FORM,
-  EXPENSE_NAME_MAX_LENGTH,
-  FREQUENCIES,
-  FREQUENCY_LABELS,
-} from "@/features/recurring-expenses/constants"
+import { EXPENSE_FORM, EXPENSE_NAME_MAX_LENGTH } from "@/features/recurring-expenses/constants"
 import { expenseSchema, type ExpenseValues } from "@/features/recurring-expenses/schemas/expense-schema"
 import { ApiError } from "@/lib/api-client"
+import { FREQUENCIES, FREQUENCY_LABELS } from "@/lib/frequency"
 
 const EMPTY_VALUES: ExpenseValues = {
   name: "",
@@ -33,22 +30,13 @@ const EMPTY_VALUES: ExpenseValues = {
   is_auto_debit: false,
 }
 
-// Alcanza con estos datos de un medio: la lista llega de afuera porque una feature no importa de otra
-type MethodOption = { id: string; name: string; kind: string }
 type CategoryOption = { id: string; name: string; icon: string }
-
-type AddMethodSlot = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  // Al guardar el medio nuevo queda elegido en el gasto
-  onCreated: (id: string) => void
-}
 
 type ExpenseFormProps = {
   categories: readonly CategoryOption[]
   methods: readonly MethodOption[]
   // El alta de un medio se abre encima de este diálogo, sin salir de él: así no se pierde lo escrito
-  renderAddMethod: (slot: AddMethodSlot) => ReactNode
+  renderAddMethod: RenderAddMethod
   onSubmit: (values: ExpenseValues) => void | Promise<void>
   onCancel: () => void
   initialValues?: Partial<ExpenseValues>
@@ -56,14 +44,8 @@ type ExpenseFormProps = {
   extraAction?: ReactNode
 }
 
-const CURRENCIES = [
-  { value: "ARS", label: CURRENCY_LABELS.ARS },
-  { value: "USD", label: CURRENCY_LABELS.USD },
-] as const
-
 const FREQUENCY_ITEMS = FREQUENCIES.map((value) => ({ value, label: FREQUENCY_LABELS[value] }))
 
-const ADD_METHOD = "__add__"
 const CASH = "cash"
 
 function ExpenseForm({
@@ -93,11 +75,6 @@ function ExpenseForm({
   const canAutoDebit = method !== undefined && method.kind !== CASH
 
   const categoryItems = categories.map((category) => ({ value: category.id, label: category.name }))
-  const methodItems = [
-    { value: "", label: EXPENSE_FORM.noPaymentMethod },
-    ...methods.map((option) => ({ value: option.id, label: option.name })),
-    { value: ADD_METHOD, label: EXPENSE_FORM.addPaymentMethod },
-  ]
 
   async function submit(values: ExpenseValues) {
     try {
@@ -185,25 +162,7 @@ function ExpenseForm({
             </Field>
             <Field className="w-32">
               <FieldLabel htmlFor="expense-currency">{EXPENSE_FORM.currency}</FieldLabel>
-              <Select
-                items={CURRENCIES}
-                value={currency}
-                onValueChange={(next) => {
-                  const chosen = CURRENCIES.find((option) => option.value === next)
-                  if (chosen) setValue("currency", chosen.value)
-                }}
-              >
-                <SelectTrigger id="expense-currency">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CURRENCIES.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <CurrencySelect id="expense-currency" value={currency} onChange={(next) => setValue("currency", next)} />
             </Field>
           </div>
         ) : (
@@ -248,31 +207,19 @@ function ExpenseForm({
 
         <Field>
           <FieldLabel htmlFor="expense-method">{EXPENSE_FORM.paymentMethod}</FieldLabel>
-          <Select
-            items={methodItems}
+          <PaymentMethodSelect
+            id="expense-method"
+            methods={methods}
             value={methodId}
-            onValueChange={(next) => {
-              if (next === null) return
-              if (next === ADD_METHOD) {
-                setAdding(true)
-                return
-              }
+            noneLabel={EXPENSE_FORM.noPaymentMethod}
+            addLabel={EXPENSE_FORM.addPaymentMethod}
+            onAdd={() => setAdding(true)}
+            onChange={(next) => {
               setValue("payment_method_id", next)
               // El débito automático no existe con efectivo ni sin medio
               if (methods.find((option) => option.id === next)?.kind === CASH || next === "") setValue("is_auto_debit", false)
             }}
-          >
-            <SelectTrigger id="expense-method">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {methodItems.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         </Field>
 
         {canAutoDebit && (
@@ -311,4 +258,4 @@ function ExpenseForm({
 }
 
 export { ExpenseForm }
-export type { AddMethodSlot, CategoryOption, MethodOption }
+export type { CategoryOption }

@@ -2,6 +2,8 @@ type Currency = "ARS" | "USD"
 
 const SYMBOLS: Record<Currency, string> = { ARS: "$", USD: "US$" }
 
+const CURRENCY_LABELS: Record<Currency, string> = { ARS: "Pesos", USD: "Dólares" }
+
 // Los importes viajan en centavos enteros; acá se convierten de y a lo que escribe la persona
 const MAX_CENTS = 10 ** 14
 
@@ -47,5 +49,5 @@ function amountToText(cents: number): string {
   return formatAmount(cents).replace(/^\$\s/, "")
 }
 
-export { amountToText, formatAmount, MAX_CENTS, parseAmount, SYMBOLS }
+export { amountToText, CURRENCY_LABELS, formatAmount, MAX_CENTS, parseAmount, SYMBOLS }
 export type { Currency }

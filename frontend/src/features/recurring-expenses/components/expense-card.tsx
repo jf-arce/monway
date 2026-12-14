@@ -1,9 +1,10 @@
 import { Link } from "react-router"
 import { CategoryIcon } from "@/components/category-icon"
 import { IconTile } from "@/components/reui/icon-tile"
-import { EXPENSES, FREQUENCY_LABELS } from "@/features/recurring-expenses/constants"
+import { EXPENSES } from "@/features/recurring-expenses/constants"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
-import { formatDueDate } from "@/features/recurring-expenses/utils/format-due-date"
+import { formatDueDate } from "@/lib/format-due-date"
+import { FREQUENCY_LABELS } from "@/lib/frequency"
 import { formatAmount } from "@/lib/money"
 
 type ExpenseCardProps = {

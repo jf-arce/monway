@@ -1,15 +1,3 @@
-import type { Frequency } from "@/features/recurring-expenses/api/recurring-expenses"
-
-const FREQUENCY_LABELS: Record<Frequency, string> = {
-  weekly: "Semanal",
-  biweekly: "Quincenal",
-  monthly: "Mensual",
-  bimonthly: "Bimestral",
-  quarterly: "Trimestral",
-  semiannual: "Semestral",
-  annual: "Anual",
-}
-
 // Atajos para cargar lo más común: abren el diálogo con el nombre y la categoría puestos
 const SUGGESTIONS = [
   { name: "Alquiler", category: "vivienda" },
@@ -43,18 +31,6 @@ const EXPENSES = {
 }
 
 const EXPENSE_NAME_MAX_LENGTH = 60
-
-const FREQUENCIES = [
-  "weekly",
-  "biweekly",
-  "monthly",
-  "bimonthly",
-  "quarterly",
-  "semiannual",
-  "annual",
-] as const satisfies readonly Frequency[]
-
-const CURRENCY_LABELS = { ARS: "Pesos", USD: "Dólares" } as const
 
 const EXPENSE_FORM = {
   newTitle: "Agregar gasto",
@@ -103,12 +79,9 @@ const DELETE_EXPENSE = {
 }
 
 export {
-  CURRENCY_LABELS,
   DELETE_EXPENSE,
   EXPENSE_FORM,
   EXPENSE_NAME_MAX_LENGTH,
   EXPENSES,
-  FREQUENCIES,
-  FREQUENCY_LABELS,
   SUGGESTIONS,
 }
