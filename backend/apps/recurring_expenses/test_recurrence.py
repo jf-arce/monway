@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from .recurrence import Frequency, next_due_on
+from .recurrence import Frequency, anchor_for_day, next_due_on
 
 F = Frequency
 
@@ -46,3 +46,18 @@ def test_leap_years() -> None:
 def test_the_year_rolls_over() -> None:
     assert next_due_on(date(2026, 11, 30), F.BIMONTHLY, date(2026, 12, 1)) == date(2027, 1, 30)
     assert next_due_on(date(2026, 12, 31), F.MONTHLY, date(2027, 1, 1)) == date(2027, 1, 31)
+
+
+@pytest.mark.parametrize(('day', 'today', 'expected'), [
+    (20, date(2026, 5, 10), date(2026, 5, 20)),
+    (5, date(2026, 5, 10), date(2026, 5, 5)),
+    (31, date(2026, 5, 10), date(2026, 5, 31)),
+    (31, date(2026, 6, 10), date(2026, 5, 31)),
+    (31, date(2026, 2, 10), date(2026, 1, 31)),
+    (31, date(2026, 1, 15), date(2026, 1, 31)),
+    (30, date(2026, 3, 1), date(2026, 3, 30)),
+    (29, date(2025, 2, 10), date(2025, 1, 29)),
+    (29, date(2024, 2, 10), date(2024, 2, 29)),
+])
+def test_anchor_for_day_keeps_the_exact_day(day: int, today: date, expected: date) -> None:
+    assert anchor_for_day(day, today) == expected

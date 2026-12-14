@@ -52,3 +52,12 @@ def next_due_on(starts_on: date, frequency: Frequency, today: date) -> date:
     while (due := due_date(starts_on, frequency, period)) < today:
         period += 1
     return due
+
+
+def anchor_for_day(day: int, today: date) -> date:
+    """Fecha con ese día exacto en el mes de `today`, o en el último mes anterior que lo tenga (un 31 en febrero
+    vuelve a marzo del año anterior si hace falta). Sirve de `starts_on`: `next_due_on` ajusta los meses más cortos."""
+    year, month = today.year, today.month
+    while day > calendar.monthrange(year, month)[1]:
+        year, month = (year, month - 1) if month > 1 else (year - 1, 12)
+    return date(year, month, day)

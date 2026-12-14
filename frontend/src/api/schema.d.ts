@@ -196,6 +196,60 @@ export interface paths {
         patch: operations["personal_apps_recurring_expenses_api_update_recurring_expense"];
         trace?: never;
     };
+    "/api/personal/income-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Income Sources */
+        get: operations["personal_apps_income_api_list_income_sources"];
+        put?: never;
+        /** Create Income Source */
+        post: operations["personal_apps_income_api_create_income_source"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personal/income-sources/{income_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Income Source */
+        delete: operations["personal_apps_income_api_delete_income_source"];
+        options?: never;
+        head?: never;
+        /** Update Income Source */
+        patch: operations["personal_apps_income_api_update_income_source"];
+        trace?: never;
+    };
+    "/api/personal/tax-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tax Profile */
+        get: operations["personal_apps_income_tax_profile_api_get_tax_profile"];
+        /** Save Tax Profile */
+        put: operations["personal_apps_income_tax_profile_api_save_tax_profile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/households/{household_id}": {
         parameters: {
             query?: never;
@@ -634,6 +688,162 @@ export interface components {
              * @enum {string}
              */
             amount_kind: "variable";
+        };
+        /**
+         * IncomeAmountKind
+         * @enum {string}
+         */
+        IncomeAmountKind: "fixed" | "varies";
+        /**
+         * IncomeKind
+         * @enum {string}
+         */
+        IncomeKind: "salary" | "pension" | "rent" | "benefit" | "other";
+        /** IncomeSourceOut */
+        IncomeSourceOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["IncomeKind"];
+            /** Name */
+            name: string;
+            amount_kind: components["schemas"]["IncomeAmountKind"];
+            /** Amount Cents */
+            amount_cents: number | null;
+            currency: components["schemas"]["Currency"];
+            /** Frequency */
+            frequency: "irregular" | components["schemas"]["Frequency"];
+            /** Starts On */
+            starts_on: string | null;
+            /** Next Due On */
+            next_due_on: string | null;
+            /** Deposit To Id */
+            deposit_to_id: string | null;
+            /** Has Bonus */
+            has_bonus: boolean;
+        };
+        /** FixedIncomeIn */
+        FixedIncomeIn: {
+            kind: components["schemas"]["IncomeKind"];
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** @default ARS */
+            currency: components["schemas"]["Currency"];
+            /** Frequency */
+            frequency: "irregular" | components["schemas"]["Frequency"];
+            /** Starts On */
+            starts_on?: string | null;
+            /** Deposit To Id */
+            deposit_to_id?: string | null;
+            /**
+             * Has Bonus
+             * @default false
+             */
+            has_bonus: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            amount_kind: "fixed";
+            /** Amount Cents */
+            amount_cents: number;
+        };
+        /** VariesIncomeIn */
+        VariesIncomeIn: {
+            kind: components["schemas"]["IncomeKind"];
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** @default ARS */
+            currency: components["schemas"]["Currency"];
+            /** Frequency */
+            frequency: "irregular" | components["schemas"]["Frequency"];
+            /** Starts On */
+            starts_on?: string | null;
+            /** Deposit To Id */
+            deposit_to_id?: string | null;
+            /**
+             * Has Bonus
+             * @default false
+             */
+            has_bonus: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            amount_kind: "varies";
+            /** Amount Cents */
+            amount_cents?: number | null;
+        };
+        /**
+         * MonotributoCategory
+         * @enum {string}
+         */
+        MonotributoCategory: "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K";
+        /** TaxProfileOut */
+        TaxProfileOut: {
+            status: components["schemas"]["TaxStatus"];
+            /** Category */
+            category: components["schemas"]["MonotributoCategory"] | "";
+            /** Fee Cents */
+            fee_cents: number | null;
+            /** Fee Due Day */
+            fee_due_day: number | null;
+            /** Fee In Expenses */
+            fee_in_expenses: boolean;
+            /** No Income */
+            no_income: boolean;
+        };
+        /**
+         * TaxStatus
+         * @enum {string}
+         */
+        TaxStatus: "none" | "monotributo" | "registered";
+        /** TaxMonotributoIn */
+        TaxMonotributoIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "monotributo";
+            category: components["schemas"]["MonotributoCategory"];
+            /** Fee Cents */
+            fee_cents?: number | null;
+            /** Fee Due Day */
+            fee_due_day?: number | null;
+            /**
+             * Add Fee To Expenses
+             * @default false
+             */
+            add_fee_to_expenses: boolean;
+        };
+        /** TaxNoneIn */
+        TaxNoneIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "none";
+            /**
+             * No Income
+             * @default false
+             */
+            no_income: boolean;
+        };
+        /** TaxRegisteredIn */
+        TaxRegisteredIn: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "registered";
         };
         /** HouseholdUpdateIn */
         HouseholdUpdateIn: {
@@ -1095,6 +1305,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurringExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_income_api_list_income_sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSourceOut"][];
+                };
+            };
+        };
+    };
+    personal_apps_income_api_create_income_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixedIncomeIn"] | components["schemas"]["VariesIncomeIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSourceOut"];
+                };
+            };
+        };
+    };
+    personal_apps_income_api_delete_income_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                income_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    personal_apps_income_api_update_income_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                income_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixedIncomeIn"] | components["schemas"]["VariesIncomeIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IncomeSourceOut"];
+                };
+            };
+        };
+    };
+    personal_apps_income_tax_profile_api_get_tax_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxProfileOut"];
+                };
+            };
+        };
+    };
+    personal_apps_income_tax_profile_api_save_tax_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaxNoneIn"] | components["schemas"]["TaxRegisteredIn"] | components["schemas"]["TaxMonotributoIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxProfileOut"];
                 };
             };
         };
