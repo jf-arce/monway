@@ -90,6 +90,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Categories */
+        get: operations["apps_categories_api_list_categories"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/personal": {
         parameters: {
             query?: never;
@@ -141,6 +158,42 @@ export interface paths {
         head?: never;
         /** Update Payment Method */
         patch: operations["personal_apps_payment_methods_api_update_payment_method"];
+        trace?: never;
+    };
+    "/api/personal/recurring-expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Recurring Expenses */
+        get: operations["personal_apps_recurring_expenses_api_list_recurring_expenses"];
+        put?: never;
+        /** Create Recurring Expense */
+        post: operations["personal_apps_recurring_expenses_api_create_recurring_expense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personal/recurring-expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Recurring Expense */
+        delete: operations["personal_apps_recurring_expenses_api_delete_recurring_expense"];
+        options?: never;
+        head?: never;
+        /** Update Recurring Expense */
+        patch: operations["personal_apps_recurring_expenses_api_update_recurring_expense"];
         trace?: never;
     };
     "/api/households/{household_id}": {
@@ -333,6 +386,20 @@ export interface components {
              */
             status: "open" | "pending" | "member";
         };
+        /** CategoryOut */
+        CategoryOut: {
+            /**
+             * Id
+             * Format: uuid4
+             */
+            id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Icon */
+            icon: string;
+        };
         /** SpaceOut */
         SpaceOut: {
             /** Kind */
@@ -459,6 +526,115 @@ export interface components {
          * @enum {string}
          */
         WalletProvider: "mercado_pago" | "uala" | "naranja_x" | "personal_pay" | "cuenta_dni" | "modo" | "brubank" | "claro_pay" | "prex" | "arq" | "lemon" | "belo" | "ripio" | "buenbit" | "binance" | "letsbit" | "astropay" | "paypal" | "wise" | "payoneer";
+        /**
+         * AmountKind
+         * @enum {string}
+         */
+        AmountKind: "fixed" | "variable";
+        /**
+         * Currency
+         * @enum {string}
+         */
+        Currency: "ARS" | "USD";
+        /**
+         * Frequency
+         * @enum {string}
+         */
+        Frequency: "weekly" | "biweekly" | "monthly" | "bimonthly" | "quarterly" | "semiannual" | "annual";
+        /** RecurringExpenseOut */
+        RecurringExpenseOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            amount_kind: components["schemas"]["AmountKind"];
+            /** Amount Cents */
+            amount_cents: number | null;
+            currency: components["schemas"]["Currency"];
+            frequency: components["schemas"]["Frequency"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Next Due On
+             * Format: date
+             */
+            next_due_on: string;
+            /** Is Auto Debit */
+            is_auto_debit: boolean;
+            /** Payment Method Id */
+            payment_method_id: string | null;
+        };
+        /** FixedIn */
+        FixedIn: {
+            /** Name */
+            name: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            currency: components["schemas"]["Currency"];
+            frequency: components["schemas"]["Frequency"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Is Auto Debit
+             * @default false
+             */
+            is_auto_debit: boolean;
+            /** Payment Method Id */
+            payment_method_id?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            amount_kind: "fixed";
+            /** Amount Cents */
+            amount_cents: number;
+        };
+        /** VariableIn */
+        VariableIn: {
+            /** Name */
+            name: string;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            currency: components["schemas"]["Currency"];
+            frequency: components["schemas"]["Frequency"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Is Auto Debit
+             * @default false
+             */
+            is_auto_debit: boolean;
+            /** Payment Method Id */
+            payment_method_id?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            amount_kind: "variable";
+        };
         /** HouseholdUpdateIn */
         HouseholdUpdateIn: {
             /** Name */
@@ -694,6 +870,26 @@ export interface operations {
             };
         };
     };
+    apps_categories_api_list_categories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CategoryOut"][];
+                };
+            };
+        };
+    };
     personal_apps_households_api_get_space: {
         parameters: {
             query?: never;
@@ -809,6 +1005,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentMethodOut"];
+                };
+            };
+        };
+    };
+    personal_apps_recurring_expenses_api_list_recurring_expenses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringExpenseOut"][];
+                };
+            };
+        };
+    };
+    personal_apps_recurring_expenses_api_create_recurring_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixedIn"] | components["schemas"]["VariableIn"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_recurring_expenses_api_delete_recurring_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    personal_apps_recurring_expenses_api_update_recurring_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixedIn"] | components["schemas"]["VariableIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringExpenseOut"];
                 };
             };
         };
