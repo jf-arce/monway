@@ -89,7 +89,7 @@ function CountrySelect({ disabled, value, options, onChange }: CountrySelectProp
         {callingCode}
       </ComboboxTrigger>
       {/* Buscador sin caja, separado de la lista por una línea, como en ReUI */}
-      <ComboboxContent className="w-xs *:data-[slot=input-group]:m-0 *:data-[slot=input-group]:mb-1.5 *:data-[slot=input-group]:h-12 *:data-[slot=input-group]:px-1 *:data-[slot=input-group]:rounded-none *:data-[slot=input-group]:border-0 *:data-[slot=input-group]:border-b-2 *:data-[slot=input-group]:border-border! *:data-[slot=input-group]:bg-transparent dark:*:data-[slot=input-group]:bg-transparent">
+      <ComboboxContent className="w-xs">
         <ComboboxInput placeholder={SEARCH_PLACEHOLDER} aria-label={SEARCH_PLACEHOLDER} showTrigger={false} />
         <ComboboxEmpty>{EMPTY_MESSAGE}</ComboboxEmpty>
         <ComboboxList>
