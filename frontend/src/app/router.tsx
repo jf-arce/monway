@@ -3,7 +3,9 @@ import { AppLayout } from "@/app/layouts/app-layout"
 import { InviteLayout } from "@/app/layouts/invite-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { AuthPage } from "@/app/pages/auth"
+import { EditExpenseOverlay } from "@/app/pages/edit-expense-overlay"
 import { ExpensesPage } from "@/app/pages/expenses"
+import { NewExpenseOverlay } from "@/app/pages/new-expense-overlay"
 import { DeleteOverlay } from "@/app/pages/delete-overlay"
 import { EditHouseholdOverlay } from "@/app/pages/edit-household-overlay"
 import { HomePage } from "@/app/pages/home"
@@ -84,7 +86,14 @@ const routes: RouteObject[] = [
             children: [
               { index: true, loader: toSpaceHome },
               { path: "home", Component: HomePage },
-              { path: "expenses", Component: ExpensesPage },
+              {
+                path: "expenses",
+                Component: ExpensesPage,
+                children: [
+                  { path: "new", Component: NewExpenseOverlay },
+                  { path: ":expenseId", Component: EditExpenseOverlay },
+                ],
+              },
               { path: "transactions", Component: TransactionsPage },
               { path: "income", Component: IncomePage },
               { path: "more", Component: MorePage },

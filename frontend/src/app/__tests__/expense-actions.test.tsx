@@ -1,0 +1,282 @@
+import { QueryClientProvider } from "@tanstack/react-query"
+import { render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { createMemoryRouter } from "react-router"
+import { RouterProvider } from "react-router/dom"
+import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { routes } from "@/app/router"
+import { queryClient } from "@/lib/query-client"
+
+const HOUSING = "c1000000-0000-4000-8000-000000000001"
+const UTILITIES = "c1000000-0000-4000-8000-000000000002"
+const ACCOUNT = "a1000000-0000-4000-8000-000000000001"
+const CASH = "a1000000-0000-4000-8000-000000000002"
+
+type Expense = {
+  id: string
+  name: string
+  category_id: string
+  amount_kind: "fixed" | "variable"
+  amount_cents: number | null
+  currency: "ARS" | "USD"
+  frequency: string
+  starts_on: string
+  next_due_on: string
+  is_auto_debit: boolean
+  payment_method_id: string | null
+}
+
+type Method = { id: string; kind: string; name: string; provider: string; bank: string; last4: string; closing_day: number | null; due_day: number | null }
+
+const method = (id: string, kind: string, name: string): Method => ({ id, kind, name, provider: "", bank: "", last4: "", closing_day: null, due_day: null })
+
+const rent: Expense = {
+  id: "e1",
+  name: "Alquiler",
+  category_id: HOUSING,
+  amount_kind: "fixed",
+  amount_cents: 42000000,
+  currency: "ARS",
+  frequency: "monthly",
+  starts_on: "2026-10-31",
+  next_due_on: "2026-12-31",
+  is_auto_debit: false,
+  payment_method_id: null,
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 14) })
+})
+
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+  queryClient.clear()
+  queryClient.setDefaultOptions({})
+})
+
+type Setup = {
+  expenses?: Expense[]
+  path?: string
+  methods?: Method[]
+  write?: (verb: string, url: string, body: unknown) => Response | undefined
+}
+
+function setup({ expenses = [], path = "/personal/expenses", methods = [method(ACCOUNT, "account", "Cuenta sueldo"), method(CASH, "cash", "Efectivo")], write }: Setup = {}) {
+  queryClient.setDefaultOptions({ queries: { retry: false } })
+  const calls: { method: string; url: string; body: unknown }[] = []
+  let currentExpenses = expenses
+  let currentMethods = methods
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const verb = init?.method ?? "GET"
+    if (verb !== "GET") {
+      const body: unknown = init?.body ? JSON.parse(String(init.body)) : undefined
+      calls.push({ method: verb, url, body })
+      const custom = write?.(verb, url, body)
+      if (custom) return custom
+      if (url === "/api/personal/payment-methods") {
+        const created = method("new-method", "account", typeof body === "object" && body && "name" in body ? String(body.name) : "Nuevo")
+        currentMethods = [...currentMethods, created]
+        return Response.json(created, { status: 201 })
+      }
+      if (verb === "DELETE") {
+        currentExpenses = currentExpenses.filter((item) => !url.endsWith(item.id))
+        return new Response(null, { status: 204 })
+      }
+      return Response.json(rent, { status: verb === "POST" ? 201 : 200 })
+    }
+    const responses: Record<string, () => Response> = {
+      "GET /_allauth/browser/v1/auth/session": () => Response.json({ data: { user: { email: "ana@example.com" } } }),
+      "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
+      "GET /api/households": () => Response.json([]),
+      "GET /api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
+      "GET /api/personal/recurring-expenses": () => Response.json(currentExpenses),
+      "GET /api/categories": () =>
+        Response.json([
+          { id: HOUSING, slug: "vivienda", name: "Vivienda", icon: "house" },
+          { id: UTILITIES, slug: "servicios", name: "Servicios", icon: "zap" },
+        ]),
+      "GET /api/personal/payment-methods": () => Response.json(currentMethods),
+    }
+    const respond = responses[`GET ${url}`]
+    if (!respond) throw new Error(`Pedido sin mock: GET ${url}`)
+    return respond()
+  })
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  return { router, calls }
+}
+
+async function pickDate(user: ReturnType<typeof userEvent.setup>, day: RegExp) {
+  await user.click(screen.getByRole("button", { name: "Próximo pago" }))
+  await user.click(await screen.findByRole("button", { name: day }))
+}
+
+test("una sugerencia abre el diálogo con el nombre y la categoría puestos", async () => {
+  const user = userEvent.setup()
+  setup()
+
+  await user.click(await screen.findByRole("link", { name: "Agregar Luz" }))
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  expect(within(dialog).getByLabelText("Nombre")).toHaveValue("Luz")
+  expect(within(dialog).getByRole("combobox", { name: /^Categoría/ })).toHaveTextContent("Servicios")
+})
+
+test("agrega un gasto con monto fijo", async () => {
+  const user = userEvent.setup()
+  const { calls, router } = setup()
+
+  await user.click(await screen.findByRole("link", { name: "Agregar gasto" }))
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.type(within(dialog).getByLabelText("Nombre"), "Alquiler")
+  await user.click(within(dialog).getByRole("combobox", { name: /^Categoría/ }))
+  await user.click(await screen.findByRole("option", { name: "Vivienda" }))
+  await user.type(within(dialog).getByLabelText("Importe"), "420000")
+  await pickDate(user, /15 de diciembre/i)
+  await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]).toEqual({
+    method: "POST",
+    url: "/api/personal/recurring-expenses",
+    body: {
+      name: "Alquiler",
+      category_id: HOUSING,
+      amount_kind: "fixed",
+      amount_cents: 42000000,
+      currency: "ARS",
+      frequency: "monthly",
+      starts_on: "2026-12-15",
+      payment_method_id: null,
+      is_auto_debit: false,
+    },
+  })
+  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses"))
+})
+
+test("un gasto que cambia no pide importe", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/expenses/new?suggestion=Luz" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.click(within(dialog).getByRole("tab", { name: "Cambia" }))
+  expect(within(dialog).queryByLabelText("Importe")).not.toBeInTheDocument()
+  await pickDate(user, /20 de diciembre/i)
+  await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toMatchObject({ amount_kind: "variable", name: "Luz", starts_on: "2026-12-20" })
+  expect(calls[0]?.body).not.toHaveProperty("amount_cents")
+})
+
+test("avisa lo que falta y no envía nada", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/expenses/new" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
+
+  expect(await within(dialog).findByText("Escribí el nombre.")).toBeInTheDocument()
+  expect(within(dialog).getByText("Elegí una categoría.")).toBeInTheDocument()
+  expect(within(dialog).getByText(/Escribí un importe mayor que 0/)).toBeInTheDocument()
+  expect(within(dialog).getByText("Elegí la fecha del próximo pago.")).toBeInTheDocument()
+  expect(calls).toHaveLength(0)
+})
+
+test("un error del servidor se muestra y deja el diálogo abierto", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/expenses/new?suggestion=Luz", write: () => new Response("{}", { status: 422 }) })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.type(within(dialog).getByLabelText("Importe"), "1000")
+  await pickDate(user, /20 de diciembre/i)
+  await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
+
+  expect(await within(dialog).findByText(/No pudimos guardar el gasto/)).toBeInTheDocument()
+})
+
+test("el débito automático solo aparece con un medio que no es efectivo", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/expenses/new" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  expect(within(dialog).queryByRole("switch", { name: "Se debita solo" })).not.toBeInTheDocument()
+
+  await user.click(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }))
+  await user.click(await screen.findByRole("option", { name: "Efectivo" }))
+  expect(within(dialog).queryByRole("switch", { name: "Se debita solo" })).not.toBeInTheDocument()
+
+  await user.click(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }))
+  await user.click(await screen.findByRole("option", { name: "Cuenta sueldo" }))
+  expect(within(dialog).getByRole("switch", { name: "Se debita solo" })).toBeInTheDocument()
+})
+
+test("agrega un medio desde el gasto sin perder lo escrito y lo deja elegido", async () => {
+  const user = userEvent.setup()
+  const { calls, router } = setup({ path: "/personal/expenses/new?suggestion=Alquiler", methods: [] })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.type(within(dialog).getByLabelText("Importe"), "5000")
+  await user.click(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }))
+  await user.click(await screen.findByRole("option", { name: "Agregar medio" }))
+
+  const methodDialog = await screen.findByRole("dialog", { name: "Agregar medio de pago" })
+  await user.type(within(methodDialog).getByLabelText("Nombre"), "Cuenta nueva")
+  await user.click(within(methodDialog).getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Agregar medio de pago" })).not.toBeInTheDocument())
+  expect(calls[0]).toMatchObject({ method: "POST", url: "/api/personal/payment-methods" })
+  const expenseDialog = screen.getByRole("dialog", { name: "Agregar gasto" })
+  expect(within(expenseDialog).getByLabelText("Nombre")).toHaveValue("Alquiler")
+  expect(within(expenseDialog).getByLabelText("Importe")).toHaveValue("5.000")
+  expect(within(expenseDialog).getByRole("combobox", { name: /^Medio de pago/ })).toHaveTextContent("Cuenta nueva")
+  expect(router.state.location.pathname).toBe("/personal/expenses/new")
+})
+
+test("edita un gasto y conserva la fecha original si no la cambia", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ expenses: [rent] })
+
+  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
+  const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
+  expect(within(dialog).getByLabelText("Nombre")).toHaveValue("Alquiler")
+  expect(within(dialog).getByLabelText("Importe")).toHaveValue("420.000")
+  expect(within(dialog).getByRole("button", { name: "Próximo pago" })).toHaveTextContent("31 de diciembre de 2026")
+
+  await user.clear(within(dialog).getByLabelText("Nombre"))
+  await user.type(within(dialog).getByLabelText("Nombre"), "Alquiler depto")
+  await user.click(within(dialog).getByRole("button", { name: "Guardar cambios" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]).toMatchObject({
+    method: "PATCH",
+    url: "/api/personal/recurring-expenses/e1",
+    body: { name: "Alquiler depto", starts_on: "2026-10-31", amount_cents: 42000000 },
+  })
+})
+
+test("elimina un gasto después de confirmar", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ expenses: [rent] })
+
+  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
+  const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
+  await user.click(within(dialog).getByRole("button", { name: "Eliminar" }))
+  const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
+  expect(calls).toHaveLength(0)
+  await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
+
+  await waitFor(() => expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/recurring-expenses/e1", body: undefined }]))
+  expect(await screen.findByText("Todavía no cargaste gastos")).toBeInTheDocument()
+})
+
+test("un gasto que no existe vuelve a la lista", async () => {
+  const { router } = setup({ path: "/personal/expenses/nada", expenses: [rent] })
+
+  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses"))
+})
