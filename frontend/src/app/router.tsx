@@ -11,7 +11,9 @@ import { EditHouseholdOverlay } from "@/app/pages/edit-household-overlay"
 import { HomePage } from "@/app/pages/home"
 import { HouseholdPage } from "@/app/pages/household"
 import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
+import { EditIncomeOverlay } from "@/app/pages/edit-income-overlay"
 import { IncomePage } from "@/app/pages/income"
+import { NewIncomeOverlay } from "@/app/pages/new-income-overlay"
 import { InviteOverlay } from "@/app/pages/invite-overlay"
 import { InvitePage } from "@/app/pages/invite"
 import { MorePage } from "@/app/pages/more"
@@ -95,7 +97,14 @@ const routes: RouteObject[] = [
                 ],
               },
               { path: "transactions", Component: TransactionsPage },
-              { path: "income", Component: IncomePage },
+              {
+                path: "income",
+                Component: IncomePage,
+                children: [
+                  { path: "new", Component: NewIncomeOverlay },
+                  { path: ":incomeId", Component: EditIncomeOverlay },
+                ],
+              },
               { path: "more", Component: MorePage },
               {
                 path: "payment-methods",
