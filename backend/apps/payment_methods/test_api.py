@@ -6,6 +6,7 @@ from django.test import Client
 
 from apps.categories.models import Category
 from apps.households.models import Household, HouseholdMember, Role
+from apps.income.models import IncomeSource
 from apps.recurring_expenses.models import RecurringExpense
 from apps.users.models import User
 
@@ -217,22 +218,33 @@ def test_the_bank_only_applies_to_accounts_and_cards(logged: Client, payload: di
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize(('count', 'message'), [
-    (1, 'Lo usa 1 gasto.'),
-    (2, 'Lo usan 2 gastos.'),
+@pytest.mark.parametrize(('expenses', 'incomes', 'message'), [
+    (1, 0, 'Lo usa 1 gasto.'),
+    (2, 0, 'Lo usan 2 gastos.'),
+    (0, 1, 'Lo usa 1 ingreso.'),
+    (0, 2, 'Lo usan 2 ingresos.'),
+    (2, 1, 'Lo usan 2 gastos y 1 ingreso.'),
 ])
-def test_a_method_in_use_cannot_be_deleted(logged: Client, ana: User, count: int, message: str) -> None:
+def test_a_method_in_use_cannot_be_deleted(
+    logged: Client, ana: User, expenses: int, incomes: int, message: str
+) -> None:
     account = PaymentMethod.objects.create(owner=ana, kind='account', name='Cuenta')
     category = Category.objects.get(slug='servicios')
-    for index in range(count):
+    for index in range(expenses):
         RecurringExpense.objects.create(
             owner=ana, category=category, name=f'Servicio {index + 1}', frequency='monthly',
             starts_on=date(2026, 1, 31), amount_kind='variable', payment_method=account,
         )
+
+    IncomeSource.objects.bulk_create([
+        IncomeSource(owner=ana, kind='other', frequency='irregular', amount_kind='varies', deposit_to=account)
+        for _ in range(incomes)
+    ])
 
     response = logged.delete(f'{URL}/{account.id}')
 
     assert response.status_code == 409
     assert response.json() == {'detail': message}
     assert PaymentMethod.objects.filter(id=account.id).exists()
-    assert RecurringExpense.objects.filter(payment_method=account).count() == count
+    assert RecurringExpense.objects.filter(payment_method=account).count() == expenses
+    assert IncomeSource.objects.filter(deposit_to=account).count() == incomes

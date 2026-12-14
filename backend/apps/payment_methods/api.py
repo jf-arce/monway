@@ -8,6 +8,8 @@ from ninja.errors import HttpError
 from pydantic import UUID4, AfterValidator, ConfigDict, Field, StringConstraints
 
 from apps.households.permissions import scoped_queryset, space_of
+from apps.income.models import IncomeSource
+from apps.recurring_expenses.models import RecurringExpense
 
 from .models import (
     CASH_NAME,
@@ -167,7 +169,14 @@ def delete_payment_method(request: HttpRequest, method_id: UUID4) -> Status:
         with transaction.atomic():
             method.delete()
     except RestrictedError as error:
-        count = len(error.restricted_objects)
-        message = 'Lo usa 1 gasto.' if count == 1 else f'Lo usan {count} gastos.'
+        expenses = sum(isinstance(obj, RecurringExpense) for obj in error.restricted_objects)
+        incomes = sum(isinstance(obj, IncomeSource) for obj in error.restricted_objects)
+        parts = []
+        if expenses:
+            parts.append('1 gasto' if expenses == 1 else f'{expenses} gastos')
+        if incomes:
+            parts.append('1 ingreso' if incomes == 1 else f'{incomes} ingresos')
+        verb = 'Lo usa' if expenses + incomes == 1 else 'Lo usan'
+        message = f"{verb} {' y '.join(parts)}."
         raise HttpError(409, message) from error
     return Status(204, None)

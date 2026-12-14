@@ -5,6 +5,7 @@ from apps.categories.api import router as categories_router
 from apps.households.api import household_router, households_router, space_router
 from apps.households.invite_links import router as invite_links_router
 from apps.households.permissions import HouseholdAuth, PersonalAuth
+from apps.income.api import router as income_sources_router
 from apps.payment_methods.api import router as payment_methods_router
 from apps.recurring_expenses.api import router as recurring_expenses_router
 from apps.users.api import router as users_router
@@ -31,6 +32,7 @@ api.add_router("/categories", categories_router)
 # Ingresos y medios de pago existen solo en Personal: cuelgan de `space_router` y no de `household_router`.
 space_router.add_router("/payment-methods", payment_methods_router)
 space_router.add_router("/recurring-expenses", recurring_expenses_router)
+space_router.add_router("/income-sources", income_sources_router)
 api.add_router("/personal", space_router, auth=PersonalAuth(), url_name_prefix="personal_")
 api.add_router(
     "/households/{uuid:household_id}", household_router, auth=HouseholdAuth(), url_name_prefix="household_"
