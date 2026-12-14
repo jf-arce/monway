@@ -1,7 +1,7 @@
 from typing import Annotated, Literal
 
 from django.db import transaction
-from django.db.models import ProtectedError
+from django.db.models import RestrictedError
 from django.http import Http404, HttpRequest
 from ninja import Router, Schema, Status
 from ninja.errors import HttpError
@@ -166,6 +166,8 @@ def delete_payment_method(request: HttpRequest, method_id: UUID4) -> Status:
     try:
         with transaction.atomic():
             method.delete()
-    except ProtectedError as error:
-        raise HttpError(409, f'No se puede eliminar: {len(error.protected_objects)} gastos o ingresos lo usan.') from error
+    except RestrictedError as error:
+        count = len(error.restricted_objects)
+        message = 'Lo usa 1 gasto.' if count == 1 else f'Lo usan {count} gastos.'
+        raise HttpError(409, message) from error
     return Status(204, None)

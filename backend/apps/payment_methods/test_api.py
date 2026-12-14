@@ -1,9 +1,12 @@
 import uuid
+from datetime import date
 
 import pytest
 from django.test import Client
 
+from apps.categories.models import Category
 from apps.households.models import Household, HouseholdMember, Role
+from apps.recurring_expenses.models import RecurringExpense
 from apps.users.models import User
 
 from .models import PaymentMethod, PaymentMethodKind
@@ -211,3 +214,25 @@ def test_accounts_and_cards_can_pick_a_bank(logged: Client) -> None:
 ])
 def test_the_bank_only_applies_to_accounts_and_cards(logged: Client, payload: dict[str, object]) -> None:
     assert post(logged, payload).status_code == 422
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(('count', 'message'), [
+    (1, 'Lo usa 1 gasto.'),
+    (2, 'Lo usan 2 gastos.'),
+])
+def test_a_method_in_use_cannot_be_deleted(logged: Client, ana: User, count: int, message: str) -> None:
+    account = PaymentMethod.objects.create(owner=ana, kind='account', name='Cuenta')
+    category = Category.objects.get(slug='servicios')
+    for index in range(count):
+        RecurringExpense.objects.create(
+            owner=ana, category=category, name=f'Servicio {index + 1}', frequency='monthly',
+            starts_on=date(2026, 1, 31), amount_kind='variable', payment_method=account,
+        )
+
+    response = logged.delete(f'{URL}/{account.id}')
+
+    assert response.status_code == 409
+    assert response.json() == {'detail': message}
+    assert PaymentMethod.objects.filter(id=account.id).exists()
+    assert RecurringExpense.objects.filter(payment_method=account).count() == count
