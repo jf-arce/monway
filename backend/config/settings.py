@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'apps.households',
     'apps.payment_methods',
     'apps.recurring_expenses',
+    'apps.income',
     'apps.categories',
 ]
 
