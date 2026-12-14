@@ -37,8 +37,9 @@ Monway es una aplicación para administrar el dinero personal y del hogar. Permi
 - [x] Medios de pago: cuentas, tarjetas, billeteras y efectivo
 - [ ] Cuentas: recuperar contraseña y perfil
 - [x] Gastos que se repiten: lista, alta, edición y baja
-- [ ] Ingresos, día a día e inicio
-- [ ] Facturas, monotributo y reportes
+- [x] Ingresos: lo que cobrás y la condición fiscal, con la cuota del monotributo
+- [ ] Día a día e inicio
+- [ ] Facturas, tope del monotributo y reportes
 
 ## Cómo empezar
 
