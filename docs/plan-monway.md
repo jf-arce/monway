@@ -354,7 +354,7 @@ Todas las pantallas principales contemplan:
 | Pago vencido | Pantalla del gasto con el aviso de recargo o corte, **Ya lo pagué** e **Ir a pagar** |
 
 ### Categorías iniciales
-Vivienda, Servicios, Impuestos, Supermercado, Transporte, Salud, Educación, Mascotas, Ocio y Otros. Otras a evaluar: auto, hijos, casa.
+Vivienda, Servicios, Impuestos, Supermercado, Transporte, Salud, Educación, Mascotas, Ocio, Seguros, Suscripciones y Otros (al final). Otras a evaluar: auto, hijos, casa.
 
 ### Más adelante
 Deudas y préstamos, metas de ahorro, reintegros pendientes, gastos anuales y garantías.

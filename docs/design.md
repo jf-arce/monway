@@ -33,6 +33,17 @@ En Billetera se elige el proveedor de una lista con buscador (`ProviderCombobox`
 
 Los logos son archivos en `frontend/public/provider-logos/`, con el nombre que indica el campo `logo` de cada opción. `ProviderIcon` los muestra en un cuadrado redondeado de 40 px y, si la opción no tiene archivo, muestra su inicial. Para sumar un logo se copia el archivo a esa carpeta y se escribe su nombre en `providers.ts`. Los de Mercado Pago, PayPal, Binance, Wise, Payoneer y las marcas de tarjeta salen de Simple Icons (CC0) y los demás de los sitios de cada marca. Los de los bancos salen de los sitios de cada banco y de Wikimedia Commons, recortados al símbolo. Faltan los de Naranja X, Personal Pay, Cuenta DNI, MODO, Claro Pay, Prex, Buenbit, las tarjetas Naranja y Cabal, y los bancos Supervielle, Patagonia y Credicoop.
 
+## Gastos
+
+`/personal/expenses`, en una columna de hasta 1024 px. En pantalla se llaman **Gastos** (nunca "gasto fijo"), porque muchos cambian de monto; `RecurringExpense` es solo el nombre interno. De arriba hacia abajo: la cantidad ("8 gastos", sin total, porque sumaría frecuencias distintas), las **sugerencias** en botones (Alquiler, Luz, Gas, Internet...; las ya agregadas desaparecen, y en celular van en una fila con scroll horizontal) y la grilla de cards. La grilla cambia de 1 a 2 y a 3 columnas según el ancho del contenido (`@container`). La primera card es punteada, **Agregar gasto**, para que no se corra al sumar gastos. Cada card es un enlace a la edición y muestra ícono de la categoría, nombre, monto (o "Cambia"), frecuencia, próximo pago, medio de pago (o "Sin medio de pago") y "Se debita solo". Bajo un hogar la pantalla sigue vacía.
+
+Alta y edición van en `Overlay` con URL propia (`/new` y `/:expenseId`). Una sugerencia abre el alta con el nombre y la categoría puestos (`?suggestion=`). El diálogo pide nombre, categoría, monto (**Siempre igual** o **Cambia**, con moneda), frecuencia, próximo pago y medio de pago; debajo del medio va el interruptor **Se debita solo**, solo con un medio que no sea efectivo. **Eliminar** está en la edición. La edición muestra el próximo pago y, si no se toca, guarda la fecha original.
+
+La lista de medios termina con **Agregar medio**, que abre el alta de un medio encima del diálogo, como estado local y no como ruta, para no perder lo escrito; al guardar deja el medio elegido. El alta va fuera del `<form>`, porque un submit de un formulario dentro de otro subiría por el árbol de React hasta el de abajo.
+
+- **Importes:** `MoneyInput` (`components/money-input.tsx`) muestra el símbolo de la moneda, acepta solo dígitos, punto y coma, y ordena lo escrito al salir ("420000" pasa a "420.000"). `lib/money.ts` lee a la argentina (punto de miles y coma de decimales) y trabaja en centavos enteros.
+- **Fechas:** `DatePicker` (`components/date-picker.tsx`) es el `Calendar` de shadcn en un `Popover`, en español, con semana desde el lunes y días de 44 px. Guarda `yyyy-MM-dd` y lo lee como día local. El cierre y el vencimiento de una tarjeta siguen siendo un selector del 1 al 31, porque se repiten todos los meses.
+
 ## Animaciones
 
 Solo se anima lo que explica un cambio: algo se abre, se cierra o sale de una lista. Elegir una opción, tocar un botón o cambiar de pantalla es inmediato.
