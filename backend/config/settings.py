@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'apps.users',
     'apps.households',
     'apps.payment_methods',
+    'apps.categories',
 ]
 
 AUTH_USER_MODEL = 'users.User'
