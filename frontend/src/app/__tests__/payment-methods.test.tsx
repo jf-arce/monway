@@ -6,6 +6,7 @@ import { RouterProvider } from "react-router/dom"
 import { afterEach, expect, test, vi } from "vitest"
 import { routes } from "@/app/router"
 import { queryClient } from "@/lib/query-client"
+import { MOBILE_WIDTH, setViewportWidth } from "@/testing/viewport"
 
 const HOUSEHOLD_ID = "6f1c1f0e-2b7e-4f5c-9a43-1f3c8d5e7a10"
 
@@ -229,25 +230,14 @@ test("el tachito de una fila elimina el medio después de confirmar", async () =
   await waitFor(() => expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/payment-methods/a1", body: undefined }]))
 })
 
-test("elimina un medio después de confirmar", async () => {
-  const user = userEvent.setup()
-  const { calls } = setup({ methods: [method("a1", "account", "Cuenta sueldo")], path: "/personal/payment-methods/a1" })
-
-  await user.click(await screen.findByRole("button", { name: "Eliminar" }))
-  await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Eliminar" }))
-
-  await waitFor(() => expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/payment-methods/a1", body: undefined }]))
-})
-
 test("un medio en uso no se elimina y dice por qué", async () => {
   const user = userEvent.setup()
   setup({
     methods: [method("a1", "account", "Cuenta sueldo")],
-    path: "/personal/payment-methods/a1",
     write: () => new Response("{}", { status: 409 }),
   })
 
-  await user.click(await screen.findByRole("button", { name: "Eliminar" }))
+  await user.click(await screen.findByRole("button", { name: "Eliminar Cuenta sueldo" }))
   await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Eliminar" }))
 
   expect(await within(screen.getByRole("alertdialog")).findByRole("alert")).toHaveTextContent("Lo usan gastos o ingresos")
@@ -277,6 +267,7 @@ test("bajo un hogar redirige a los medios de Personal", async () => {
 })
 
 test("Más lleva a los medios de pago", async () => {
+  setViewportWidth(MOBILE_WIDTH)
   const user = userEvent.setup()
   const { router } = setup({ path: "/personal/more" })
 
@@ -483,4 +474,57 @@ test("pasar de una billetera de la lista a Otra vacía el nombre sugerido", asyn
   await user.click(await screen.findByRole("option", { name: "Otra" }))
 
   expect(screen.getByLabelText("Nombre")).toHaveValue("")
+})
+
+const MANY_METHODS = [
+  method("a1", "account", "Cuenta sueldo"),
+  method("a2", "account", "Caja de ahorro"),
+  method("c1", "credit_card", "Visa Banco Provincia"),
+  method("w1", "wallet", "Mercado Pago"),
+  method("w2", "wallet", "Ualá"),
+]
+
+test("con pocos medios no muestra los filtros", async () => {
+  setup({ methods: MANY_METHODS.slice(0, 4) })
+
+  await screen.findByText("Cuenta sueldo")
+  expect(screen.queryByRole("searchbox", { name: "Buscar medios de pago" })).not.toBeInTheDocument()
+})
+
+test("busca por nombre sin importar mayúsculas ni tildes", async () => {
+  const user = userEvent.setup()
+  setup({ methods: MANY_METHODS })
+
+  await user.type(await screen.findByRole("searchbox", { name: "Buscar medios de pago" }), "uala")
+
+  expect(screen.getByText("Ualá")).toBeInTheDocument()
+  expect(screen.queryByText("Mercado Pago")).not.toBeInTheDocument()
+  expect(screen.queryByRole("heading", { name: "Cuentas" })).not.toBeInTheDocument()
+})
+
+test("filtra por tipo y combina con el buscador", async () => {
+  const user = userEvent.setup()
+  setup({ methods: MANY_METHODS })
+
+  await user.click(await screen.findByRole("combobox", { name: "Filtrar por tipo" }))
+  await user.click(await screen.findByRole("option", { name: "Billetera" }))
+  await user.keyboard("{Escape}")
+
+  expect(screen.getByText("Mercado Pago")).toBeInTheDocument()
+  expect(screen.queryByText("Cuenta sueldo")).not.toBeInTheDocument()
+
+  await user.type(screen.getByRole("searchbox", { name: "Buscar medios de pago" }), "mercado")
+  expect(screen.queryByText("Ualá")).not.toBeInTheDocument()
+})
+
+test("sin coincidencias avisa y permite limpiar los filtros", async () => {
+  const user = userEvent.setup()
+  setup({ methods: MANY_METHODS })
+
+  await user.type(await screen.findByRole("searchbox", { name: "Buscar medios de pago" }), "zzz")
+  expect(screen.getByText("No hay medios que coincidan")).toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: "Limpiar filtros" }))
+  expect(screen.getByText("Cuenta sueldo")).toBeInTheDocument()
+  expect(screen.getByRole("searchbox", { name: "Buscar medios de pago" })).toHaveValue("")
 })

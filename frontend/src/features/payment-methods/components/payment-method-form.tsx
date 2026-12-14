@@ -30,8 +30,6 @@ type PaymentMethodFormProps = {
   // El tipo no cambia después del alta: al editar no se ofrece elegirlo
   canChooseKind?: boolean
   submitLabel?: string
-  // Acción propia de la edición, por ejemplo Eliminar
-  extraAction?: React.ReactNode
 }
 
 function suggestedName(kind: PaymentMethodValues["kind"], provider: string, bank: string) {
@@ -47,7 +45,6 @@ function PaymentMethodForm({
   initialValues = EMPTY_VALUES,
   canChooseKind = false,
   submitLabel = PAYMENT_METHOD_FORM.submitNew,
-  extraAction,
 }: PaymentMethodFormProps) {
   const {
     register,
@@ -243,7 +240,6 @@ function PaymentMethodForm({
         <Button type="button" variant="outline" size="lg" onClick={onCancel}>
           {PAYMENT_METHOD_FORM.cancel}
         </Button>
-        {extraAction}
       </OverlayFooter>
     </form>
   )

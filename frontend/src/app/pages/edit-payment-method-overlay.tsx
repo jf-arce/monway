@@ -1,17 +1,13 @@
 import { useQuery } from "@tanstack/react-query"
-import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { toast } from "sonner"
-import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Overlay } from "@/components/overlay"
-import { Button } from "@/components/ui/button"
 import { PERSONAL, spacePath } from "@/config/paths"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { PaymentMethodForm } from "@/features/payment-methods/components/payment-method-form"
-import { DELETE_PAYMENT_METHOD, PAYMENT_METHOD_FORM, CREATABLE_KINDS } from "@/features/payment-methods/constants"
+import { PAYMENT_METHOD_FORM, CREATABLE_KINDS } from "@/features/payment-methods/constants"
 import { usePaymentMethodActions } from "@/features/payment-methods/hooks/use-payment-method-actions"
 import { OTHER_PROVIDER } from "@/features/payment-methods/providers"
-import { deleteError } from "@/features/payment-methods/utils/delete-error"
 import { toBody } from "@/features/payment-methods/utils/to-body"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
@@ -21,8 +17,7 @@ function EditPaymentMethodOverlay() {
   const { methodId } = useParams()
   const overlay = useRouteOverlay(BACK)
   const { data, isPending } = useQuery(paymentMethodsQuery)
-  const { update, remove } = usePaymentMethodActions()
-  const [confirming, setConfirming] = useState(false)
+  const { update } = usePaymentMethodActions()
 
   if (isPending) return null
   const method = data?.find((candidate) => candidate.id === methodId)
@@ -50,31 +45,6 @@ function EditPaymentMethodOverlay() {
           overlay.close()
         }}
         onCancel={overlay.close}
-        extraAction={
-          <Button
-            type="button"
-            variant="ghost"
-            size="lg"
-            className="text-destructive hover:text-destructive lg:mr-auto"
-            onClick={() => setConfirming(true)}
-          >
-            {DELETE_PAYMENT_METHOD.action}
-          </Button>
-        }
-      />
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={DELETE_PAYMENT_METHOD.title}
-        description={DELETE_PAYMENT_METHOD.description(method.name)}
-        confirmLabel={DELETE_PAYMENT_METHOD.confirm}
-        cancelLabel={DELETE_PAYMENT_METHOD.cancel}
-        onConfirm={async () => {
-          await remove.mutateAsync(method.id)
-          toast.success(DELETE_PAYMENT_METHOD.deleted)
-          overlay.close()
-        }}
-        errorMessage={deleteError}
       />
     </Overlay>
   )

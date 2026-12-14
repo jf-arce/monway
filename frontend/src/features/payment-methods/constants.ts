@@ -32,6 +32,14 @@ const PAYMENT_METHODS = {
   cashDescription: "Para lo que pagás en mano.",
   cashSwitch: "Pago en efectivo",
   cashFailed: "No pudimos actualizar el efectivo. Probá de nuevo.",
+  searchLabel: "Buscar medios de pago",
+  searchPlaceholder: "Buscar por nombre",
+  kindsLabel: "Filtrar por tipo",
+  allKinds: "Todos los tipos",
+  manyKinds: (count: number) => `${count} tipos`,
+  noResults: "No hay medios que coincidan",
+  clearFilters: "Limpiar filtros",
+  results: (count: number) => `${count} ${count === 1 ? "resultado" : "resultados"}`,
   edit: (name: string) => `Editar ${name}`,
   remove: (name: string) => `Eliminar ${name}`,
   last4: (digits: string) => `Termina en ${digits}`,
@@ -79,7 +87,6 @@ const PAYMENT_METHOD_FORM = {
 }
 
 const DELETE_PAYMENT_METHOD = {
-  action: "Eliminar",
   title: "Eliminar medio de pago",
   description: (name: string) => `Vas a eliminar "${name}". Esta acción no se puede deshacer.`,
   confirm: "Eliminar",
