@@ -21,10 +21,16 @@ function Day({ initial = "" }: { initial?: string }) {
 }
 
 describe("MoneyInput", () => {
-  it("descarta lo que no es dígito, punto o coma", async () => {
+  it("descarta lo que no es dígito, punto, coma o signo menos", async () => {
     render(<Money />)
-    await userEvent.type(screen.getByLabelText("Monto"), "12a3,4-5")
+    await userEvent.type(screen.getByLabelText("Monto"), "12a3,4x5")
     expect(screen.getByLabelText("Monto")).toHaveValue("123,45")
+  })
+
+  it("deja el signo menos para que se rechace en vez de volverlo positivo", async () => {
+    render(<Money />)
+    await userEvent.type(screen.getByLabelText("Monto"), "-5")
+    expect(screen.getByLabelText("Monto")).toHaveValue("-5")
   })
 
   it("ordena el importe al salir del campo", async () => {

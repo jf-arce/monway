@@ -25,7 +25,7 @@ function MoneyInput({ value, onValueChange, currency = "ARS", className, onBlur,
         placeholder="0"
         value={value}
         className={cn("tabular-nums", currency === "USD" ? "pl-12" : "pl-7", className)}
-        onChange={(event) => onValueChange(event.target.value.replace(/[^\d.,]/g, ""))}
+        onChange={(event) => onValueChange(event.target.value.replace(/[^\d.,-]/g, ""))}
         onBlur={(event) => {
           // Al salir se ordena lo escrito ("420000" pasa a "420.000"); si no es un importe, se deja para que se vea el error
           const cents = parseAmount(value)

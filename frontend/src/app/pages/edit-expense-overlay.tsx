@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
+import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Overlay } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
@@ -29,6 +30,15 @@ function EditExpenseOverlay() {
   const { update, remove } = useExpenseActions()
   const [confirming, setConfirming] = useState(false)
 
+  if (expenses.isError || categories.isError || methods.isError) {
+    return (
+      <ExpenseLoadError
+        title={EXPENSE_FORM.editTitle}
+        overlay={overlay}
+        onRetry={() => void Promise.all([expenses.refetch(), categories.refetch(), methods.refetch()])}
+      />
+    )
+  }
   if (expenses.isPending || !categories.data || !methods.data) return null
   const expense = expenses.data?.find((candidate) => candidate.id === expenseId)
   if (!expense) return <Navigate to={BACK} replace />
@@ -53,8 +63,10 @@ function EditExpenseOverlay() {
         }}
         submitLabel={EXPENSE_FORM.submitEdit}
         onSubmit={async (values) => {
-          // Sin cambios en la fecha se conserva la original: un 31 que cayó en febrero tiene que volver a ser 31
-          const startsOn = values.starts_on === expense.next_due_on ? expense.starts_on : values.starts_on
+          // Sin cambios en la fecha ni en la frecuencia se conserva la original: un 31 que cayó en febrero tiene que volver a ser 31.
+          // Si cambió la frecuencia, el próximo pago que se vio es el que vale
+          const unchanged = values.starts_on === expense.next_due_on && values.frequency === expense.frequency
+          const startsOn = unchanged ? expense.starts_on : values.starts_on
           await update.mutateAsync({ id: expense.id, body: toBody({ ...values, starts_on: startsOn }) })
           toast.success(EXPENSE_FORM.saved)
           overlay.close()

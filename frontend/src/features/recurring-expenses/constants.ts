@@ -87,6 +87,7 @@ const EXPENSE_FORM = {
   cancel: "Cancelar",
   added: "Gasto agregado",
   saved: "Cambios guardados",
+  loadFailed: "No pudimos cargar los datos del gasto.",
   failed: "No pudimos guardar el gasto. Revisá los datos y probá de nuevo.",
   unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
 }

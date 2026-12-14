@@ -60,9 +60,11 @@ type Setup = {
   path?: string
   methods?: Method[]
   write?: (verb: string, url: string, body: unknown) => Response | undefined
+  categoriesFail?: boolean
 }
 
-function setup({ expenses = [], path = "/personal/expenses", methods = [method(ACCOUNT, "account", "Cuenta sueldo"), method(CASH, "cash", "Efectivo")], write }: Setup = {}) {
+function setup({ expenses = [], path = "/personal/expenses", methods = [method(ACCOUNT, "account", "Cuenta sueldo"), method(CASH, "cash", "Efectivo")], write, categoriesFail = false }: Setup = {}) {
+  let categoriesFailing = categoriesFail
   queryClient.setDefaultOptions({ queries: { retry: false } })
   const calls: { method: string; url: string; body: unknown }[] = []
   let currentExpenses = expenses
@@ -92,7 +94,7 @@ function setup({ expenses = [], path = "/personal/expenses", methods = [method(A
       "GET /api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
       "GET /api/personal/recurring-expenses": () => Response.json(currentExpenses),
       "GET /api/categories": () =>
-        Response.json([
+        categoriesFailing ? new Response("{}", { status: 500 }) : Response.json([
           { id: HOUSING, slug: "vivienda", name: "Vivienda", icon: "house" },
           { id: UTILITIES, slug: "servicios", name: "Servicios", icon: "zap" },
         ]),
@@ -108,7 +110,7 @@ function setup({ expenses = [], path = "/personal/expenses", methods = [method(A
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return { router, calls }
+  return { router, calls, recoverCategories: () => (categoriesFailing = false) }
 }
 
 async function pickDate(user: ReturnType<typeof userEvent.setup>, day: RegExp) {
@@ -279,4 +281,43 @@ test("un gasto que no existe vuelve a la lista", async () => {
   const { router } = setup({ path: "/personal/expenses/nada", expenses: [rent] })
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses"))
+})
+
+test("un importe negativo no se corrige en silencio: se rechaza", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/expenses/new?suggestion=Luz" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.type(within(dialog).getByLabelText("Importe"), "-1.234,56")
+  await pickDate(user, /20 de diciembre/i)
+  await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
+
+  expect(await within(dialog).findByText(/Escribí un importe mayor que 0/)).toBeInTheDocument()
+  expect(calls).toHaveLength(0)
+})
+
+test("al cambiar la frecuencia se envía el próximo pago que se vio", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ expenses: [rent] })
+
+  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
+  const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
+  await user.click(within(dialog).getByRole("combobox", { name: /^Frecuencia/ }))
+  await user.click(await screen.findByRole("option", { name: "Semanal" }))
+  await user.click(within(dialog).getByRole("button", { name: "Guardar cambios" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toMatchObject({ frequency: "weekly", starts_on: "2026-12-31" })
+})
+
+test("si falla la carga de las categorías el diálogo ofrece reintentar", async () => {
+  const user = userEvent.setup()
+  const { recoverCategories } = setup({ path: "/personal/expenses/new", categoriesFail: true })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  expect(await within(dialog).findByRole("alert")).toHaveTextContent("No pudimos cargar los datos del gasto.")
+  recoverCategories()
+  await user.click(within(dialog).getByRole("button", { name: "Reintentar" }))
+  // El formulario es otro diálogo: el del error se reemplaza
+  expect(await screen.findByLabelText("Nombre")).toBeInTheDocument()
 })

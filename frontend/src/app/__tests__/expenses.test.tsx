@@ -55,6 +55,7 @@ afterEach(() => {
 })
 
 function setup({ expenses = [], path = "/personal/expenses", listFails = false }: { expenses?: Expense[]; path?: string; listFails?: boolean } = {}) {
+  let failing = listFails
   queryClient.setDefaultOptions({ queries: { retry: false } })
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const responses: Record<string, () => Response> = {
@@ -62,7 +63,7 @@ function setup({ expenses = [], path = "/personal/expenses", listFails = false }
       "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
       "GET /api/households": () => Response.json([]),
       "GET /api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
-      "GET /api/personal/recurring-expenses": () => (listFails ? new Response("{}", { status: 500 }) : Response.json(expenses)),
+      "GET /api/personal/recurring-expenses": () => (failing ? new Response("{}", { status: 500 }) : Response.json(expenses)),
       "GET /api/categories": () =>
         Response.json([
           { id: HOUSING, slug: "vivienda", name: "Vivienda", icon: "house" },
@@ -85,7 +86,7 @@ function setup({ expenses = [], path = "/personal/expenses", listFails = false }
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return { router }
+  return { router, recover: () => (failing = false) }
 }
 
 test("sin gastos ofrece agregar uno y todas las sugerencias", async () => {
@@ -141,11 +142,12 @@ test("la card para agregar va primera", async () => {
 
 test("si falla la carga ofrece reintentar", async () => {
   const user = userEvent.setup()
-  setup({ listFails: true })
+  const { recover } = setup({ listFails: true, expenses: [expense("1", "Alquiler")] })
 
   expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar tus gastos.")
-  expect(screen.getByRole("button", { name: "Reintentar" })).toBeInTheDocument()
+  recover()
   await user.click(screen.getByRole("button", { name: "Reintentar" }))
+  expect(await screen.findByText("1 gasto")).toBeInTheDocument()
 })
 
 test("bajo un hogar la pantalla sigue vacía", async () => {

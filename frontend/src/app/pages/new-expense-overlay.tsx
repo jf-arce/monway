@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
+import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { Overlay } from "@/components/overlay"
 import { PERSONAL, spacePath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
@@ -20,6 +21,15 @@ function NewExpenseOverlay() {
   const methods = useQuery(paymentMethodsQuery)
   const { create } = useExpenseActions()
 
+  if (categories.isError || methods.isError) {
+    return (
+      <ExpenseLoadError
+        title={EXPENSE_FORM.newTitle}
+        overlay={overlay}
+        onRetry={() => void Promise.all([categories.refetch(), methods.refetch()])}
+      />
+    )
+  }
   // El formulario toma sus valores iniciales una sola vez: hasta que lleguen las categorías no se muestra
   if (!categories.data || !methods.data) return null
 
