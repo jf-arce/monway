@@ -105,5 +105,5 @@ Para que sigan siendo rápidos:
 - No importar `index.css`, sin snapshots, sin cobertura por defecto.
 - No repetir en un nivel lo que ya cubre otro.
 - Pocos e2e, solo flujos principales.
-- No tocar `pool` ni `isolate` hasta que una medición muestre que hace falta.
+- Vitest corre con `pool: 'vmThreads'` y `maxWorkers: 6`: reutiliza los workers sin perder el aislamiento de módulos entre archivos y deja CPU libre. `vmMemoryLimit` reinicia el worker si acumula memoria, y `testTimeout` de 10 s evita fallos falsos con la máquina cargada. No usar `isolate: false`: filtra estado entre archivos (por ejemplo avisos de sonner).
 - No hay globals de Vitest: se importan `test` y `expect`. El `cleanup` está en `testing/setup.ts`.

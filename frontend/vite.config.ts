@@ -15,6 +15,10 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/testing/setup.ts',
+    pool: 'vmThreads',
+    maxWorkers: 6,
+    vmMemoryLimit: '1GB',
+    testTimeout: 10_000,
   },
   server: {
     proxy: {
