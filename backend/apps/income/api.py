@@ -13,6 +13,7 @@ from apps.payment_methods.models import PaymentMethod, PaymentMethodKind
 from apps.recurring_expenses.api import Day, field_error
 from apps.recurring_expenses.models import Currency
 from apps.recurring_expenses.recurrence import Frequency, next_due_on
+from apps.users.models import User
 
 from .models import IRREGULAR, IncomeAmountKind, IncomeKind, IncomeSource, TaxProfile
 
@@ -127,6 +128,7 @@ def create_income_source(request: HttpRequest, payload: IncomeSourceIn) -> Statu
     space = space_of(request)
     user = space.user
     with transaction.atomic():
+        User.objects.select_for_update().get(pk=user.pk)
         income = IncomeSource.objects.create(owner=user, **fields_of(payload, space))
         TaxProfile.objects.filter(owner=user, no_income=True).update(no_income=False)
     return Status(201, income_out(income, timezone.localdate()))

@@ -98,11 +98,16 @@ def sync_fee_expense(profile: TaxProfile, payload: TaxProfileIn, user: User) -> 
             starts_on=anchor_for_day(profile.fee_due_day, timezone.localdate()),
         )
 
+    # El perfil manda sobre estos campos: si la persona los cambió desde Gastos, se restablecen
+    # (un importe con `variable` rompería la restricción de la base). El medio y el débito se respetan.
+    expense.amount_kind = AmountKind.FIXED
     expense.amount_cents = profile.fee_cents
+    expense.currency = Currency.ARS
+    expense.frequency = Frequency.MONTHLY
     # Si el día no cambió se conserva la fecha original, que puede tener otro mes.
     if expense.starts_on.day != profile.fee_due_day:
         expense.starts_on = anchor_for_day(profile.fee_due_day, timezone.localdate())
-    expense.save(update_fields=['amount_cents', 'starts_on'])
+    expense.save(update_fields=['amount_kind', 'amount_cents', 'currency', 'frequency', 'starts_on'])
     return expense
 
 
@@ -115,7 +120,10 @@ def save_tax_profile(request: HttpRequest, payload: TaxProfileIn) -> TaxProfileO
         raise field_error('add_fee_to_expenses', 'Para sumar la cuota a tus gastos escribí el importe y el día.')
 
     with transaction.atomic():
-        profile, _ = TaxProfile.objects.select_for_update().get_or_create(owner=user)
+        # Mismo bloqueo por titular que al crear un ingreso: sin él, un alta que cruza con este PUT
+        # podría dejar `no_income` marcado con ingresos cargados.
+        User.objects.select_for_update().get(pk=user.pk)
+        profile, _ = TaxProfile.objects.get_or_create(owner=user)
         if isinstance(payload, TaxNoneIn) and payload.no_income and IncomeSource.objects.filter(owner=user).exists():
             raise field_error('no_income', 'Para marcar que no tenés ingresos propios, primero quitá los que cargaste.')
 

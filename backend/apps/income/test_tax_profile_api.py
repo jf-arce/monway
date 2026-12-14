@@ -264,3 +264,18 @@ def test_each_person_has_their_own_profile(logged: Client) -> None:
     luis.tax_profile.refresh_from_db()
     assert luis.tax_profile.status == 'registered'
     assert RecurringExpense.objects.filter(owner=luis).count() == 0
+
+
+def test_a_fee_edited_from_expenses_is_restored_by_the_profile(logged: Client, ana: User) -> None:
+    put(logged, monotributo(add_fee_to_expenses=True))
+    RecurringExpense.objects.filter(owner=ana).update(
+        amount_kind='variable', amount_cents=None, currency='USD', frequency='annual'
+    )
+
+    response = put(logged, monotributo(add_fee_to_expenses=True, fee_cents=4_000_000))
+
+    assert response.status_code == 200
+    expense = RecurringExpense.objects.get(owner=ana)
+    assert (expense.amount_kind, expense.amount_cents, expense.currency, expense.frequency) == (
+        'fixed', 4_000_000, 'ARS', 'monthly'
+    )
