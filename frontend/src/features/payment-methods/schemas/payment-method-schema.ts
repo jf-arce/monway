@@ -7,7 +7,6 @@ import {
   PAYMENT_METHOD_FORM,
   PAYMENT_METHOD_NAME_MAX_LENGTH,
 } from "@/features/payment-methods/constants"
-import { OTHER_PROVIDER } from "@/features/payment-methods/providers"
 
 const hasFullNumber = (value: string) => value.replace(/\D/g, "").length >= FULL_NUMBER_DIGITS
 
@@ -38,9 +37,7 @@ const paymentMethodSchema = z
     if (picksFromList && values.provider === "") {
       context.addIssue({ code: "custom", path: ["provider"], message: PAYMENT_METHOD_FORM.providerRequired })
     }
-    // Las cuentas y las tarjetas llevan siempre un nombre (sugerido por el banco y la marca); las billeteras, solo con "Otra"
-    const needsName = values.kind !== "wallet" || values.provider === OTHER_PROVIDER
-    if (needsName && values.name === "") {
+    if (values.name === "") {
       context.addIssue({ code: "custom", path: ["name"], message: PAYMENT_METHOD_FORM.nameRequired })
     }
   })

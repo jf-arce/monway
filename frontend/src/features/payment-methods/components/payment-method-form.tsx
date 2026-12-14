@@ -16,7 +16,7 @@ import {
   PAYMENT_METHOD_FORM,
   PAYMENT_METHOD_NAME_MAX_LENGTH,
 } from "@/features/payment-methods/constants"
-import { BANKS, CARD_BRANDS, OTHER_PROVIDER } from "@/features/payment-methods/providers"
+import { BANKS, CARD_BRANDS, OTHER_PROVIDER, WALLET_PROVIDERS } from "@/features/payment-methods/providers"
 import { optionsFor } from "@/features/payment-methods/utils/provider-options"
 import { paymentMethodSchema, type PaymentMethodValues } from "@/features/payment-methods/schemas/payment-method-schema"
 import { ApiError } from "@/lib/api-client"
@@ -35,6 +35,7 @@ type PaymentMethodFormProps = {
 }
 
 function suggestedName(kind: PaymentMethodValues["kind"], provider: string, bank: string) {
+  if (kind === "wallet") return WALLET_PROVIDERS.find((option) => option.value === provider)?.label ?? ""
   const brand = kind === "credit_card" ? CARD_BRANDS.find((option) => option.value === provider)?.label : undefined
   const bankName = BANKS.find((option) => option.value === bank)?.label
   return [brand, bankName].filter(Boolean).join(" ")
@@ -62,7 +63,6 @@ function PaymentMethodForm({
     name: ["kind", "provider", "bank", "closing_day", "due_day"],
   })
   const choosesBank = kind === "account" || kind === "credit_card"
-  const showsName = kind !== "wallet" || provider === OTHER_PROVIDER
 
   // El nombre se sugiere con la marca y el banco, pero solo mientras la persona no lo haya cambiado
   const lastSuggestion = useRef(suggestedName(initialValues.kind, initialValues.provider, initialValues.bank))
@@ -75,6 +75,12 @@ function PaymentMethodForm({
       setValue("name", next, { shouldValidate: !!errors.name })
       lastSuggestion.current = next
     }
+  }
+
+  // Al cambiar de tipo o pasar a "Otra" se descarta el nombre sugerido, pero no uno que la persona escribió
+  function dropSuggestion() {
+    if (getValues("name") === lastSuggestion.current) setValue("name", "")
+    lastSuggestion.current = ""
   }
 
   async function submit(values: PaymentMethodValues) {
@@ -98,7 +104,7 @@ function PaymentMethodForm({
               setValue("kind", chosen)
               setValue("provider", "")
               setValue("bank", "")
-              suggestName(chosen, "", "")
+              dropSuggestion()
             }
           }}
         >
@@ -125,7 +131,11 @@ function PaymentMethodForm({
             options={optionsFor("wallet")}
             value={provider}
             tail={{ value: OTHER_PROVIDER, label: PAYMENT_METHOD_FORM.otherProvider }}
-            onChange={(next) => setValue("provider", next, { shouldValidate: true })}
+            onChange={(next) => {
+              setValue("provider", next, { shouldValidate: true })
+              if (next === OTHER_PROVIDER) dropSuggestion()
+              else suggestName(kind, next, bank)
+            }}
             invalid={!!errors.provider}
             describedBy={errors.provider ? "payment-method-provider-error" : undefined}
           />
@@ -168,8 +178,7 @@ function PaymentMethodForm({
           <FieldError id="payment-method-provider-error" errors={[errors.provider]} />
         </Field>
       )}
-      {showsName && (
-        <Field>
+      <Field>
         <FieldLabel htmlFor="payment-method-name">{PAYMENT_METHOD_FORM.name}</FieldLabel>
         <Input
           id="payment-method-name"
@@ -182,7 +191,6 @@ function PaymentMethodForm({
         />
         <FieldError id="payment-method-name-error" errors={[errors.name]} />
       </Field>
-      )}
       <Field>
         <FieldLabel htmlFor="payment-method-last4">{PAYMENT_METHOD_FORM.last4}</FieldLabel>
         <Input

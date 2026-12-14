@@ -5,8 +5,7 @@ import type { PaymentMethodValues } from "@/features/payment-methods/schemas/pay
 const toDay = (value: string) => (value === "" ? null : Number(value))
 
 // Cada tipo manda solo sus campos: el backend rechaza los que no le corresponden.
-// Una billetera con opción de la lista toma su nombre; con "Otra" el proveedor va vacío.
-// Cuentas y tarjetas conservan el nombre escrito o sugerido
+// Con "Otra" el proveedor va vacío. El nombre es el escrito o el sugerido por la opción elegida
 function toBody(values: PaymentMethodValues): PaymentMethodBody {
   const { last4 } = values
   const bank = BANKS.find((option) => option.value === values.bank)?.value ?? ""
@@ -15,7 +14,7 @@ function toBody(values: PaymentMethodValues): PaymentMethodBody {
       return { kind: "account", name: values.name, bank, last4 }
     case "wallet": {
       const provider = WALLET_PROVIDERS.find((option) => option.value === values.provider)
-      return { kind: "wallet", name: provider?.label ?? values.name, provider: provider?.value ?? "", last4 }
+      return { kind: "wallet", name: values.name, provider: provider?.value ?? "", last4 }
     }
     case "credit_card": {
       const brand = CARD_BRANDS.find((option) => option.value === values.provider)

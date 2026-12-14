@@ -290,9 +290,9 @@ test("una billetera se elige de la lista y se manda con su nombre y su proveedor
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
   await user.click(await screen.findByRole("tab", { name: "Billetera" }))
-  expect(screen.queryByLabelText("Nombre")).not.toBeInTheDocument()
   await user.click(screen.getByRole("combobox", { name: "Billetera" }))
   await user.click(await screen.findByRole("option", { name: "Mercado Pago" }))
+  expect(screen.getByLabelText("Nombre")).toHaveValue("Mercado Pago")
   await user.click(screen.getByRole("button", { name: "Agregar" }))
 
   await waitFor(() => expect(calls).toHaveLength(1))
@@ -453,4 +453,34 @@ test("la ayuda debajo de las pestañas cambia con el tipo", async () => {
   expect(screen.queryByText(/Caja de ahorro/)).not.toBeInTheDocument()
   await user.click(screen.getByRole("tab", { name: "Billetera" }))
   expect(screen.getByText(/Billeteras virtuales/)).toBeInTheDocument()
+})
+
+test("una billetera de la lista completa el nombre y se puede cambiar para cargarla más de una vez", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Billetera" }))
+  await user.click(screen.getByRole("combobox", { name: "Billetera" }))
+  await user.click(await screen.findByRole("option", { name: "ARQ (DolarApp)" }))
+  expect(screen.getByLabelText("Nombre")).toHaveValue("ARQ (DolarApp)")
+
+  await user.clear(screen.getByLabelText("Nombre"))
+  await user.type(screen.getByLabelText("Nombre"), "ARQ global")
+  await user.click(screen.getByRole("button", { name: "Agregar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]?.body).toEqual({ kind: "wallet", name: "ARQ global", provider: "arq", last4: "" })
+})
+
+test("pasar de una billetera de la lista a Otra vacía el nombre sugerido", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/payment-methods/new" })
+
+  await user.click(await screen.findByRole("tab", { name: "Billetera" }))
+  await user.click(screen.getByRole("combobox", { name: "Billetera" }))
+  await user.click(await screen.findByRole("option", { name: "Ualá" }))
+  await user.click(screen.getByRole("combobox", { name: "Billetera: Ualá" }))
+  await user.click(await screen.findByRole("option", { name: "Otra" }))
+
+  expect(screen.getByLabelText("Nombre")).toHaveValue("")
 })
