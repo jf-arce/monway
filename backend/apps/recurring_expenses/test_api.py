@@ -196,3 +196,8 @@ def test_auto_debit_requires_a_payment_method_other_than_cash(
     assert response.status_code == 201
     assert response.json()['is_auto_debit'] is True
     assert response.json()['payment_method_id'] == str(account.id)
+
+
+@pytest.mark.parametrize('starts_on', [0, 1767225600, '2026-12-14T00:00:00Z', '14/12/2026', '2026-13-40'])
+def test_the_start_date_must_be_a_plain_iso_day(logged: Client, payload: dict[str, object], starts_on: object) -> None:
+    assert post(logged, {**payload, 'starts_on': starts_on}).status_code == 422

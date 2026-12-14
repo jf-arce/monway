@@ -1,6 +1,7 @@
 import uuid
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from .recurrence import Frequency
@@ -57,6 +58,14 @@ class RecurringExpense(models.Model):
                 name='recurring_expense_auto_debit_has_payment_method',
             ),
         ]
+
+    def clean(self) -> None:
+        # La API ya lo comprueba; esto cubre el admin, que guarda sin pasar por ella.
+        method = self.payment_method
+        if method is not None and method.owner_id != self.owner_id:
+            raise ValidationError({'payment_method': 'El medio de pago tiene que ser del mismo titular.'})
+        if self.is_auto_debit and method is not None and method.kind == 'cash':
+            raise ValidationError({'is_auto_debit': 'El efectivo no se debita solo.'})
 
     def __str__(self) -> str:
         return self.name

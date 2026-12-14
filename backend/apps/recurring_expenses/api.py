@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
@@ -6,7 +7,7 @@ from django.http import Http404, HttpRequest
 from django.utils import timezone
 from ninja import Router, Schema, Status
 from ninja.errors import ValidationError
-from pydantic import ConfigDict, Field, StringConstraints
+from pydantic import BeforeValidator, ConfigDict, Field, StringConstraints
 
 from apps.categories.models import Category
 from apps.households.permissions import Space, scoped_queryset, space_of
@@ -17,6 +18,18 @@ from .recurrence import Frequency, next_due_on
 
 router = Router()
 
+ISO_DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+
+
+def check_iso_day(value: object) -> object:
+    # Pydantic acepta un número o un timestamp como fecha; acá solo vale el día, sin zona horaria.
+    if not isinstance(value, str) or not ISO_DAY.match(value):
+        raise ValueError('Escribí la fecha como AAAA-MM-DD.')
+    return value
+
+
+Day = Annotated[date, BeforeValidator(check_iso_day)]
+
 
 class Body(Schema):
     model_config = ConfigDict(extra='forbid')
@@ -25,7 +38,7 @@ class Body(Schema):
     category_id: UUID
     currency: Currency
     frequency: Frequency
-    starts_on: date
+    starts_on: Day
     is_auto_debit: bool = False
     payment_method_id: UUID | None = None
 

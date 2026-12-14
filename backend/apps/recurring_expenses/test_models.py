@@ -1,6 +1,7 @@
 from datetime import date
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 
@@ -60,3 +61,31 @@ def test_deleting_a_category_in_use_is_protected(ana: User, category: Category) 
     with pytest.raises(ProtectedError):
         category.delete()
     assert RecurringExpense.objects.filter(id=expense.id, category=category).exists()
+
+
+def test_clean_rejects_another_persons_payment_method(ana: User, category: Category) -> None:
+    other = PaymentMethod.objects.create(
+        owner=User.objects.create_user('beto@example.com'), kind='account', name='Ajena'
+    )
+    expense = RecurringExpense(
+        owner=ana, name='Luz', category=category, frequency='monthly', starts_on=date(2026, 1, 31),
+        amount_kind='variable', payment_method=other,
+    )
+
+    with pytest.raises(ValidationError) as error:
+        expense.full_clean()
+
+    assert 'payment_method' in error.value.message_dict
+
+
+def test_clean_rejects_auto_debit_with_cash(ana: User, category: Category) -> None:
+    cash = PaymentMethod.objects.create(owner=ana, kind='cash', name='Efectivo')
+    expense = RecurringExpense(
+        owner=ana, name='Luz', category=category, frequency='monthly', starts_on=date(2026, 1, 31),
+        amount_kind='variable', payment_method=cash, is_auto_debit=True,
+    )
+
+    with pytest.raises(ValidationError) as error:
+        expense.full_clean()
+
+    assert 'is_auto_debit' in error.value.message_dict
