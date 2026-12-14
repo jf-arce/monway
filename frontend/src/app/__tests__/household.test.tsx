@@ -169,13 +169,23 @@ test("la lista muestra a cada persona activa con su rol", async () => {
   expect(beto).toHaveTextContent("Solo lectura")
 })
 
-test("Hogar marca Más en la navegación, que es desde donde se llega", async () => {
+test("Hogar marca Más en la barra inferior, que es desde donde se llega", async () => {
+  setViewportWidth(MOBILE_WIDTH)
   setup()
   renderAt(`/households/${CASA}/members`)
 
   const nav = within(await screen.findByRole("navigation", { name: "Principal" }))
   expect(nav.getByRole("link", { name: "Más" })).toHaveAttribute("aria-current", "page")
   expect(nav.getByRole("link", { name: "Inicio" })).not.toHaveAttribute("aria-current")
+})
+
+test("en escritorio, el sidebar lista Hogar y lo marca sin pasar por Más", async () => {
+  setup()
+  renderAt(`/households/${CASA}/members`)
+
+  const nav = within(await screen.findByRole("navigation", { name: "Principal" }))
+  expect(nav.getByRole("link", { name: "Hogar" })).toHaveAttribute("aria-current", "page")
+  expect(nav.queryByRole("link", { name: "Más" })).not.toBeInTheDocument()
 })
 
 test("si falla la lista, ofrece Reintentar y la carga de nuevo", async () => {

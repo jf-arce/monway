@@ -20,7 +20,7 @@ function BottomNavLink({ path, label, icon: Icon, isActive }: NavItem) {
 }
 
 function BottomNav() {
-  const items = useNavItems()
+  const items = useNavItems("bottom")
   const canAddExpense = useCanAddExpense()
   // El botón de cargar queda en el medio
   const middle = items.length / 2

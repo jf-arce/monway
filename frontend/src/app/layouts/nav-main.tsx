@@ -20,7 +20,7 @@ function NavMainItem({ path, label, icon: Icon, isActive }: NavItem) {
 }
 
 function NavMain() {
-  const items = useNavItems()
+  const items = useNavItems("sidebar")
 
   return (
     <nav aria-label={NAV_TEXT.main}>
