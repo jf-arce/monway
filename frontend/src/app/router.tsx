@@ -13,6 +13,7 @@ import { HouseholdPage } from "@/app/pages/household"
 import { HouseholdGate, type HouseholdAccess } from "@/app/pages/household-gate"
 import { EditIncomeOverlay } from "@/app/pages/edit-income-overlay"
 import { IncomePage } from "@/app/pages/income"
+import { MonotributoOverlay } from "@/app/pages/monotributo-overlay"
 import { NewIncomeOverlay } from "@/app/pages/new-income-overlay"
 import { InviteOverlay } from "@/app/pages/invite-overlay"
 import { InvitePage } from "@/app/pages/invite"
@@ -102,6 +103,7 @@ const routes: RouteObject[] = [
                 Component: IncomePage,
                 children: [
                   { path: "new", Component: NewIncomeOverlay },
+                  { path: "monotributo", Component: MonotributoOverlay },
                   { path: ":incomeId", Component: EditIncomeOverlay },
                 ],
               },

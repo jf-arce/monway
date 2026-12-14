@@ -29,6 +29,17 @@ type Method = { id: string; kind: string; name: string; provider: string; bank: 
 
 const method = (id: string, kind: string, name: string): Method => ({ id, kind, name, provider: "", bank: "", last4: "", closing_day: null, due_day: null })
 
+type Tax = {
+  status: "none" | "monotributo" | "registered"
+  category: string
+  fee_cents: number | null
+  fee_due_day: number | null
+  fee_in_expenses: boolean
+  no_income: boolean
+}
+
+const NO_TAX: Tax = { status: "none", category: "", fee_cents: null, fee_due_day: null, fee_in_expenses: false, no_income: false }
+
 const income = (id: string, overrides: Partial<Income> = {}): Income => ({
   id,
   kind: "salary",
@@ -59,11 +70,14 @@ type Setup = {
   incomes?: Income[]
   path?: string
   listFails?: boolean
+  tax?: Tax
+  taxFails?: boolean
   write?: (verb: string, url: string, body: unknown) => Response | undefined
 }
 
-function setup({ incomes = [], path = "/personal/income", listFails = false, write }: Setup = {}) {
+function setup({ incomes = [], path = "/personal/income", listFails = false, tax = NO_TAX, taxFails = false, write }: Setup = {}) {
   let failing = listFails
+  let taxFailing = taxFails
   let current = incomes
   queryClient.setDefaultOptions({ queries: { retry: false } })
   const calls: { method: string; url: string; body: unknown }[] = []
@@ -74,6 +88,7 @@ function setup({ incomes = [], path = "/personal/income", listFails = false, wri
       calls.push({ method: verb, url, body })
       const custom = write?.(verb, url, body)
       if (custom) return custom
+      if (verb === "PUT") return Response.json(tax)
       if (verb === "DELETE") {
         current = current.filter((item) => !url.endsWith(item.id))
         return new Response(null, { status: 204 })
@@ -86,6 +101,7 @@ function setup({ incomes = [], path = "/personal/income", listFails = false, wri
       "GET /api/households": () => Response.json([]),
       "GET /api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
       "GET /api/personal/income-sources": () => (failing ? new Response("{}", { status: 500 }) : Response.json(current)),
+      "GET /api/personal/tax-profile": () => (taxFailing ? new Response("{}", { status: 500 }) : Response.json(tax)),
       "GET /api/personal/payment-methods": () =>
         Response.json([method(ACCOUNT, "account", "Cuenta sueldo"), method(CARD, "credit_card", "Visa")]),
       [`GET /api/households/${HOUSEHOLD_ID}`]: () => Response.json({ kind: "household", name: "Casa", role: "owner" }),
@@ -100,7 +116,7 @@ function setup({ incomes = [], path = "/personal/income", listFails = false, wri
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return { router, calls, recover: () => (failing = false) }
+  return { router, calls, recover: () => (failing = false), recoverTax: () => (taxFailing = false) }
 }
 
 async function pickDate(user: ReturnType<typeof userEvent.setup>, day: RegExp) {
@@ -319,4 +335,136 @@ test("bajo un hogar lleva a Ingresos de Personal", async () => {
   const { router } = setup({ path: `/households/${HOUSEHOLD_ID}/income` })
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/personal/income"))
+})
+
+const MONOTRIBUTO: Tax = { status: "monotributo", category: "C", fee_cents: 3000000, fee_due_day: 20, fee_in_expenses: true, no_income: false }
+
+test("muestra la condición fiscal guardada, sin facturar por defecto", async () => {
+  setup()
+
+  expect(await screen.findByRole("radio", { name: "No facturo" })).toBeChecked()
+  expect(screen.getByRole("radio", { name: "Monotributo" })).not.toBeChecked()
+  expect(screen.getByRole("radio", { name: "Responsable inscripto" })).not.toBeChecked()
+})
+
+test("el monotributo muestra su resumen con Editar", async () => {
+  setup({ tax: MONOTRIBUTO })
+
+  expect(await screen.findByText("Categoría C · Cuota $ 30.000 · vence el 20 · Sumada a tus gastos")).toBeInTheDocument()
+  expect(screen.getByRole("radio", { name: "Monotributo" })).toBeChecked()
+  expect(screen.getByRole("link", { name: "Editar monotributo" })).toHaveAttribute("href", "/personal/income/monotributo")
+})
+
+test("responsable inscripto se guarda al elegirlo", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup()
+
+  await user.click(await screen.findByRole("radio", { name: "Responsable inscripto" }))
+
+  await waitFor(() => expect(calls).toEqual([{ method: "PUT", url: "/api/personal/tax-profile", body: { status: "registered" } }]))
+})
+
+test("elegir monotributo abre su diálogo y guarda con la cuota sumada a los gastos", async () => {
+  const user = userEvent.setup()
+  const { calls, router } = setup()
+
+  await user.click(await screen.findByRole("radio", { name: "Monotributo" }))
+  const dialog = await screen.findByRole("dialog", { name: "Monotributo" })
+  await user.click(within(dialog).getByRole("combobox", { name: "Categoría" }))
+  await user.click(await screen.findByRole("option", { name: "Categoría C" }))
+  await user.type(within(dialog).getByLabelText("Cuota mensual (opcional)"), "30000")
+  await user.click(within(dialog).getByRole("combobox", { name: "Día de vencimiento (opcional)" }))
+  await user.click(await screen.findByRole("option", { name: "Día 20" }))
+  await user.click(within(dialog).getByRole("switch", { name: "Sumar la cuota a tus gastos" }))
+  await user.click(within(dialog).getByRole("button", { name: "Guardar" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(calls[0]).toEqual({
+    method: "PUT",
+    url: "/api/personal/tax-profile",
+    body: { status: "monotributo", category: "C", fee_cents: 3000000, fee_due_day: 20, add_fee_to_expenses: true },
+  })
+  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/income"))
+})
+
+test("el monotributo pide la categoría", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/income/monotributo" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Monotributo" })
+  await user.click(within(dialog).getByRole("button", { name: "Guardar" }))
+
+  expect(await within(dialog).findByText("Elegí tu categoría.")).toBeInTheDocument()
+  expect(calls).toHaveLength(0)
+})
+
+test("no deja sumar la cuota a los gastos sin importe ni día", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ path: "/personal/income/monotributo" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Monotributo" })
+  await user.click(within(dialog).getByRole("combobox", { name: "Categoría" }))
+  await user.click(await screen.findByRole("option", { name: "Categoría A" }))
+  await user.click(within(dialog).getByRole("switch", { name: "Sumar la cuota a tus gastos" }))
+  await user.click(within(dialog).getByRole("button", { name: "Guardar" }))
+
+  expect(await within(dialog).findByText("Para sumar la cuota escribí el importe y el día.")).toBeInTheDocument()
+  expect(calls).toHaveLength(0)
+})
+
+test("editar el monotributo trae lo guardado", async () => {
+  setup({ tax: MONOTRIBUTO, path: "/personal/income/monotributo" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Monotributo" })
+  expect(within(dialog).getByRole("combobox", { name: "Categoría" })).toHaveTextContent("Categoría C")
+  expect(within(dialog).getByLabelText("Cuota mensual (opcional)")).toHaveValue("30.000")
+  expect(within(dialog).getByRole("combobox", { name: "Día de vencimiento (opcional)" })).toHaveTextContent("Día 20")
+  expect(within(dialog).getByRole("switch", { name: "Sumar la cuota a tus gastos" })).toBeChecked()
+})
+
+test("dejar el monotributo con la cuota en los gastos pide confirmar", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ tax: MONOTRIBUTO })
+
+  await user.click(await screen.findByRole("radio", { name: "No facturo" }))
+  const confirm = await screen.findByRole("alertdialog", { name: "Dejar el monotributo" })
+  expect(calls).toHaveLength(0)
+  await user.click(within(confirm).getByRole("button", { name: "Quitar" }))
+
+  await waitFor(() => expect(calls).toEqual([{ method: "PUT", url: "/api/personal/tax-profile", body: { status: "none", no_income: false } }]))
+})
+
+test("dejar el monotributo sin la cuota en los gastos no pregunta", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup({ tax: { ...MONOTRIBUTO, fee_in_expenses: false } })
+
+  await user.click(await screen.findByRole("radio", { name: "Responsable inscripto" }))
+
+  await waitFor(() => expect(calls).toHaveLength(1))
+  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+})
+
+test("sin ingresos se puede marcar que no tenés ingresos propios", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup()
+
+  await user.click(await screen.findByRole("switch", { name: "No tengo ingresos propios" }))
+
+  await waitFor(() => expect(calls).toEqual([{ method: "PUT", url: "/api/personal/tax-profile", body: { status: "none", no_income: true } }]))
+})
+
+test("con ingresos o con una condición fiscal no se ofrece no tener ingresos propios", async () => {
+  setup({ incomes: [income("1")] })
+  await screen.findByRole("link", { name: "Editar Sueldo" })
+  expect(screen.queryByRole("switch", { name: "No tengo ingresos propios" })).not.toBeInTheDocument()
+})
+
+test("si falla la condición fiscal ofrece reintentar", async () => {
+  const user = userEvent.setup()
+  const { recoverTax } = setup({ taxFails: true })
+
+  expect(await screen.findByText("No pudimos cargar tu condición fiscal.")).toBeInTheDocument()
+  recoverTax()
+  await user.click(screen.getAllByRole("button", { name: "Reintentar" }).at(-1) ?? document.body)
+  expect(await screen.findByRole("radio", { name: "No facturo" })).toBeChecked()
 })

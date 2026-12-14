@@ -38,7 +38,7 @@ async function requestVoid(path: string, space: Space | undefined, init: Request
 // Con un espacio, la ruta cuelga de él: sin espacio van `users/me` y `households`
 const apiGet = <T>(path: string, space?: Space) => request<T>(path, space, {})
 
-const sendJson = (method: "POST" | "PATCH", body: unknown): RequestInit => ({
+const sendJson = (method: "POST" | "PATCH" | "PUT", body: unknown): RequestInit => ({
   method,
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
@@ -48,8 +48,10 @@ const apiPost = <T>(path: string, body: unknown, space?: Space) => request<T>(pa
 
 const apiPatch = <T>(path: string, body: unknown, space?: Space) => request<T>(path, space, sendJson("PATCH", body))
 
+const apiPut = <T>(path: string, body: unknown, space?: Space) => request<T>(path, space, sendJson("PUT", body))
+
 const apiDelete = (path: string, space?: Space) => requestVoid(path, space, { method: "DELETE" })
 
 const apiPostVoid = (path: string, body: unknown, space?: Space) => requestVoid(path, space, sendJson("POST", body))
 
-export { ApiError, apiDelete, apiGet, apiPatch, apiPost, apiPostVoid }
+export { ApiError, apiDelete, apiGet, apiPatch, apiPost, apiPostVoid, apiPut }

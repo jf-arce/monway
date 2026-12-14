@@ -2,13 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Landmark } from "lucide-react"
 import { useRef } from "react"
 import { useForm, useWatch } from "react-hook-form"
+import { DaySelect } from "@/components/day-select"
 import { OverlayFooter } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ProviderCombobox } from "@/features/payment-methods/components/provider-combobox"
-import { DaySelect } from "@/features/payment-methods/components/day-select"
 import {
   CREATABLE_KINDS,
   KIND_LABELS,

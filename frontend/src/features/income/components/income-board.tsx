@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react"
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { IconTile } from "@/components/reui/icon-tile"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -16,9 +17,11 @@ type IncomeBoardProps = {
   paymentMethodNames: ReadonlyMap<string, string>
   newPath: (kind?: IncomeKind) => string
   editPath: (income: IncomeSource) => string
+  // Debajo de los tipos cuando todavía no hay ingresos
+  emptyExtra?: ReactNode
 }
 
-function IncomeBoard({ incomes, isPending, isError, onRetry, paymentMethodNames, newPath, editPath }: IncomeBoardProps) {
+function IncomeBoard({ incomes, isPending, isError, onRetry, paymentMethodNames, newPath, editPath, emptyExtra }: IncomeBoardProps) {
   if (isPending) return <Skeleton className="h-48 rounded-xl" aria-busy />
 
   if (isError || !incomes) {
@@ -82,6 +85,7 @@ function IncomeBoard({ incomes, isPending, isError, onRetry, paymentMethodNames,
               )
             })}
           </ul>
+          {emptyExtra}
         </>
       )}
     </section>

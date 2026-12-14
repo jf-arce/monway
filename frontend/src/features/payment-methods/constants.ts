@@ -69,8 +69,6 @@ const PAYMENT_METHOD_FORM = {
   closingDay: "Día de cierre (opcional)",
   dueDay: "Día de vencimiento (opcional)",
   dayInvalid: `Elegí un día del 1 al ${MONTH_DAY_MAX}.`,
-  noDay: "Sin definir",
-  dayOfMonth: (day: number) => `Día ${day}`,
   kindHelp: {
     account: "Caja de ahorro o cuenta corriente. Sirve para gastos con débito o transferencia.",
     credit_card: "Para gastos que pagás después, en el resumen de la tarjeta.",

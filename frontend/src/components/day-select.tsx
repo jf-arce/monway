@@ -1,13 +1,13 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { MONTH_DAY_MAX, PAYMENT_METHOD_FORM } from "@/features/payment-methods/constants"
 
 const NO_DAY = ""
+const MONTH_DAY_MAX = 31
 
 const DAYS = [
-  { value: NO_DAY, label: PAYMENT_METHOD_FORM.noDay },
+  { value: NO_DAY, label: "Sin definir" },
   ...Array.from({ length: MONTH_DAY_MAX }, (_, index) => ({
     value: String(index + 1),
-    label: PAYMENT_METHOD_FORM.dayOfMonth(index + 1),
+    label: `Día ${index + 1}`,
   })),
 ]
 
