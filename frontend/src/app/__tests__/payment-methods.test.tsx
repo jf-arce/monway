@@ -452,5 +452,5 @@ test("la ayuda debajo de las pestañas cambia con el tipo", async () => {
   expect(screen.getByText(/resumen de la tarjeta/)).toBeInTheDocument()
   expect(screen.queryByText(/Caja de ahorro/)).not.toBeInTheDocument()
   await user.click(screen.getByRole("tab", { name: "Billetera" }))
-  expect(screen.getByText(/Mercado Pago, Ualá/)).toBeInTheDocument()
+  expect(screen.getByText(/Billeteras virtuales/)).toBeInTheDocument()
 })

@@ -66,7 +66,7 @@ const PAYMENT_METHOD_FORM = {
   kindHelp: {
     account: "Caja de ahorro o cuenta corriente. Sirve para gastos con débito o transferencia.",
     credit_card: "Para gastos que pagás después, en el resumen de la tarjeta.",
-    wallet: "Mercado Pago, Ualá y otras billeteras o apps de pago.",
+    wallet: "Billeteras virtuales y apps de pago.",
     cash: "",
   } satisfies Record<PaymentMethodKind, string>,
   submitNew: "Agregar",
