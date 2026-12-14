@@ -1,10 +1,10 @@
 import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { TaxProfile } from "@/features/income/api/tax-profile"
 import { TAX } from "@/features/income/constants"
 import { formatAmount } from "@/lib/money"
+import { cn } from "@/lib/utils"
 
 type TaxStatus = TaxProfile["status"]
 
@@ -13,7 +13,7 @@ type TaxSectionProps = {
   isPending: boolean
   isError: boolean
   onRetry: () => void
-  // El estado del grupo es el guardado: elegir otra condición no lo cambia hasta que la página la guarda
+  // Lo marcado es lo guardado: elegir otra condición no lo cambia hasta que la página la guarda
   onChoose: (status: TaxStatus) => void
   // Editar el monotributo abre su diálogo
   monotributoPath: string
@@ -48,32 +48,43 @@ function TaxSection({ profile, isPending, isError, onRetry, onChoose, monotribut
     ].filter((part) => part !== undefined)
 
     return (
-      <RadioGroup
-        aria-labelledby="tax-title"
-        value={profile.status}
-        disabled={disabled}
-        onValueChange={(next) => {
-          const chosen = OPTIONS.find((option) => option.value === next)
-          if (chosen) onChoose(chosen.value)
-        }}
-      >
-        {OPTIONS.map((option) => (
-          <div key={option.value} className="flex flex-col gap-2 rounded-xl border p-1">
-            <label className="flex min-h-11 items-center gap-3 rounded-lg px-3 has-focus-visible:bg-muted/50">
-              <RadioGroupItem value={option.value} />
-              <span className="font-medium">{option.label}</span>
-            </label>
-            {option.value === "monotributo" && profile.status === "monotributo" && (
-              <div className="flex items-center justify-between gap-3 px-3 pb-2">
-                <p className="text-sm text-muted-foreground">{summary.join(" · ")}</p>
-                <Link to={monotributoPath} aria-label={TAX.editAria} className="text-sm font-medium underline-offset-4 hover:underline">
-                  {TAX.edit}
-                </Link>
-              </div>
-            )}
-          </div>
-        ))}
-      </RadioGroup>
+      <div role="group" aria-labelledby="tax-title" className="grid gap-2">
+        {OPTIONS.map((option) => {
+          const selected = profile.status === option.value
+          return (
+            <div key={option.value} className="flex flex-col gap-2 rounded-xl border p-1">
+              {/* Botones y no radios: con flechas un radio se elige al recibir el foco, y acá elegir guarda o abre un diálogo */}
+              <button
+                type="button"
+                aria-pressed={selected}
+                disabled={disabled}
+                onClick={() => onChoose(option.value)}
+                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left outline-none focus-visible:bg-muted/50 disabled:opacity-50"
+              >
+                <span
+                  aria-hidden
+                  className={cn("flex size-4 shrink-0 items-center justify-center rounded-full border", selected ? "border-primary bg-primary" : "border-input")}
+                >
+                  {selected && <span className="size-2 rounded-full bg-primary-foreground" />}
+                </span>
+                <span className="font-medium">{option.label}</span>
+              </button>
+              {option.value === "monotributo" && selected && (
+                <div className="flex items-center justify-between gap-3 px-3 pb-2">
+                  <p className="text-sm text-muted-foreground">{summary.join(" · ")}</p>
+                  <Link
+                    to={monotributoPath}
+                    aria-label={TAX.editAria}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium underline-offset-4 hover:underline"
+                  >
+                    {TAX.edit}
+                  </Link>
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
     )
   })()
 

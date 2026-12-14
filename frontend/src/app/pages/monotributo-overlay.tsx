@@ -16,7 +16,7 @@ function MonotributoOverlay() {
   const profile = useQuery(taxProfileQuery)
   const save = useSaveTaxProfile()
 
-  if (profile.isError) {
+  if (profile.isError && !profile.data) {
     return (
       <ExpenseLoadError
         title={MONOTRIBUTO_FORM.title}

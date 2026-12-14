@@ -31,7 +31,7 @@ function NewIncomeOverlay() {
     )
   }
 
-  if (incomes.isError || methods.isError) {
+  if ((incomes.isError && !incomes.data) || (methods.isError && !methods.data)) {
     return (
       <ExpenseLoadError
         title={INCOME_FORM.newTitle}

@@ -26,7 +26,7 @@ function EditIncomeOverlay() {
   const { update, remove } = useIncomeActions()
   const [confirming, setConfirming] = useState(false)
 
-  if (incomes.isError || methods.isError) {
+  if ((incomes.isError && !incomes.data) || (methods.isError && !methods.data)) {
     return (
       <ExpenseLoadError
         title={INCOME_FORM.editTitle}

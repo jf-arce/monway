@@ -342,16 +342,16 @@ const MONOTRIBUTO: Tax = { status: "monotributo", category: "C", fee_cents: 3000
 test("muestra la condición fiscal guardada, sin facturar por defecto", async () => {
   setup()
 
-  expect(await screen.findByRole("radio", { name: "No facturo" })).toBeChecked()
-  expect(screen.getByRole("radio", { name: "Monotributo" })).not.toBeChecked()
-  expect(screen.getByRole("radio", { name: "Responsable inscripto" })).not.toBeChecked()
+  expect(await screen.findByRole("button", { name: "No facturo" })).toHaveAttribute("aria-pressed", "true")
+  expect(screen.getByRole("button", { name: "Monotributo" })).toHaveAttribute("aria-pressed", "false")
+  expect(screen.getByRole("button", { name: "Responsable inscripto" })).toHaveAttribute("aria-pressed", "false")
 })
 
 test("el monotributo muestra su resumen con Editar", async () => {
   setup({ tax: MONOTRIBUTO })
 
   expect(await screen.findByText("Categoría C · Cuota $ 30.000 · vence el 20 · Sumada a tus gastos")).toBeInTheDocument()
-  expect(screen.getByRole("radio", { name: "Monotributo" })).toBeChecked()
+  expect(screen.getByRole("button", { name: "Monotributo" })).toHaveAttribute("aria-pressed", "true")
   expect(screen.getByRole("link", { name: "Editar monotributo" })).toHaveAttribute("href", "/personal/income/monotributo")
 })
 
@@ -359,7 +359,7 @@ test("responsable inscripto se guarda al elegirlo", async () => {
   const user = userEvent.setup()
   const { calls } = setup()
 
-  await user.click(await screen.findByRole("radio", { name: "Responsable inscripto" }))
+  await user.click(await screen.findByRole("button", { name: "Responsable inscripto" }))
 
   await waitFor(() => expect(calls).toEqual([{ method: "PUT", url: "/api/personal/tax-profile", body: { status: "registered" } }]))
 })
@@ -368,7 +368,7 @@ test("elegir monotributo abre su diálogo y guarda con la cuota sumada a los gas
   const user = userEvent.setup()
   const { calls, router } = setup()
 
-  await user.click(await screen.findByRole("radio", { name: "Monotributo" }))
+  await user.click(await screen.findByRole("button", { name: "Monotributo" }))
   const dialog = await screen.findByRole("dialog", { name: "Monotributo" })
   await user.click(within(dialog).getByRole("combobox", { name: "Categoría" }))
   await user.click(await screen.findByRole("option", { name: "Categoría C" }))
@@ -426,7 +426,7 @@ test("dejar el monotributo con la cuota en los gastos pide confirmar", async () 
   const user = userEvent.setup()
   const { calls } = setup({ tax: MONOTRIBUTO })
 
-  await user.click(await screen.findByRole("radio", { name: "No facturo" }))
+  await user.click(await screen.findByRole("button", { name: "No facturo" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Dejar el monotributo" })
   expect(calls).toHaveLength(0)
   await user.click(within(confirm).getByRole("button", { name: "Quitar" }))
@@ -438,7 +438,7 @@ test("dejar el monotributo sin la cuota en los gastos no pregunta", async () => 
   const user = userEvent.setup()
   const { calls } = setup({ tax: { ...MONOTRIBUTO, fee_in_expenses: false } })
 
-  await user.click(await screen.findByRole("radio", { name: "Responsable inscripto" }))
+  await user.click(await screen.findByRole("button", { name: "Responsable inscripto" }))
 
   await waitFor(() => expect(calls).toHaveLength(1))
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
@@ -466,5 +466,5 @@ test("si falla la condición fiscal ofrece reintentar", async () => {
   expect(await screen.findByText("No pudimos cargar tu condición fiscal.")).toBeInTheDocument()
   recoverTax()
   await user.click(screen.getAllByRole("button", { name: "Reintentar" }).at(-1) ?? document.body)
-  expect(await screen.findByRole("radio", { name: "No facturo" })).toBeChecked()
+  expect(await screen.findByRole("button", { name: "No facturo" })).toHaveAttribute("aria-pressed", "true")
 })
