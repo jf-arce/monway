@@ -7,13 +7,15 @@ import { ONBOARDING, STEP_LABELS } from "@/features/onboarding/constants"
 import { Skeleton } from "@/components/ui/skeleton"
 
 function OnboardingDonePage() {
-  const { done, isPending } = useFirstSteps()
+  const { done, isPending, isError } = useFirstSteps()
   const pending = ONBOARDING_STEPS.filter((step) => !done.has(step))
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <PageHeader title={ONBOARDING.doneTitle} subtitle={pending.length > 0 ? ONBOARDING.donePending : ONBOARDING.doneAll} />
-      {isPending ? (
+      {isError ? (
+        <p role="alert">{ONBOARDING.loadFailed}</p>
+      ) : isPending ? (
         <Skeleton className="h-48 rounded-xl" aria-busy />
       ) : (
         <ul className="flex flex-col gap-3">

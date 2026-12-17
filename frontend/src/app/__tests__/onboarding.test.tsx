@@ -306,3 +306,13 @@ test("la card no aparece si ya se ocultó", async () => {
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
   expect(screen.queryByRole("heading", { name: "Completá tu configuración" })).not.toBeInTheDocument()
 })
+
+test("Atrás vuelve al paso anterior y desde el primero a la bienvenida", async () => {
+  setup("/onboarding/expenses")
+  expect(await screen.findByRole("link", { name: "Atrás" })).toHaveAttribute("href", "/onboarding/payment-methods")
+})
+
+test("el primer paso vuelve a la bienvenida", async () => {
+  setup("/onboarding/payment-methods")
+  expect(await screen.findByRole("link", { name: "Atrás" })).toHaveAttribute("href", "/onboarding")
+})

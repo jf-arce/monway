@@ -21,7 +21,7 @@ function PendingSetupCard({ pending, hiding, onHide }: PendingSetupCardProps) {
           <li key={step}>
             <Link
               to={onboardingPath(step)}
-              className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-sm outline-none transition-colors hover:bg-muted focus-visible:border-ring"
+              className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {PENDING_LABELS[step]}
               <ChevronRight aria-hidden className="size-4 text-muted-foreground" />

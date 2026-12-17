@@ -28,7 +28,7 @@ function StepList(props: StepListProps) {
                 to={onboardingPath(step)}
                 aria-current={state === "current" ? "step" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm outline-none transition-colors hover:bg-muted focus-visible:border-ring",
+                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm outline-none transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
                   state === "current" ? "bg-muted font-medium" : "text-muted-foreground",
                 )}
               >
