@@ -21,9 +21,13 @@ const method = (id: string, kind: string, name: string): Method => ({ id, kind, 
 
 type Expense = { id: string; name: string }
 
-type Setup = { methods?: Method[]; expenses?: Expense[] }
+type Tax = { status: "none" | "monotributo" | "registered"; category: string; fee_cents: number | null; fee_due_day: number | null; fee_in_expenses: boolean; no_income: boolean }
 
-function setup(path: string, { methods = [], expenses = [] }: Setup = {}) {
+const NO_TAX: Tax = { status: "none", category: "", fee_cents: null, fee_due_day: null, fee_in_expenses: false, no_income: false }
+
+type Setup = { methods?: Method[]; expenses?: Expense[]; tax?: Tax }
+
+function setup(path: string, { methods = [], expenses = [], tax = NO_TAX }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   let current = methods
   const calls: { method: string; url: string; body: unknown }[] = []
@@ -63,6 +67,8 @@ function setup(path: string, { methods = [], expenses = [] }: Setup = {}) {
             payment_method_id: null,
           })),
         ),
+      "/api/personal/income-sources": () => Response.json([]),
+      "/api/personal/tax-profile": () => Response.json(tax),
       "/api/categories": () => Response.json([{ id: HOUSING, slug: "vivienda", name: "Vivienda", icon: "house" }]),
     }
     const respond = responses[url]
@@ -163,4 +169,37 @@ test("con un gasto cargado se puede continuar al paso 3", async () => {
   expect(await screen.findByRole("link", { name: "Editar Alquiler" })).toHaveAttribute("href", "/onboarding/expenses/e1")
   await user.click(screen.getByRole("button", { name: "Continuar" }))
   expect(router.state.location.pathname).toBe("/onboarding/income")
+})
+
+test("el paso 3 muestra los tipos de ingreso bajo Primeros pasos y pide declarar algo para terminar", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/income")
+
+  expect(await screen.findByRole("heading", { name: "Tus ingresos" })).toBeInTheDocument()
+  expect(screen.getByText("Agregá lo que cobrás hoy. Después podés cambiarlo desde Ingresos.")).toBeInTheDocument()
+  expect(await screen.findByRole("link", { name: /Sueldo/ })).toHaveAttribute("href", "/onboarding/income/new?kind=salary")
+  expect(screen.getByRole("button", { name: "Terminar" })).toBeDisabled()
+
+  await user.click(screen.getByRole("link", { name: /Sueldo/ }))
+  const dialog = await screen.findByRole("dialog", { name: "Agregar ingreso" })
+  await user.click(within(dialog).getByRole("button", { name: "Cancelar" }))
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/onboarding/income"))
+})
+
+test("indicar que no hay ingresos propios habilita Terminar y lleva a Listo", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/income", { tax: { ...NO_TAX, no_income: true } })
+
+  const finish = await screen.findByRole("button", { name: "Terminar" })
+  await vi.waitFor(() => expect(finish).toBeEnabled())
+  await user.click(finish)
+  expect(router.state.location.pathname).toBe("/onboarding/done")
+})
+
+test("la lista de pasos marca los hechos", async () => {
+  setup("/onboarding/expenses", { methods: [method("m1", "account", "Cuenta sueldo")] })
+
+  const steps = within(await screen.findByRole("navigation", { name: "Pasos" }))
+  expect(await steps.findByRole("link", { name: /¿Con qué pagás\?.*\(hecho\)/ })).toBeInTheDocument()
+  expect(steps.getByRole("link", { name: /Tus gastos/ })).toHaveAttribute("aria-current", "step")
 })

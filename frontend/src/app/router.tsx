@@ -4,6 +4,7 @@ import { InviteLayout } from "@/app/layouts/invite-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { OnboardingLayout } from "@/app/layouts/onboarding-layout"
 import { OnboardingExpensesPage } from "@/app/pages/onboarding-expenses"
+import { OnboardingIncomePage } from "@/app/pages/onboarding-income"
 import { OnboardingPaymentMethodsPage } from "@/app/pages/onboarding-payment-methods"
 import { OnboardingWelcomePage } from "@/app/pages/onboarding-welcome"
 import { AuthPage } from "@/app/pages/auth"
@@ -168,6 +169,15 @@ const routes: RouteObject[] = [
             children: [
               { path: "new", element: <NewExpenseOverlay base={onboardingPath("expenses")} /> },
               { path: ":expenseId", element: <EditExpenseOverlay base={onboardingPath("expenses")} /> },
+            ],
+          },
+          {
+            path: "income",
+            Component: OnboardingIncomePage,
+            children: [
+              { path: "new", element: <NewIncomeOverlay base={onboardingPath("income")} /> },
+              { path: "monotributo", element: <MonotributoOverlay base={onboardingPath("income")} /> },
+              { path: ":incomeId", element: <EditIncomeOverlay base={onboardingPath("income")} /> },
             ],
           },
         ],

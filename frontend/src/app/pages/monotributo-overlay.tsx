@@ -11,8 +11,8 @@ import { useRouteOverlay } from "@/hooks/use-route-overlay"
 import { useSaveTaxProfile } from "@/app/hooks/use-save-tax-profile"
 import { amountToText } from "@/lib/money"
 
-function MonotributoOverlay() {
-  const overlay = useRouteOverlay(INCOME_PATH)
+function MonotributoOverlay({ base = INCOME_PATH }: { base?: string }) {
+  const overlay = useRouteOverlay(base)
   const profile = useQuery(taxProfileQuery)
   const save = useSaveTaxProfile()
 

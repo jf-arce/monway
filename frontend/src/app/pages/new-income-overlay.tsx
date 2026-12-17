@@ -14,8 +14,8 @@ import { toBody } from "@/features/income/utils/to-body"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
-function NewIncomeOverlay() {
-  const overlay = useRouteOverlay(INCOME_PATH)
+function NewIncomeOverlay({ base = INCOME_PATH }: { base?: string }) {
+  const overlay = useRouteOverlay(base)
   const [params] = useSearchParams()
   const incomes = useQuery(incomeSourcesQuery)
   const methods = useQuery(paymentMethodsQuery)
@@ -26,7 +26,7 @@ function NewIncomeOverlay() {
   if (!kind) {
     return (
       <Overlay {...overlay.props} title={INCOME_FORM.newTitle} description={INCOME_FORM.pickKind}>
-        <KindPicker pathFor={newIncomePath} />
+        <KindPicker pathFor={(candidate) => newIncomePath(candidate, base)} />
       </Overlay>
     )
   }

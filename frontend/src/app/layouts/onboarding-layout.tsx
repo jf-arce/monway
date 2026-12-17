@@ -1,13 +1,12 @@
 import { Link, Outlet, useLocation } from "react-router"
+import { useFirstSteps } from "@/app/hooks/use-first-steps"
 import { Logo } from "@/components/logo"
 import { buttonVariants } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { ONBOARDING_STEPS, PERSONAL_HOME, type OnboardingStep } from "@/config/paths"
+import { ONBOARDING_STEPS, PERSONAL_HOME } from "@/config/paths"
 import { StepList } from "@/features/onboarding/components/step-list"
 import { ONBOARDING } from "@/features/onboarding/constants"
-
-const NONE_DONE: ReadonlySet<OnboardingStep> = new Set()
 
 function currentStep(pathname: string) {
   return ONBOARDING_STEPS.find((step) => pathname.split("/")[2] === step)
@@ -16,6 +15,7 @@ function currentStep(pathname: string) {
 function OnboardingLayout() {
   const { pathname } = useLocation()
   const current = currentStep(pathname)
+  const { done } = useFirstSteps()
   const position = current ? ONBOARDING_STEPS.indexOf(current) + 1 : 0
 
   return (
@@ -32,7 +32,7 @@ function OnboardingLayout() {
         )}
         <div className="flex flex-1 flex-col gap-8 lg:flex-row lg:gap-12">
           <aside className="hidden w-60 shrink-0 lg:block">
-            <StepList current={current} done={NONE_DONE} />
+            <StepList current={current} done={done} />
           </aside>
           <main className="@container min-w-0 flex-1">
             <Outlet />

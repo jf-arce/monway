@@ -18,9 +18,9 @@ import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-meth
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 import { amountToText } from "@/lib/money"
 
-function EditIncomeOverlay() {
+function EditIncomeOverlay({ base = INCOME_PATH }: { base?: string }) {
   const { incomeId } = useParams()
-  const overlay = useRouteOverlay(INCOME_PATH)
+  const overlay = useRouteOverlay(base)
   const incomes = useQuery(incomeSourcesQuery)
   const methods = useQuery(paymentMethodsQuery)
   const { update, remove } = useIncomeActions()
@@ -38,7 +38,7 @@ function EditIncomeOverlay() {
   }
   if (incomes.isPending || !methods.data) return null
   const income = incomes.data.find((candidate) => candidate.id === incomeId)
-  if (!income) return <Navigate to={INCOME_PATH} replace />
+  if (!income) return <Navigate to={base} replace />
 
   const sameKind = incomes.data.filter((candidate) => candidate.kind === income.kind).length > 1
 
