@@ -70,6 +70,14 @@ La pantalla `/invite/:token` es pública: muestra la invitación (hogar, rol y n
 
 `GET /api/invites/{token}` es público a propósito y por eso devuelve lo mínimo: nombre y color del hogar, rol, nombre de pila de quien invita, vencimiento y estado para quien mira. Nunca emails, apellidos ni cantidades. Quien ya es miembro recibe además el id del hogar. `POST /api/invites/{token}/accept` pide sesión y CSRF.
 
+## Después de registrarse
+
+Registrarse, ingresar y entrar con Google terminan en `/personal/home`. Ahí Inicio mira `needs_onboarding` de `/api/users/me` y, si la cuenta todavía no terminó Primeros pasos, la manda a `/onboarding` con `replace`. La decisión está en Inicio y no en el registro porque con Google registrarse e ingresar son el mismo botón; por eso también la ven una vez las cuentas que ya existían. Si `/users/me` falla se muestra Inicio.
+
+Con una invitación (`?next=/invite/<token>`) primero va la invitación, y Primeros pasos aparece recién cuando la persona entra a Inicio de Personal. Entrar a un hogar no lo dispara.
+
+Salir de Primeros pasos (**Lo hago después**, **Terminar después** o llegar a Listo) guarda `onboarding_finished_at` antes de navegar. Si falla, la persona se queda donde está y puede reintentar. El detalle está en [architecture.md](architecture.md#decisiones).
+
 ## Errores del servidor
 
 allauth responde con `{ code, param, message }`. `frontend/src/features/auth/utils/show-server-errors.ts` muestra cada error en el campo que indica `param`, o arriba del botón si no hay campo.

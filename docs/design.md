@@ -56,6 +56,18 @@ Alta y edición van en `Overlay` con URL propia (`/new` y `/:incomeId`). El alta
 
 **¿Facturás?:** sección aparte con una sola opción, **No facturo**, **Monotributo** o **Responsable inscripto**, como botones con estado y no como radios: con flechas un radio se elige al recibir el foco, y acá elegir guarda o abre un diálogo. Las dos de los extremos se guardan al elegirlas; Monotributo abre su diálogo (`/income/monotributo`) y recién al guardar queda elegido. Con monotributo se ve un resumen ("Categoría C · Cuota $ 30.000 · vence el 20 · Sumada a tus gastos") con **Editar**. El diálogo pide la categoría (A a K) y, opcionales, la cuota y el día de vencimiento (`DaySelect`, ahora en `components/`), más el interruptor **Sumar la cuota a tus gastos**, que exige los dos. Dejar el monotributo con la cuota sumada pide confirmar, porque la quita de Gastos.
 
+## Primeros pasos
+
+`/onboarding`, fuera de los espacios y sin sidebar, con su propio layout (`app/layouts/onboarding-layout.tsx`): el logo, **Terminar después** y, en escritorio, la lista de pasos a la izquierda (con "(hecho)" para los cargados, no solo un tilde); en celular, "Paso 1 de 3" arriba. El contenido sigue el ancho de cada pantalla.
+
+- **Bienvenida:** los 3 pasos con su bajada, el aviso de que nunca se piden números completos, **Empezar** y **Lo hago después**.
+- **Pasos** (`/onboarding/payment-methods`, `/expenses`, `/income`): las bajadas viven solo acá y aclaran que es una carga inicial. El paso 1 suma tres cards (Cuenta, Tarjeta de crédito, Billetera) que abren el alta con el tipo elegido, sobre la lista de Medios de pago, con el efectivo apagado al empezar. Los pasos 2 y 3 son el tablero de Gastos y la pantalla de Ingresos, tal cual. Al pie, **Atrás** (al paso anterior o a la bienvenida), **Saltear paso** y **Continuar** (**Terminar** en el 3), que se habilita con al menos un medio, un gasto o algo declarado; si no, un aviso lo explica. Todo se guarda al confirmar cada diálogo, así que saltear, volver o salir no pierde nada. Los diálogos se abren sobre el paso con su propia URL (`/onboarding/expenses/new`) y vuelven a él.
+- **Listo** (`/onboarding/done`): una fila por paso con "Cargado" y **Editar**, o "Pendiente" y **Completar**, e **Ir al inicio**.
+
+## Inicio
+
+Por ahora solo la card **Completá tu configuración**, solo en Personal: una fila por paso pendiente (de 44 px, con acceso directo al paso) y **No mostrar más**. No aparece si no falta nada, si se ocultó, ni mientras cargan o fallan los datos, porque con todo pendiente se vería y después se achicaría.
+
 ## Animaciones
 
 Solo se anima lo que explica un cambio: algo se abre, se cierra o sale de una lista. Elegir una opción, tocar un botón o cambiar de pantalla es inmediato.

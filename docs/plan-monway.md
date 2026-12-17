@@ -336,7 +336,7 @@ Se muestra una sola vez, justo después de crear la cuenta.
 - Cada ingreso: monto fijo o «Varía» (promedio opcional), moneda, frecuencia, día de cobro, cuenta y «Agregar otro». Sueldo y jubilación suman **Cobro aguinaldo** (junio y diciembre). Los ingresos suman las frecuencias «Única vez» y «Sin fecha fija».
 - Monotributo: categoría, tope anual, cuota mensual, día de vencimiento y facturado en los últimos 12 meses (opcional). El interruptor «Sumar la cuota a tus gastos fijos» crea el pago.
 
-**Salteos:** «Saltear paso» pasa al siguiente sin guardar ese paso (en el paso 3 lleva a Listo). «Atrás» vuelve sin perder lo cargado. Cada paso salteado queda como pendiente en Listo y en Inicio, con acceso directo. «Terminar» se habilita con al menos una opción marcada. En escritorio: «Terminar después».
+**Salteos:** «Saltear paso» pasa al siguiente y conserva lo que ya se cargó (cada diálogo guarda al confirmar); en el paso 3 lleva a Listo. Los pasos hechos no se guardan: se deducen de lo cargado, y cada paso sin nada queda como pendiente en Listo y en Inicio, con acceso directo. «Continuar» y «Terminar» se habilitan con al menos un medio, un gasto o algo declarado. «Terminar después» está siempre arriba. Primeros pasos aparece al entrar a Inicio de Personal con una cuenta que no lo terminó (también las que ya existían), no al registrarse. Para saber qué quedó hecho en esta versión: sin presupuesto mensual ni el gasto «Resumen» de cada tarjeta, que siguen para después.
 
 **Validaciones:** nombre obligatorio; últimos 4 = 4 dígitos; monto > 0 si es fijo; día de 1 a 31.
 
@@ -389,7 +389,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | 17 | Hogar | Hogar (C); D-Hogar (E) | `/members` | Base | Hecho |
 | 18 | Invitar y miembro | Hogar-invitar, Hogar-miembro (C); D-Hogar-invitar (E) | `/members/invite` | Base | Hecho |
 | 19 | Acceso | Acceso-ingresar, Acceso-crear, Acceso-recuperar (C); D-Acceso (E) | `/auth/login`, `/auth/register`, `/auth/forgot-password` | Base | Hecho |
-| 20 | Primeros pasos | Primeros-pasos-0…4 y variantes (C); D-Primeros-pasos-0…4 (E) | `/onboarding/:step` | V1A | Hecho |
+| 20 | Primeros pasos | Primeros-pasos-0…4 y variantes (C); D-Primeros-pasos-0…4 (E) | `/onboarding`, `/onboarding/payment-methods`, `/onboarding/expenses`, `/onboarding/income`, `/onboarding/done` | V1A | Hecho |
 | 21 | Ajustes | Ajustes (C); D-Ajustes (E) | `/settings` | V1A | Hecho |
 | 22 | Más y Comprobantes | Mas, Comprobantes (C); D-Comprobantes (E) | `/more`, `/receipts` | V1A | Hecho |
 | A | Estados | Estado-vacio, -cargando, -error, -sin-conexion, -guardado, -borrar, -vencido (C); D-Estado-vacio (E) | (componentes) | V1A | Hecho |
@@ -443,7 +443,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 Movimientos → tocar el gasto → **Pasar a Hogar**. Deja de contar en Personal y pasa a Hogar con «pagó» = quien lo cargó.
 
 ### Empezar (primera vez)
-Crear cuenta → Primeros pasos (3 pasos, salteables) → Listo → Inicio con «Completá tu configuración» si quedaron pasos.
+Crear cuenta → Inicio, que la manda a Primeros pasos (3 pasos, salteables) → Listo → Inicio con «Completá tu configuración» si quedaron pasos.
 
 ---
 
@@ -829,7 +829,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 
 ### Hito 4 · Medios de pago y primeros pasos (1–2 semanas)
 - `payment_methods`, alta de cuenta, tarjeta y billetera, efectivo. Aviso de «nunca pedimos número completo».
-- **Primeros pasos** completo (bienvenida, 3 pasos, Listo, salteos, pendientes), con sus variantes.
+- **Primeros pasos** completo (bienvenida, 3 pasos, Listo, salteos, pendientes). Hecho, junto con gastos que se repiten, ingresos y monotributo básico.
 - **Medios de pago** (lista) y **Detalle de tarjeta** con datos reales de `statement_for_card` (puede quedar con los datos de compras que haya en ese momento).
 - **Listo cuando:** una persona nueva completa o saltea los pasos y llega a un Inicio vacío con «Completá tu configuración».
 
