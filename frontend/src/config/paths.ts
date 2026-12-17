@@ -40,6 +40,15 @@ function withoutNewHousehold(search: string) {
   return params.size > 0 ? `?${params}` : ""
 }
 
+// Primeros pasos queda fuera de los espacios: es un recorrido de pantalla completa
+const ONBOARDING_STEPS = ["payment-methods", "expenses", "income"] as const
+
+type OnboardingStep = (typeof ONBOARDING_STEPS)[number]
+
+const ONBOARDING_PATH = "/onboarding"
+
+const onboardingPath = (step?: OnboardingStep | "done") => (step ? `${ONBOARDING_PATH}/${step}` : ONBOARDING_PATH)
+
 const invitePath = (token: string) => `/invite/${token}`
 
 const isSection = (value: string | undefined): value is Section => SECTIONS.some((section) => section === value)
@@ -62,6 +71,7 @@ const paths = {
   household: "households/:householdId",
   newHousehold: "households/new",
   invite: "invite/:token",
+  onboarding: "onboarding",
   auth: {
     login: "/auth/login",
     register: "/auth/register",
@@ -69,6 +79,8 @@ const paths = {
 } as const
 
 export {
+  ONBOARDING_PATH,
+  ONBOARDING_STEPS,
   PERSONAL,
   PERSONAL_HOME,
   SECTIONS,
@@ -77,6 +89,7 @@ export {
   householdSpace,
   invitePath,
   isNewHousehold,
+  onboardingPath,
   paths,
   sectionOf,
   spacePath,
@@ -85,4 +98,4 @@ export {
   withNewHousehold,
   withoutNewHousehold,
 }
-export type { Section, Space }
+export type { OnboardingStep, Section, Space }

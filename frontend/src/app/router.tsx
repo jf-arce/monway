@@ -2,6 +2,8 @@ import { createBrowserRouter, type LoaderFunctionArgs, redirect, replace, type R
 import { AppLayout } from "@/app/layouts/app-layout"
 import { InviteLayout } from "@/app/layouts/invite-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
+import { OnboardingLayout } from "@/app/layouts/onboarding-layout"
+import { OnboardingWelcomePage } from "@/app/pages/onboarding-welcome"
 import { AuthPage } from "@/app/pages/auth"
 import { EditExpenseOverlay } from "@/app/pages/edit-expense-overlay"
 import { ExpensesPage } from "@/app/pages/expenses"
@@ -144,6 +146,12 @@ const routes: RouteObject[] = [
         ],
       },
       { index: true, loader: toSpaceHome },
+      {
+        path: paths.onboarding,
+        Component: OnboardingLayout,
+        loader: requireSession,
+        children: [{ index: true, Component: OnboardingWelcomePage }],
+      },
       { Component: InviteLayout, children: [{ path: paths.invite, Component: InvitePage }] },
       {
         Component: AuthLayout,

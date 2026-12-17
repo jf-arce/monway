@@ -1,0 +1,47 @@
+import { Link, Outlet, useLocation } from "react-router"
+import { Logo } from "@/components/logo"
+import { buttonVariants } from "@/components/ui/button"
+import { Toaster } from "@/components/ui/sonner"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import { ONBOARDING_STEPS, PERSONAL_HOME, type OnboardingStep } from "@/config/paths"
+import { StepList } from "@/features/onboarding/components/step-list"
+import { ONBOARDING } from "@/features/onboarding/constants"
+
+const NONE_DONE: ReadonlySet<OnboardingStep> = new Set()
+
+function currentStep(pathname: string) {
+  return ONBOARDING_STEPS.find((step) => pathname.split("/")[2] === step)
+}
+
+function OnboardingLayout() {
+  const { pathname } = useLocation()
+  const current = currentStep(pathname)
+  const position = current ? ONBOARDING_STEPS.indexOf(current) + 1 : 0
+
+  return (
+    <TooltipProvider>
+      <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-8 px-5 py-6 sm:px-8 lg:py-10">
+        <header className="flex items-center justify-between gap-4">
+          <Logo />
+          <Link to={PERSONAL_HOME} className={buttonVariants({ variant: "ghost" })}>
+            {ONBOARDING.later}
+          </Link>
+        </header>
+        {position > 0 && (
+          <p className="text-sm text-muted-foreground tabular-nums lg:hidden">{ONBOARDING.stepOf(position, ONBOARDING_STEPS.length)}</p>
+        )}
+        <div className="flex flex-1 flex-col gap-8 lg:flex-row lg:gap-12">
+          <aside className="hidden w-60 shrink-0 lg:block">
+            <StepList current={current} done={NONE_DONE} />
+          </aside>
+          <main className="@container min-w-0 flex-1">
+            <Outlet />
+          </main>
+        </div>
+      </div>
+      <Toaster richColors position="bottom-right" />
+    </TooltipProvider>
+  )
+}
+
+export { OnboardingLayout }

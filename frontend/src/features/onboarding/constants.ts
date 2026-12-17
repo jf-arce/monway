@@ -1,0 +1,35 @@
+import { type OnboardingStep } from "@/config/paths"
+
+const STEP_LABELS: Record<OnboardingStep, string> = {
+  "payment-methods": "¿Con qué pagás?",
+  expenses: "Tus gastos",
+  income: "Tus ingresos",
+}
+
+const STEP_HELP: Record<OnboardingStep, string> = {
+  "payment-methods": "Agregá los medios que más usás. Después podés sumar otros desde Más.",
+  expenses: "Empezá por los que se repiten, como alquiler, servicios o suscripciones. Después podés sumar más desde Gastos.",
+  income: "Agregá lo que cobrás hoy. Después podés cambiarlo desde Ingresos.",
+}
+
+const ONBOARDING = {
+  later: "Terminar después",
+  stepsLabel: "Pasos",
+  stepDone: "(hecho)",
+  stepOf: (current: number, total: number) => `Paso ${current} de ${total}`,
+  welcomeTitle: "Armemos tu configuración",
+  welcomeDescription: "Son 3 pasos cortos. Podés saltear cualquiera y completarlo después desde Inicio.",
+  privacy: "Nunca te pedimos números completos de tarjeta, ni códigos de seguridad ni claves.",
+  start: "Empezar",
+  skipAll: "Lo hago después",
+  skipStep: "Saltear paso",
+  next: "Continuar",
+  finish: "Terminar",
+  nextBlocked: {
+    "payment-methods": "Agregá al menos un medio para continuar, o salteá este paso.",
+    expenses: "Agregá al menos un gasto para continuar, o salteá este paso.",
+    income: "Cargá un ingreso o indicá que no tenés para terminar, o salteá este paso.",
+  } satisfies Record<OnboardingStep, string>,
+}
+
+export { ONBOARDING, STEP_HELP, STEP_LABELS }
