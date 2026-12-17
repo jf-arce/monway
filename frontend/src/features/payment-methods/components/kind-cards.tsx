@@ -22,7 +22,7 @@ function KindCards({ methods, pathFor }: KindCardsProps) {
           <li key={kind}>
             <Link
               to={pathFor(kind)}
-              className="flex h-full min-h-11 flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring"
+              className="flex h-full min-h-11 flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none transition-colors hover:border-primary/40 hover:bg-primary/10 focus-visible:border-ring"
             >
               <span className="flex items-center gap-3">
                 <IconTile>

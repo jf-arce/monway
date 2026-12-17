@@ -40,7 +40,7 @@ function IncomeCard({ income, to, depositName, onDelete }: IncomeCardProps) {
           </span>
         </span>
         <span className="flex flex-wrap items-baseline gap-x-3">
-          <span className="text-lg font-semibold tabular-nums">{fixed && average ? average : INCOME.variableAmount}</span>
+          <span className="text-2xl font-semibold tabular-nums">{fixed && average ? average : INCOME.variableAmount}</span>
           {!fixed && average && <span className="text-sm text-muted-foreground tabular-nums">{INCOME.average(average)}</span>}
         </span>
         <ul className="flex flex-wrap gap-2">

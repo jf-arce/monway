@@ -73,7 +73,7 @@ function IncomeBoard({ incomes, isPending, isError, onRetry, paymentMethodNames,
                 <li key={kind}>
                   <Link
                     to={newPath(kind)}
-                    className="flex h-full min-h-11 items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring"
+                    className="flex h-full min-h-11 items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none transition-colors hover:border-primary/40 hover:bg-primary/10 focus-visible:border-ring"
                   >
                     <IconTile>
                       <Icon aria-hidden />
