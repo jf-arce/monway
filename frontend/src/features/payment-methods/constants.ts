@@ -71,9 +71,9 @@ const PAYMENT_METHOD_FORM = {
   dueDay: "Día de vencimiento (opcional)",
   dayInvalid: `Elegí un día del 1 al ${MONTH_DAY_MAX}.`,
   kindHelp: {
-    account: "Caja de ahorro o cuenta corriente. Sirve para gastos con débito o transferencia.",
-    credit_card: "Para gastos que pagás después, en el resumen de la tarjeta.",
-    wallet: "Billeteras virtuales y apps de pago.",
+    account: "Para débito y transferencias.",
+    credit_card: "Para lo que pagás después.",
+    wallet: "Billeteras y apps de pago.",
     cash: "",
   } satisfies Record<PaymentMethodKind, string>,
   submitNew: "Agregar",

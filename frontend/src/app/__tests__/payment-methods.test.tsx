@@ -130,7 +130,7 @@ test("una cuenta no manda días y explica para qué sirve", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ path: "/personal/payment-methods/new" })
 
-  expect(await screen.findByText("Caja de ahorro o cuenta corriente. Sirve para gastos con débito o transferencia.")).toBeInTheDocument()
+  expect(await screen.findByText("Para débito y transferencias.")).toBeInTheDocument()
   await user.type(screen.getByLabelText("Nombre"), "Cuenta sueldo")
   await user.click(screen.getByRole("button", { name: "Agregar" }))
 
@@ -438,12 +438,12 @@ test("la ayuda debajo de las pestañas cambia con el tipo", async () => {
   const user = userEvent.setup()
   setup({ path: "/personal/payment-methods/new" })
 
-  expect(await screen.findByText(/Caja de ahorro o cuenta corriente/)).toBeInTheDocument()
+  expect(await screen.findByText(/Para débito y transferencias/)).toBeInTheDocument()
   await user.click(screen.getByRole("tab", { name: "Crédito" }))
-  expect(screen.getByText(/resumen de la tarjeta/)).toBeInTheDocument()
-  expect(screen.queryByText(/Caja de ahorro/)).not.toBeInTheDocument()
+  expect(screen.getByText(/Para lo que pagás después/)).toBeInTheDocument()
+  expect(screen.queryByText(/Para débito y transferencias/)).not.toBeInTheDocument()
   await user.click(screen.getByRole("tab", { name: "Billetera" }))
-  expect(screen.getByText(/Billeteras virtuales/)).toBeInTheDocument()
+  expect(screen.getByText(/Billeteras y apps de pago/)).toBeInTheDocument()
 })
 
 test("una billetera de la lista completa el nombre y se puede cambiar para cargarla más de una vez", async () => {

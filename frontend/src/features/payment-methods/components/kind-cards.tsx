@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { Badge } from "@/components/reui/badge"
 import { IconTile } from "@/components/reui/icon-tile"
 import { CREATABLE_KINDS, KIND_LABELS, PAYMENT_METHOD_FORM, PAYMENT_METHODS } from "@/features/payment-methods/constants"
 import type { PaymentMethod } from "@/features/payment-methods/api/payment-methods"
@@ -30,7 +31,11 @@ function KindCards({ methods, pathFor }: KindCardsProps) {
                 <span className="font-medium">{KIND_LABELS[kind].tab}</span>
               </span>
               <span className="text-sm text-muted-foreground">{PAYMENT_METHOD_FORM.kindHelp[kind]}</span>
-              {count > 0 && <span className="mt-auto text-sm text-muted-foreground tabular-nums">{PAYMENT_METHODS.loaded(count)}</span>}
+              {count > 0 && (
+                <Badge variant="secondary" size="xl" radius="full" className="mt-auto tabular-nums">
+                  {PAYMENT_METHODS.loaded(count)}
+                </Badge>
+              )}
             </Link>
           </li>
         )
