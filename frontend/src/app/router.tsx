@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/layouts/app-layout"
 import { InviteLayout } from "@/app/layouts/invite-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { OnboardingLayout } from "@/app/layouts/onboarding-layout"
+import { OnboardingExpensesPage } from "@/app/pages/onboarding-expenses"
 import { OnboardingPaymentMethodsPage } from "@/app/pages/onboarding-payment-methods"
 import { OnboardingWelcomePage } from "@/app/pages/onboarding-welcome"
 import { AuthPage } from "@/app/pages/auth"
@@ -159,6 +160,14 @@ const routes: RouteObject[] = [
             children: [
               { path: "new", element: <NewPaymentMethodOverlay base={onboardingPath("payment-methods")} /> },
               { path: ":methodId", element: <EditPaymentMethodOverlay base={onboardingPath("payment-methods")} /> },
+            ],
+          },
+          {
+            path: "expenses",
+            Component: OnboardingExpensesPage,
+            children: [
+              { path: "new", element: <NewExpenseOverlay base={onboardingPath("expenses")} /> },
+              { path: ":expenseId", element: <EditExpenseOverlay base={onboardingPath("expenses")} /> },
             ],
           },
         ],

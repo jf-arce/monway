@@ -7,6 +7,8 @@ import { afterEach, expect, test, vi } from "vitest"
 import { routes } from "@/app/router"
 import { queryClient } from "@/lib/query-client"
 
+const HOUSING = "c1000000-0000-4000-8000-000000000001"
+
 afterEach(() => {
   vi.unstubAllGlobals()
   queryClient.clear()
@@ -17,9 +19,11 @@ type Method = { id: string; kind: string; name: string; provider: string; bank: 
 
 const method = (id: string, kind: string, name: string): Method => ({ id, kind, name, provider: "", bank: "", last4: "", closing_day: null, due_day: null })
 
-type Setup = { methods?: Method[] }
+type Expense = { id: string; name: string }
 
-function setup(path: string, { methods = [] }: Setup = {}) {
+type Setup = { methods?: Method[]; expenses?: Expense[] }
+
+function setup(path: string, { methods = [], expenses = [] }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   let current = methods
   const calls: { method: string; url: string; body: unknown }[] = []
@@ -44,6 +48,22 @@ function setup(path: string, { methods = [] }: Setup = {}) {
       "/api/users/me": () =>
         Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null, needs_onboarding: true, setup_hidden: false }),
       "/api/personal/payment-methods": () => Response.json(current),
+      "/api/personal/recurring-expenses": () =>
+        Response.json(
+          expenses.map((expense) => ({
+            ...expense,
+            category_id: HOUSING,
+            amount_kind: "fixed",
+            amount_cents: 42000000,
+            currency: "ARS",
+            frequency: "monthly",
+            starts_on: "2027-01-05",
+            next_due_on: "2027-01-05",
+            is_auto_debit: false,
+            payment_method_id: null,
+          })),
+        ),
+      "/api/categories": () => Response.json([{ id: HOUSING, slug: "vivienda", name: "Vivienda", icon: "house" }]),
     }
     const respond = responses[url]
     if (!respond) throw new Error(`Pedido sin mock: GET ${url}`)
@@ -117,4 +137,30 @@ test("un medio ya cargado habilita Continuar y se edita desde el paso", async ()
 
   expect(await screen.findByRole("link", { name: "Editar Cuenta sueldo" })).toHaveAttribute("href", "/onboarding/payment-methods/m1")
   expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled()
+})
+
+test("el paso 2 muestra el tablero bajo Primeros pasos y pide al menos un gasto", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/expenses")
+
+  expect(await screen.findByRole("heading", { name: "Tus gastos" })).toBeInTheDocument()
+  expect(screen.getByText(/Empezá por los que se repiten/)).toBeInTheDocument()
+  expect(await screen.findByRole("link", { name: "Agregar gasto" })).toHaveAttribute("href", "/onboarding/expenses/new")
+  expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled()
+
+  await user.click(screen.getByRole("link", { name: "Agregar Alquiler" }))
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  expect(within(dialog).getByLabelText("Nombre")).toHaveValue("Alquiler")
+
+  await user.click(within(dialog).getByRole("button", { name: "Cancelar" }))
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/onboarding/expenses"))
+})
+
+test("con un gasto cargado se puede continuar al paso 3", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/expenses", { expenses: [{ id: "e1", name: "Alquiler" }] })
+
+  expect(await screen.findByRole("link", { name: "Editar Alquiler" })).toHaveAttribute("href", "/onboarding/expenses/e1")
+  await user.click(screen.getByRole("button", { name: "Continuar" }))
+  expect(router.state.location.pathname).toBe("/onboarding/income")
 })

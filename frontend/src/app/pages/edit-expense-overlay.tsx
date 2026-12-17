@@ -19,11 +19,11 @@ import { toBody } from "@/features/recurring-expenses/utils/to-body"
 import { amountToText } from "@/lib/money"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
-const BACK = spacePath(PERSONAL, "expenses")
+const DEFAULT_BASE = spacePath(PERSONAL, "expenses")
 
-function EditExpenseOverlay() {
+function EditExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
   const { expenseId } = useParams()
-  const overlay = useRouteOverlay(BACK)
+  const overlay = useRouteOverlay(base)
   const expenses = useQuery(recurringExpensesQuery)
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
@@ -41,7 +41,7 @@ function EditExpenseOverlay() {
   }
   if (expenses.isPending || !categories.data || !methods.data) return null
   const expense = expenses.data?.find((candidate) => candidate.id === expenseId)
-  if (!expense) return <Navigate to={BACK} replace />
+  if (!expense) return <Navigate to={base} replace />
 
   return (
     <Overlay {...overlay.props} title={EXPENSE_FORM.editTitle}>

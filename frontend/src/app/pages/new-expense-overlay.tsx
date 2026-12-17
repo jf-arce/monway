@@ -14,8 +14,11 @@ import { suggestionValues } from "@/features/recurring-expenses/utils/suggestion
 import { toBody } from "@/features/recurring-expenses/utils/to-body"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
-function NewExpenseOverlay() {
-  const overlay = useRouteOverlay(spacePath(PERSONAL, "expenses"))
+const DEFAULT_BASE = spacePath(PERSONAL, "expenses")
+
+// `base` es la pantalla debajo del diálogo: Gastos o el paso 2 de Primeros pasos
+function NewExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
+  const overlay = useRouteOverlay(base)
   const [params] = useSearchParams()
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
