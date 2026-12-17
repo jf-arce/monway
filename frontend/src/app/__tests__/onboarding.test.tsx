@@ -25,12 +25,13 @@ type Tax = { status: "none" | "monotributo" | "registered"; category: string; fe
 
 const NO_TAX: Tax = { status: "none", category: "", fee_cents: null, fee_due_day: null, fee_in_expenses: false, no_income: false }
 
-type Setup = { methods?: Method[]; expenses?: Expense[]; tax?: Tax; needsOnboarding?: boolean; meFails?: boolean; finishFails?: boolean }
+type Setup = { methods?: Method[]; expenses?: Expense[]; tax?: Tax; needsOnboarding?: boolean; meFails?: boolean; finishFails?: boolean; setupHidden?: boolean }
 
-function setup(path: string, { methods = [], expenses = [], tax = NO_TAX, needsOnboarding = true, meFails = false, finishFails = false }: Setup = {}) {
+function setup(path: string, { methods = [], expenses = [], tax = NO_TAX, needsOnboarding = true, meFails = false, finishFails = false, setupHidden = false }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   let current = methods
   let pendingOnboarding = needsOnboarding
+  let hidden = setupHidden
   const calls: { method: string; url: string; body: unknown }[] = []
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const verb = init?.method ?? "GET"
@@ -47,6 +48,10 @@ function setup(path: string, { methods = [], expenses = [], tax = NO_TAX, needsO
         pendingOnboarding = false
         return new Response(null, { status: 204 })
       }
+      if (url === "/api/users/me/setup/hide") {
+        hidden = true
+        return new Response(null, { status: 204 })
+      }
       if (verb === "DELETE") {
         current = current.filter((item) => !url.endsWith(item.id))
         return new Response(null, { status: 204 })
@@ -58,7 +63,7 @@ function setup(path: string, { methods = [], expenses = [], tax = NO_TAX, needsO
       "/api/users/me": () =>
         meFails
           ? new Response("{}", { status: 500 })
-          : Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null, needs_onboarding: pendingOnboarding, setup_hidden: false }),
+          : Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null, needs_onboarding: pendingOnboarding, setup_hidden: hidden }),
       "/api/households": () => Response.json([]),
       "/api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
       "/api/personal/payment-methods": () => Response.json(current),
@@ -264,4 +269,40 @@ test("Inicio se muestra si la cuenta ya terminó Primeros pasos", async () => {
 test("si falla /users/me se muestra Inicio", async () => {
   setup("/personal/home", { meFails: true })
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+})
+
+test("Inicio ofrece completar lo que quedó pendiente", async () => {
+  setup("/personal/home", { needsOnboarding: false, methods: [method("m1", "account", "Cuenta sueldo")] })
+
+  expect(await screen.findByRole("heading", { name: "Completá tu configuración" })).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Cargá tus gastos" })).toHaveAttribute("href", "/onboarding/expenses")
+  expect(screen.getByRole("link", { name: "Contanos qué ingresos tenés" })).toHaveAttribute("href", "/onboarding/income")
+  expect(screen.queryByRole("link", { name: "Agregá tus medios de pago" })).not.toBeInTheDocument()
+})
+
+test("Inicio no muestra la card si ya está todo declarado", async () => {
+  setup("/personal/home", {
+    needsOnboarding: false,
+    methods: [method("m1", "account", "Cuenta sueldo")],
+    expenses: [{ id: "e1", name: "Alquiler" }],
+    tax: { ...NO_TAX, no_income: true },
+  })
+
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  await vi.waitFor(() => expect(screen.queryByRole("heading", { name: "Completá tu configuración" })).not.toBeInTheDocument())
+})
+
+test("No mostrar más oculta la card y no vuelve", async () => {
+  const user = userEvent.setup()
+  const { calls } = setup("/personal/home", { needsOnboarding: false })
+
+  await user.click(await screen.findByRole("button", { name: "No mostrar más" }))
+  await vi.waitFor(() => expect(screen.queryByRole("heading", { name: "Completá tu configuración" })).not.toBeInTheDocument())
+  expect(calls.map((call) => call.url)).toEqual(["/api/users/me/setup/hide"])
+})
+
+test("la card no aparece si ya se ocultó", async () => {
+  setup("/personal/home", { needsOnboarding: false, setupHidden: true })
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+  expect(screen.queryByRole("heading", { name: "Completá tu configuración" })).not.toBeInTheDocument()
 })

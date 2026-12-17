@@ -12,7 +12,16 @@ const STEP_HELP: Record<OnboardingStep, string> = {
   income: "Agregá lo que cobrás hoy. Después podés cambiarlo desde Ingresos.",
 }
 
+const PENDING_LABELS: Record<OnboardingStep, string> = {
+  "payment-methods": "Agregá tus medios de pago",
+  expenses: "Cargá tus gastos",
+  income: "Contanos qué ingresos tenés",
+}
+
 const ONBOARDING = {
+  pendingTitle: "Completá tu configuración",
+  hide: "No mostrar más",
+  hideFailed: "No pudimos ocultar la tarjeta. Probá de nuevo.",
   later: "Terminar después",
   stepsLabel: "Pasos",
   stepDone: "(hecho)",
@@ -41,4 +50,4 @@ const ONBOARDING = {
   } satisfies Record<OnboardingStep, string>,
 }
 
-export { ONBOARDING, STEP_HELP, STEP_LABELS }
+export { ONBOARDING, PENDING_LABELS, STEP_HELP, STEP_LABELS }

@@ -9,6 +9,8 @@ type FirstSteps = {
   // Los pasos hechos no se guardan: se deducen de lo que ya está cargado
   done: ReadonlySet<OnboardingStep>
   isPending: boolean
+  // Con un error, lo que falta puede ser por no haber cargado y no por no estar hecho
+  isError: boolean
 }
 
 function useFirstSteps(): FirstSteps {
@@ -24,7 +26,11 @@ function useFirstSteps(): FirstSteps {
   const declared = (incomes.data?.length ?? 0) > 0 || (profile.data !== undefined && (profile.data.status !== "none" || profile.data.no_income))
   if (declared) done.add("income")
 
-  return { done, isPending: methods.isPending || expenses.isPending || incomes.isPending || profile.isPending }
+  return {
+    done,
+    isPending: methods.isPending || expenses.isPending || incomes.isPending || profile.isPending,
+    isError: methods.isError || expenses.isError || incomes.isError || profile.isError,
+  }
 }
 
 export { useFirstSteps }
