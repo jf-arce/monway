@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query"
 import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { createMemoryRouter } from "react-router"
 import { RouterProvider } from "react-router/dom"
 import { afterEach, expect, test, vi } from "vitest"
@@ -12,11 +13,37 @@ afterEach(() => {
   queryClient.setDefaultOptions({})
 })
 
-function setup(path: string) {
+type Method = { id: string; kind: string; name: string; provider: string; bank: string; last4: string; closing_day: number | null; due_day: number | null }
+
+const method = (id: string, kind: string, name: string): Method => ({ id, kind, name, provider: "", bank: "", last4: "", closing_day: null, due_day: null })
+
+type Setup = { methods?: Method[] }
+
+function setup(path: string, { methods = [] }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
-  vi.stubGlobal("fetch", async (url: string) => {
+  let current = methods
+  const calls: { method: string; url: string; body: unknown }[] = []
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+    const verb = init?.method ?? "GET"
+    if (verb !== "GET") {
+      const body: unknown = init?.body ? JSON.parse(String(init.body)) : undefined
+      calls.push({ method: verb, url, body })
+      if (verb === "POST" && url === "/api/personal/payment-methods") {
+        const created = method("new", "cash", "Efectivo")
+        current = [...current, created]
+        return Response.json(created, { status: 201 })
+      }
+      if (verb === "DELETE") {
+        current = current.filter((item) => !url.endsWith(item.id))
+        return new Response(null, { status: 204 })
+      }
+      throw new Error(`Pedido sin mock: ${verb} ${url}`)
+    }
     const responses: Record<string, () => Response> = {
       "/_allauth/browser/v1/auth/session": () => Response.json({ data: { user: { email: "ana@example.com" } } }),
+      "/api/users/me": () =>
+        Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null, needs_onboarding: true, setup_hidden: false }),
+      "/api/personal/payment-methods": () => Response.json(current),
     }
     const respond = responses[url]
     if (!respond) throw new Error(`Pedido sin mock: GET ${url}`)
@@ -28,7 +55,7 @@ function setup(path: string) {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return router
+  return { router, calls }
 }
 
 test("la bienvenida muestra los 3 pasos y el aviso de privacidad", async () => {
@@ -45,4 +72,49 @@ test("la bienvenida muestra los 3 pasos y el aviso de privacidad", async () => {
   expect(screen.getByRole("link", { name: "Empezar" })).toHaveAttribute("href", "/onboarding/payment-methods")
   expect(screen.getByRole("link", { name: "Lo hago después" })).toHaveAttribute("href", "/personal/home")
   expect(screen.getByRole("link", { name: "Terminar después" })).toHaveAttribute("href", "/personal/home")
+})
+
+test("el paso 1 pide al menos un medio para continuar y deja saltearlo", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/payment-methods")
+
+  expect(await screen.findByRole("heading", { name: "¿Con qué pagás?" })).toBeInTheDocument()
+  expect(screen.getByText("Agregá los medios que más usás. Después podés sumar otros desde Más.")).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled()
+  expect(await screen.findByRole("switch", { name: "Pago en efectivo" })).not.toBeChecked()
+  expect(await screen.findByRole("link", { name: /Tarjeta de crédito/ })).toHaveAttribute("href", "/onboarding/payment-methods/new?kind=credit_card")
+
+  await user.click(screen.getByRole("button", { name: "Saltear paso" }))
+  expect(router.state.location.pathname).toBe("/onboarding/expenses")
+})
+
+test("prender el efectivo habilita Continuar", async () => {
+  const user = userEvent.setup()
+  const { router, calls } = setup("/onboarding/payment-methods")
+
+  await user.click(await screen.findByRole("switch", { name: "Pago en efectivo" }))
+  expect(calls[0]).toMatchObject({ method: "POST", body: { kind: "cash" } })
+  const next = await screen.findByRole("button", { name: "Continuar" })
+  await vi.waitFor(() => expect(next).toBeEnabled())
+  await user.click(next)
+  expect(router.state.location.pathname).toBe("/onboarding/expenses")
+})
+
+test("el alta de un medio se abre sobre el paso con el tipo elegido y vuelve a él", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/payment-methods")
+
+  await user.click(await screen.findByRole("link", { name: /Billetera/ }))
+  const dialog = await screen.findByRole("dialog", { name: "Agregar medio de pago" })
+  expect(within(dialog).getByRole("tab", { name: "Billetera", selected: true })).toBeInTheDocument()
+
+  await user.click(within(dialog).getByRole("button", { name: "Cancelar" }))
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/onboarding/payment-methods"))
+})
+
+test("un medio ya cargado habilita Continuar y se edita desde el paso", async () => {
+  setup("/onboarding/payment-methods", { methods: [method("m1", "account", "Cuenta sueldo")] })
+
+  expect(await screen.findByRole("link", { name: "Editar Cuenta sueldo" })).toHaveAttribute("href", "/onboarding/payment-methods/m1")
+  expect(screen.getByRole("button", { name: "Continuar" })).toBeEnabled()
 })

@@ -1,0 +1,42 @@
+import type { ReactNode } from "react"
+import { PageHeader } from "@/components/page-header"
+import { Button } from "@/components/ui/button"
+import type { OnboardingStep } from "@/config/paths"
+import { ONBOARDING, STEP_HELP, STEP_LABELS } from "@/features/onboarding/constants"
+
+type StepFrameProps = {
+  step: OnboardingStep
+  children: ReactNode
+  // Seguir pide haber cargado algo; saltear no
+  canContinue: boolean
+  continueLabel?: string
+  busy?: boolean
+  onContinue: () => void
+  onSkip: () => void
+}
+
+function StepFrame({ step, children, canContinue, continueLabel = ONBOARDING.next, busy = false, onContinue, onSkip }: StepFrameProps) {
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+      <PageHeader title={STEP_LABELS[step]} subtitle={STEP_HELP[step]} />
+      {children}
+      <div className="flex flex-col gap-3 border-t pt-6">
+        {!canContinue && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {ONBOARDING.nextBlocked[step]}
+          </p>
+        )}
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <Button variant="outline" disabled={busy} onClick={onSkip}>
+            {ONBOARDING.skipStep}
+          </Button>
+          <Button disabled={!canContinue || busy} onClick={onContinue}>
+            {continueLabel}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export { StepFrame }

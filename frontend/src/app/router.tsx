@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/layouts/app-layout"
 import { InviteLayout } from "@/app/layouts/invite-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { OnboardingLayout } from "@/app/layouts/onboarding-layout"
+import { OnboardingPaymentMethodsPage } from "@/app/pages/onboarding-payment-methods"
 import { OnboardingWelcomePage } from "@/app/pages/onboarding-welcome"
 import { AuthPage } from "@/app/pages/auth"
 import { EditExpenseOverlay } from "@/app/pages/edit-expense-overlay"
@@ -27,7 +28,7 @@ import { PaymentMethodsPage } from "@/app/pages/payment-methods"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
-import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, paths, spacePath, withNewHousehold } from "@/config/paths"
+import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, onboardingPath, paths, spacePath, withNewHousehold } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { readNext } from "@/features/auth/utils/next-path"
 import { spaceQuery } from "@/features/households/api/households"
@@ -150,7 +151,17 @@ const routes: RouteObject[] = [
         path: paths.onboarding,
         Component: OnboardingLayout,
         loader: requireSession,
-        children: [{ index: true, Component: OnboardingWelcomePage }],
+        children: [
+          { index: true, Component: OnboardingWelcomePage },
+          {
+            path: "payment-methods",
+            Component: OnboardingPaymentMethodsPage,
+            children: [
+              { path: "new", element: <NewPaymentMethodOverlay base={onboardingPath("payment-methods")} /> },
+              { path: ":methodId", element: <EditPaymentMethodOverlay base={onboardingPath("payment-methods")} /> },
+            ],
+          },
+        ],
       },
       { Component: InviteLayout, children: [{ path: paths.invite, Component: InvitePage }] },
       {

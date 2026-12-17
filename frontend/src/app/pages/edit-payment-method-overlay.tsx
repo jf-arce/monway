@@ -11,11 +11,11 @@ import { OTHER_PROVIDER } from "@/features/payment-methods/providers"
 import { toBody } from "@/features/payment-methods/utils/to-body"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
-const BACK = spacePath(PERSONAL, "payment-methods")
+const DEFAULT_BASE = spacePath(PERSONAL, "payment-methods")
 
-function EditPaymentMethodOverlay() {
+function EditPaymentMethodOverlay({ base = DEFAULT_BASE }: { base?: string }) {
   const { methodId } = useParams()
-  const overlay = useRouteOverlay(BACK)
+  const overlay = useRouteOverlay(base)
   const { data, isPending } = useQuery(paymentMethodsQuery)
   const { update } = usePaymentMethodActions()
 
@@ -23,7 +23,7 @@ function EditPaymentMethodOverlay() {
   const method = data?.find((candidate) => candidate.id === methodId)
   const kind = CREATABLE_KINDS.find((candidate) => candidate === method?.kind)
   // El efectivo no tiene nada para editar: se prende y apaga desde la lista
-  if (!method || !kind) return <Navigate to={BACK} replace />
+  if (!method || !kind) return <Navigate to={base} replace />
 
   return (
     <Overlay {...overlay.props} title={PAYMENT_METHOD_FORM.editTitle}>

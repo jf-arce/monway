@@ -39,6 +39,7 @@ const PAYMENT_METHODS = {
   manyKinds: (count: number) => `${count} tipos`,
   noResults: "No hay medios que coincidan",
   clearFilters: "Limpiar filtros",
+  loaded: (count: number) => (count === 1 ? "1 cargada" : `${count} cargadas`),
   results: (count: number) => `${count} ${count === 1 ? "resultado" : "resultados"}`,
   edit: (name: string) => `Editar ${name}`,
   remove: (name: string) => `Eliminar ${name}`,
