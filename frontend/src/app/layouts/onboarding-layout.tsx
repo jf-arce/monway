@@ -1,7 +1,8 @@
-import { Link, Outlet, useLocation } from "react-router"
+import { Outlet, useLocation } from "react-router"
 import { useFirstSteps } from "@/app/hooks/use-first-steps"
+import { useLeaveOnboarding } from "@/app/hooks/use-leave-onboarding"
 import { Logo } from "@/components/logo"
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { ONBOARDING_STEPS, PERSONAL_HOME } from "@/config/paths"
@@ -16,6 +17,7 @@ function OnboardingLayout() {
   const { pathname } = useLocation()
   const current = currentStep(pathname)
   const { done } = useFirstSteps()
+  const { leave, isPending } = useLeaveOnboarding()
   const position = current ? ONBOARDING_STEPS.indexOf(current) + 1 : 0
 
   return (
@@ -23,9 +25,9 @@ function OnboardingLayout() {
       <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col gap-8 px-5 py-6 sm:px-8 lg:py-10">
         <header className="flex items-center justify-between gap-4">
           <Logo />
-          <Link to={PERSONAL_HOME} className={buttonVariants({ variant: "ghost" })}>
+          <Button variant="ghost" disabled={isPending} onClick={() => void leave(PERSONAL_HOME)}>
             {ONBOARDING.later}
-          </Link>
+          </Button>
         </header>
         {position > 0 && (
           <p className="text-sm text-muted-foreground tabular-nums lg:hidden">{ONBOARDING.stepOf(position, ONBOARDING_STEPS.length)}</p>

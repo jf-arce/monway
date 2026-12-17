@@ -1,10 +1,13 @@
 import { Link } from "react-router"
-import { buttonVariants } from "@/components/ui/button"
+import { useLeaveOnboarding } from "@/app/hooks/use-leave-onboarding"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { PageHeader } from "@/components/page-header"
 import { ONBOARDING_STEPS, onboardingPath, PERSONAL_HOME } from "@/config/paths"
 import { ONBOARDING, STEP_HELP, STEP_LABELS } from "@/features/onboarding/constants"
 
 function OnboardingWelcomePage() {
+  const { leave, isPending } = useLeaveOnboarding()
+
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
       <PageHeader title={ONBOARDING.welcomeTitle} subtitle={ONBOARDING.welcomeDescription} />
@@ -23,9 +26,9 @@ function OnboardingWelcomePage() {
       </ol>
       <p className="text-sm text-muted-foreground">{ONBOARDING.privacy}</p>
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Link to={PERSONAL_HOME} className={buttonVariants({ variant: "outline" })}>
+        <Button variant="outline" disabled={isPending} onClick={() => void leave(PERSONAL_HOME)}>
           {ONBOARDING.skipAll}
-        </Link>
+        </Button>
         <Link to={onboardingPath("payment-methods")} className={buttonVariants()}>
           {ONBOARDING.start}
         </Link>

@@ -25,11 +25,12 @@ type Tax = { status: "none" | "monotributo" | "registered"; category: string; fe
 
 const NO_TAX: Tax = { status: "none", category: "", fee_cents: null, fee_due_day: null, fee_in_expenses: false, no_income: false }
 
-type Setup = { methods?: Method[]; expenses?: Expense[]; tax?: Tax }
+type Setup = { methods?: Method[]; expenses?: Expense[]; tax?: Tax; needsOnboarding?: boolean; meFails?: boolean; finishFails?: boolean }
 
-function setup(path: string, { methods = [], expenses = [], tax = NO_TAX }: Setup = {}) {
+function setup(path: string, { methods = [], expenses = [], tax = NO_TAX, needsOnboarding = true, meFails = false, finishFails = false }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   let current = methods
+  let pendingOnboarding = needsOnboarding
   const calls: { method: string; url: string; body: unknown }[] = []
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const verb = init?.method ?? "GET"
@@ -41,6 +42,11 @@ function setup(path: string, { methods = [], expenses = [], tax = NO_TAX }: Setu
         current = [...current, created]
         return Response.json(created, { status: 201 })
       }
+      if (url === "/api/users/me/onboarding/finish") {
+        if (finishFails) return new Response("{}", { status: 500 })
+        pendingOnboarding = false
+        return new Response(null, { status: 204 })
+      }
       if (verb === "DELETE") {
         current = current.filter((item) => !url.endsWith(item.id))
         return new Response(null, { status: 204 })
@@ -50,7 +56,11 @@ function setup(path: string, { methods = [], expenses = [], tax = NO_TAX }: Setu
     const responses: Record<string, () => Response> = {
       "/_allauth/browser/v1/auth/session": () => Response.json({ data: { user: { email: "ana@example.com" } } }),
       "/api/users/me": () =>
-        Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null, needs_onboarding: true, setup_hidden: false }),
+        meFails
+          ? new Response("{}", { status: 500 })
+          : Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null, needs_onboarding: pendingOnboarding, setup_hidden: false }),
+      "/api/households": () => Response.json([]),
+      "/api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
       "/api/personal/payment-methods": () => Response.json(current),
       "/api/personal/recurring-expenses": () =>
         Response.json(
@@ -96,8 +106,8 @@ test("la bienvenida muestra los 3 pasos y el aviso de privacidad", async () => {
   ])
   expect(screen.getByText(/Nunca te pedimos números completos/)).toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Empezar" })).toHaveAttribute("href", "/onboarding/payment-methods")
-  expect(screen.getByRole("link", { name: "Lo hago después" })).toHaveAttribute("href", "/personal/home")
-  expect(screen.getByRole("link", { name: "Terminar después" })).toHaveAttribute("href", "/personal/home")
+  expect(screen.getByRole("button", { name: "Lo hago después" })).toBeInTheDocument()
+  expect(screen.getByRole("button", { name: "Terminar después" })).toBeInTheDocument()
 })
 
 test("el paso 1 pide al menos un medio para continuar y deja saltearlo", async () => {
@@ -202,4 +212,56 @@ test("la lista de pasos marca los hechos", async () => {
   const steps = within(await screen.findByRole("navigation", { name: "Pasos" }))
   expect(await steps.findByRole("link", { name: /¿Con qué pagás\?.*\(hecho\)/ })).toBeInTheDocument()
   expect(steps.getByRole("link", { name: /Tus gastos/ })).toHaveAttribute("aria-current", "step")
+})
+
+test("Lo hago después guarda que terminó y recién ahí va a Inicio", async () => {
+  const user = userEvent.setup()
+  const { router, calls } = setup("/onboarding")
+
+  await user.click(await screen.findByRole("button", { name: "Lo hago después" }))
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/personal/home"))
+  expect(calls.map((call) => call.url)).toEqual(["/api/users/me/onboarding/finish"])
+  // Ya terminó: Inicio no vuelve a mandar a Primeros pasos
+  expect(router.state.location.pathname).toBe("/personal/home")
+})
+
+test("si falla guardar, Terminar después se queda en el paso y avisa", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/expenses", { finishFails: true })
+
+  await user.click(await screen.findByRole("button", { name: "Terminar después" }))
+  expect(await screen.findByText("No pudimos guardar. Probá de nuevo.")).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe("/onboarding/expenses")
+})
+
+test("saltear el paso 3 guarda que terminó y muestra Listo con lo pendiente", async () => {
+  const user = userEvent.setup()
+  const { router, calls } = setup("/onboarding/income", { methods: [method("m1", "account", "Cuenta sueldo")] })
+
+  await user.click(await screen.findByRole("button", { name: "Saltear paso" }))
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/onboarding/done"))
+  expect(calls.map((call) => call.url)).toEqual(["/api/users/me/onboarding/finish"])
+
+  expect(await screen.findByRole("heading", { name: "Listo" })).toBeInTheDocument()
+  await screen.findByText("Cargado")
+  expect(await screen.findByRole("link", { name: "Editar ¿Con qué pagás?" })).toHaveAttribute("href", "/onboarding/payment-methods")
+  expect(screen.getByRole("link", { name: "Completar Tus gastos" })).toHaveAttribute("href", "/onboarding/expenses")
+  expect(screen.getByRole("link", { name: "Completar Tus ingresos" })).toHaveAttribute("href", "/onboarding/income")
+  expect(screen.getByRole("link", { name: "Ir al inicio" })).toHaveAttribute("href", "/personal/home")
+})
+
+test("Inicio manda a Primeros pasos cuando la cuenta todavía no los terminó", async () => {
+  const { router } = setup("/personal/home")
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/onboarding"))
+})
+
+test("Inicio se muestra si la cuenta ya terminó Primeros pasos", async () => {
+  setup("/personal/home", { needsOnboarding: false })
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
+})
+
+test("si falla /users/me se muestra Inicio", async () => {
+  setup("/personal/home", { meFails: true })
+  expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
 })

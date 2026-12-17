@@ -3,6 +3,7 @@ import { AppLayout } from "@/app/layouts/app-layout"
 import { InviteLayout } from "@/app/layouts/invite-layout"
 import { AuthLayout } from "@/app/layouts/auth-layout"
 import { OnboardingLayout } from "@/app/layouts/onboarding-layout"
+import { OnboardingDonePage } from "@/app/pages/onboarding-done"
 import { OnboardingExpensesPage } from "@/app/pages/onboarding-expenses"
 import { OnboardingIncomePage } from "@/app/pages/onboarding-income"
 import { OnboardingPaymentMethodsPage } from "@/app/pages/onboarding-payment-methods"
@@ -155,6 +156,7 @@ const routes: RouteObject[] = [
         loader: requireSession,
         children: [
           { index: true, Component: OnboardingWelcomePage },
+          { path: "done", Component: OnboardingDonePage },
           {
             path: "payment-methods",
             Component: OnboardingPaymentMethodsPage,

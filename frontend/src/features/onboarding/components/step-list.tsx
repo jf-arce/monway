@@ -43,7 +43,12 @@ function StepList(props: StepListProps) {
                   {state === "done" ? <Check className="size-3.5" /> : index + 1}
                 </span>
                 {STEP_LABELS[step]}
-                {state === "done" && <span className="sr-only">{ONBOARDING.stepDone}</span>}
+                {state === "done" && (
+                  <>
+                    {" "}
+                    <span className="sr-only">{ONBOARDING.stepDone}</span>
+                  </>
+                )}
               </Link>
             </li>
           )
