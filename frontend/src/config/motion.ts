@@ -9,4 +9,14 @@ const layout: Transition = { type: "spring", stiffness: 500, damping: 40, mass: 
 const tabOut: Transition = { duration: 0.12, ease: "easeIn" }
 const tabIn: Transition = { duration: 0.2, ease: "easeOut" }
 
-export const motionTransition = { fade, layout, tabIn, tabOut }
+// Pantalla de éxito: el círculo se dibuja, después el check y al final el texto
+// La opacidad salta sin fundido cuando le toca: si se fundiera, el check se vería a medias antes de empezar a dibujarse
+const drawCircle: Transition = { strokeDashoffset: { duration: 0.5, ease: "easeOut" }, opacity: { duration: 0 } }
+const drawCheck: Transition = { strokeDashoffset: { duration: 0.35, ease: "easeOut", delay: 0.5 }, opacity: { duration: 0, delay: 0.5 } }
+const rise: Transition = { duration: 0.3, ease: "easeOut", delay: 0.85 }
+// Lo que dura la pantalla de éxito antes de seguir, y su versión sin movimiento
+const SUCCESS_MS = 1500
+const SUCCESS_STILL_MS = 800
+
+export const motionTransition = { fade, layout, tabIn, tabOut, drawCircle, drawCheck, rise }
+export { SUCCESS_MS, SUCCESS_STILL_MS }

@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { PageHeader } from "@/components/page-header"
@@ -32,6 +33,7 @@ function StepFrame({ step, children, canContinue, continueLabel = ONBOARDING.nex
         )}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Link to={backPath(step)} className={buttonVariants({ variant: "ghost", className: "sm:mr-auto" })}>
+            <ArrowLeft aria-hidden className="transition-transform group-hover/button:-translate-x-1 motion-reduce:transition-none" />
             {ONBOARDING.back}
           </Link>
           <Button variant="outline" disabled={busy} onClick={onSkip}>

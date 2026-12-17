@@ -256,12 +256,13 @@ test("saltear el paso 3 guarda que terminó y muestra Listo con lo pendiente", a
   await vi.waitFor(() => expect(router.state.location.pathname).toBe("/onboarding/done"))
   expect(calls.map((call) => call.url)).toEqual(["/api/users/me/onboarding/finish"])
 
-  expect(await screen.findByRole("heading", { name: "Listo" })).toBeInTheDocument()
-  await screen.findByText("Cargado")
+  expect(await screen.findByRole("heading", { name: "Todo listo" })).toBeInTheDocument()
+  expect(await screen.findByText("Cuenta sueldo")).toBeInTheDocument()
+  expect(screen.getAllByText("Pendiente")).toHaveLength(2)
   expect(await screen.findByRole("link", { name: "Editar ¿Con qué pagás?" })).toHaveAttribute("href", "/onboarding/payment-methods")
   expect(screen.getByRole("link", { name: "Completar Tus gastos" })).toHaveAttribute("href", "/onboarding/expenses")
   expect(screen.getByRole("link", { name: "Completar Tus ingresos" })).toHaveAttribute("href", "/onboarding/income")
-  expect(screen.getByRole("link", { name: "Ir al inicio" })).toHaveAttribute("href", "/personal/home")
+  expect(screen.getByRole("link", { name: "Confirmar e ir al inicio" })).toHaveAttribute("href", "/personal/home")
 })
 
 test("Inicio manda a Primeros pasos cuando la cuenta todavía no los terminó", async () => {
@@ -299,6 +300,39 @@ test("Inicio no muestra la card si ya está todo declarado", async () => {
 
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
   await vi.waitFor(() => expect(screen.queryByRole("heading", { name: "Completá tu configuración" })).not.toBeInTheDocument())
+})
+
+test("Listo resume lo cargado en cada paso para repasarlo", async () => {
+  setup("/onboarding/done", {
+    methods: [method("m1", "account", "Cuenta sueldo"), method("m2", "credit_card", "Visa")],
+    expenses: [{ id: "e1", name: "Alquiler" }],
+    tax: { ...NO_TAX, status: "monotributo", category: "C" },
+  })
+
+  expect(await screen.findByText("Cuenta sueldo y Visa")).toBeInTheDocument()
+  expect(screen.getByText("Alquiler")).toBeInTheDocument()
+  expect(screen.getByText("Monotributo (categoría C)")).toBeInTheDocument()
+  expect(screen.queryByText("Pendiente")).not.toBeInTheDocument()
+})
+
+test("Confirmar e ir al inicio muestra el Todo listo y después lleva a Inicio", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/done", { methods: [method("m1", "account", "Cuenta sueldo")] })
+
+  await user.click(await screen.findByRole("link", { name: "Confirmar e ir al inicio" }))
+  expect(screen.getByRole("status")).toHaveTextContent("Todo listo")
+  expect(router.state.location.pathname).toBe("/onboarding/done")
+
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/personal/home"), { timeout: 3000 })
+})
+
+test("la pantalla de Todo listo se saltea con Escape", async () => {
+  const user = userEvent.setup()
+  const { router } = setup("/onboarding/done", { methods: [method("m1", "account", "Cuenta sueldo")] })
+
+  await user.click(await screen.findByRole("link", { name: "Confirmar e ir al inicio" }))
+  await user.keyboard("{Escape}")
+  await vi.waitFor(() => expect(router.state.location.pathname).toBe("/personal/home"), { timeout: 500 })
 })
 
 test("No mostrar más oculta la card y no vuelve", async () => {
