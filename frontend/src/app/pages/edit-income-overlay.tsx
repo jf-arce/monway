@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
+import { toMethodOptions } from "@/app/pages/method-options"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Overlay } from "@/components/overlay"
@@ -40,14 +41,11 @@ function EditIncomeOverlay({ base = INCOME_PATH }: { base?: string }) {
   const income = incomes.data.find((candidate) => candidate.id === incomeId)
   if (!income) return <Navigate to={base} replace />
 
-  const sameKind = incomes.data.filter((candidate) => candidate.kind === income.kind).length > 1
-
   return (
     <Overlay {...overlay.props} title={INCOME_FORM.editTitle} description={KIND_LABELS[income.kind]}>
       <IncomeForm
         kind={income.kind}
-        methods={methods.data}
-        nameVisible={sameKind || income.name !== ""}
+        methods={toMethodOptions(methods.data)}
         renderAddMethod={(slot) => <AddPaymentMethodDialog {...slot} kinds={["account", "wallet"]} />}
         initialValues={{
           name: income.name,

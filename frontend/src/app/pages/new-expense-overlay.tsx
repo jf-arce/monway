@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
+import { toMethodOptions } from "@/app/pages/method-options"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { Overlay } from "@/components/overlay"
 import { PERSONAL, spacePath } from "@/config/paths"
@@ -40,7 +41,7 @@ function NewExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
     <Overlay {...overlay.props} title={EXPENSE_FORM.newTitle}>
       <ExpenseForm
         categories={categories.data}
-        methods={methods.data}
+        methods={toMethodOptions(methods.data)}
         renderAddMethod={(slot) => <AddPaymentMethodDialog {...slot} />}
         initialValues={suggestionValues(params.get("suggestion"), categories.data)}
         onSubmit={async (values) => {

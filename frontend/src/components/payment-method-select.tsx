@@ -1,8 +1,10 @@
+import { Ban, Plus } from "lucide-react"
 import type { ReactNode } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-// Alcanza con estos datos de un medio: la lista llega de afuera porque una feature no importa de otra
-type MethodOption = { id: string; name: string; kind: string }
+// Alcanza con estos datos de un medio: la lista llega de afuera porque una feature no importa de otra,
+// y el ícono también
+type MethodOption = { id: string; name: string; kind: string; icon: ReactNode }
 
 // El alta de un medio se abre encima del diálogo que lo pide, como estado local y no como ruta
 type AddMethodSlot = {
@@ -31,10 +33,18 @@ type PaymentMethodSelectProps = {
 // Lista de medios con la opción de no elegir ninguno y de agregar uno nuevo al final
 function PaymentMethodSelect({ id, methods, value, onChange, onAdd, noneLabel, addLabel }: PaymentMethodSelectProps) {
   const items = [
-    { value: NO_METHOD, label: noneLabel },
-    ...methods.map((option) => ({ value: option.id, label: option.name })),
-    { value: ADD_METHOD, label: addLabel },
-  ]
+    { value: NO_METHOD, label: noneLabel, icon: <Ban aria-hidden className="text-muted-foreground" /> },
+    ...methods.map((option) => ({ value: option.id, label: option.name, icon: option.icon })),
+    { value: ADD_METHOD, label: addLabel, icon: <Plus aria-hidden className="text-muted-foreground" /> },
+  ].map((item) => ({
+    ...item,
+    label: (
+      <span className="flex min-w-0 items-center gap-2">
+        {item.icon}
+        <span className="truncate">{item.label}</span>
+      </span>
+    ),
+  }))
 
   return (
     <Select

@@ -1,5 +1,4 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ChevronDown } from "lucide-react"
 import { type ReactNode, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { CurrencySelect } from "@/components/currency-select"
@@ -46,8 +45,6 @@ type IncomeFormProps = {
   onSubmit: (values: IncomeValues) => void | Promise<void>
   onCancel: () => void
   initialValues?: Partial<IncomeValues>
-  // Desde el segundo ingreso del mismo tipo el nombre sirve para distinguirlos, así que queda a la vista
-  nameVisible?: boolean
   submitLabel?: string
   extraAction?: ReactNode
 }
@@ -59,7 +56,6 @@ function IncomeForm({
   onSubmit,
   onCancel,
   initialValues,
-  nameVisible = false,
   submitLabel = INCOME_FORM.submitNew,
   extraAction,
 }: IncomeFormProps) {
@@ -71,13 +67,11 @@ function IncomeForm({
     control,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(incomeSchema), defaultValues: { ...EMPTY_VALUES, kind, ...initialValues } })
-  const [amountKind, amount, currency, frequency, startsOn, depositToId, hasBonus, name] = useWatch({
+  const [amountKind, amount, currency, frequency, startsOn, depositToId, hasBonus] = useWatch({
     control,
-    name: ["amount_kind", "amount", "currency", "frequency", "starts_on", "deposit_to_id", "has_bonus", "name"],
+    name: ["amount_kind", "amount", "currency", "frequency", "starts_on", "deposit_to_id", "has_bonus"],
   })
   const [adding, setAdding] = useState(false)
-  // Lo que ya tiene valores se muestra abierto: no conviene esconder algo que la persona cambió
-  const [moreOpen, setMoreOpen] = useState(currency !== "ARS" || depositToId !== "" || (!nameVisible && name !== ""))
 
   async function submit(values: IncomeValues) {
     try {
@@ -89,25 +83,23 @@ function IncomeForm({
     }
   }
 
-  const nameField = (
-    <Field>
-      <FieldLabel htmlFor="income-name">{INCOME_FORM.nameOptional}</FieldLabel>
-      <Input
-        id="income-name"
-        autoComplete="off"
-        maxLength={INCOME_NAME_MAX_LENGTH}
-        placeholder={INCOME_FORM.namePlaceholder}
-        aria-invalid={errors.name ? true : undefined}
-        aria-describedby={errors.name ? "income-name-error" : undefined}
-        {...register("name")}
-      />
-      <FieldError id="income-name-error" errors={[errors.name]} />
-    </Field>
-  )
-
   return (
     <>
       <form noValidate className="flex flex-col gap-5" onSubmit={handleSubmit(submit)}>
+        <Field>
+          <FieldLabel htmlFor="income-name">{INCOME_FORM.nameOptional}</FieldLabel>
+          <Input
+            id="income-name"
+            autoComplete="off"
+            maxLength={INCOME_NAME_MAX_LENGTH}
+            placeholder={INCOME_FORM.namePlaceholder}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "income-name-error" : undefined}
+            {...register("name")}
+          />
+          <FieldError id="income-name-error" errors={[errors.name]} />
+        </Field>
+
         <Field>
           <FieldLabel id="income-amount-kind">{INCOME_FORM.amountKind}</FieldLabel>
           <Tabs
@@ -123,23 +115,25 @@ function IncomeForm({
           </Tabs>
         </Field>
 
-        <Field>
-          <FieldLabel htmlFor="income-amount">
-            {amountKind === "fixed" ? INCOME_FORM.amount : INCOME_FORM.average}
-          </FieldLabel>
-          <MoneyInput
-            id="income-amount"
-            currency={currency}
-            value={amount}
-            onValueChange={(next) => setValue("amount", next, { shouldValidate: !!errors.amount })}
-            aria-invalid={errors.amount ? true : undefined}
-            aria-describedby={errors.amount ? "income-amount-error" : undefined}
-          />
-          {amountKind === "varies" && !errors.amount && (
-            <p className="text-sm text-muted-foreground">{INCOME_FORM.variesHelp}</p>
-          )}
-          <FieldError id="income-amount-error" errors={[errors.amount]} />
-        </Field>
+        <div className="grid grid-cols-[1fr_auto] items-start gap-3">
+          <Field>
+            <FieldLabel htmlFor="income-amount">{amountKind === "fixed" ? INCOME_FORM.amount : INCOME_FORM.average}</FieldLabel>
+            <MoneyInput
+              id="income-amount"
+              currency={currency}
+              value={amount}
+              onValueChange={(next) => setValue("amount", next, { shouldValidate: !!errors.amount })}
+              aria-invalid={errors.amount ? true : undefined}
+              aria-describedby={errors.amount ? "income-amount-error" : undefined}
+            />
+            {amountKind === "varies" && !errors.amount && <p className="text-sm text-muted-foreground">{INCOME_FORM.variesHelp}</p>}
+            <FieldError id="income-amount-error" errors={[errors.amount]} />
+          </Field>
+          <Field className="w-32">
+            <FieldLabel htmlFor="income-currency">{INCOME_FORM.currency}</FieldLabel>
+            <CurrencySelect id="income-currency" value={currency} onChange={(next) => setValue("currency", next)} />
+          </Field>
+        </div>
 
         <Field>
           <FieldLabel htmlFor="income-frequency">{INCOME_FORM.frequency}</FieldLabel>
@@ -186,40 +180,18 @@ function IncomeForm({
           </Field>
         )}
 
-        {nameVisible && nameField}
-
-        <div className="flex flex-col gap-5">
-          <Button
-            type="button"
-            variant="ghost"
-            className="-ml-2 self-start"
-            aria-expanded={moreOpen}
-            aria-controls="income-more"
-            onClick={() => setMoreOpen((open) => !open)}
-          >
-            {INCOME_FORM.moreOptions}
-            <ChevronDown aria-hidden className={moreOpen ? "rotate-180" : undefined} />
-          </Button>
-          <div id="income-more" className={moreOpen ? "flex flex-col gap-5" : "hidden"}>
-            <Field>
-              <FieldLabel htmlFor="income-currency">{INCOME_FORM.currency}</FieldLabel>
-              <CurrencySelect id="income-currency" value={currency} onChange={(next) => setValue("currency", next)} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="income-deposit">{INCOME_FORM.depositTo}</FieldLabel>
-              <PaymentMethodSelect
-                id="income-deposit"
-                methods={methods.filter(canReceive)}
-                value={depositToId}
-                noneLabel={INCOME_FORM.noDeposit}
-                addLabel={INCOME_FORM.addMethod}
-                onAdd={() => setAdding(true)}
-                onChange={(next) => setValue("deposit_to_id", next)}
-              />
-            </Field>
-            {!nameVisible && nameField}
-          </div>
-        </div>
+        <Field>
+          <FieldLabel htmlFor="income-deposit">{INCOME_FORM.depositTo}</FieldLabel>
+          <PaymentMethodSelect
+            id="income-deposit"
+            methods={methods.filter(canReceive)}
+            value={depositToId}
+            noneLabel={INCOME_FORM.noDeposit}
+            addLabel={INCOME_FORM.addMethod}
+            onAdd={() => setAdding(true)}
+            onChange={(next) => setValue("deposit_to_id", next)}
+          />
+        </Field>
 
         <FieldError errors={[errors.root]} />
         <OverlayFooter>

@@ -20,7 +20,7 @@ const incomeSchema = z
   .superRefine((values, context) => {
     const cents = parseAmount(values.amount)
     const needsAmount = values.amount_kind === "fixed"
-    // En "Cambia" el promedio es opcional, pero si está escrito tiene que ser válido
+    // En "Variable" el promedio es opcional, pero si está escrito tiene que ser válido
     if ((needsAmount || values.amount.trim() !== "") && (cents === null || cents <= 0)) {
       context.addIssue({ code: "custom", path: ["amount"], message: INCOME_FORM.amountInvalid })
     }

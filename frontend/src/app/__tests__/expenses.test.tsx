@@ -115,7 +115,7 @@ test("muestra cada gasto con su monto, frecuencia, próximo pago y medio", async
   expect(within(rent).getByText("Se debita solo")).toBeInTheDocument()
 
   const light = screen.getByRole("link", { name: "Editar Luz" })
-  expect(within(light).getByText("Cambia")).toBeInTheDocument()
+  expect(within(light).getByText("Variable")).toBeInTheDocument()
   expect(within(light).getByText("Bimestral · Próximo pago: 20 dic")).toBeInTheDocument()
   expect(within(light).getByText("Sin medio de pago")).toBeInTheDocument()
   expect(within(light).queryByText("Se debita solo")).not.toBeInTheDocument()

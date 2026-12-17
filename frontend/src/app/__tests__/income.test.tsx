@@ -149,11 +149,11 @@ test("muestra cada ingreso con su monto, frecuencia, cuenta y aguinaldo", async 
   expect(within(salary).getByText("Entra en Cuenta sueldo · Con aguinaldo")).toBeInTheDocument()
 
   const other = screen.getByRole("link", { name: "Editar Otro" })
-  expect(within(other).getByText("Cambia")).toBeInTheDocument()
+  expect(within(other).getByText("Variable")).toBeInTheDocument()
   expect(within(other).getByText("Promedio $ 500.000")).toBeInTheDocument()
   expect(within(other).getByText("Sin fecha fija")).toBeInTheDocument()
 
-  expect(within(screen.getByRole("link", { name: "Editar Alquiler" })).getByText("Cambia")).toBeInTheDocument()
+  expect(within(screen.getByRole("link", { name: "Editar Alquiler" })).getByText("Variable")).toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Agregar ingreso" })).toHaveAttribute("href", "/personal/income/new")
 })
 
@@ -226,7 +226,7 @@ test("sin fecha fija no pide la fecha y un monto que cambia lleva promedio opcio
   const { calls } = setup({ path: "/personal/income/new?kind=other" })
 
   const dialog = await screen.findByRole("dialog", { name: "Agregar ingreso" })
-  await user.click(within(dialog).getByRole("tab", { name: "Cambia" }))
+  await user.click(within(dialog).getByRole("tab", { name: "Variable" }))
   await user.click(within(dialog).getByRole("combobox", { name: "Frecuencia" }))
   await user.click(await screen.findByRole("option", { name: "Sin fecha fija" }))
   expect(within(dialog).queryByRole("button", { name: "Próximo cobro" })).not.toBeInTheDocument()
@@ -260,22 +260,14 @@ test("un error del servidor se muestra y deja el diálogo abierto", async () => 
   expect(await within(dialog).findByText(/No pudimos guardar el ingreso/)).toBeInTheDocument()
 })
 
-test("desde el segundo ingreso del mismo tipo el nombre queda a la vista", async () => {
-  setup({ incomes: [income("1")], path: "/personal/income/new?kind=salary" })
-
-  const dialog = await screen.findByRole("dialog", { name: "Agregar ingreso" })
-  expect(within(dialog).getByLabelText("Nombre (opcional)").closest("#income-more")).toBeNull()
-})
-
-test("el primero guarda el nombre y la cuenta dentro de Más opciones, y no ofrece tarjetas", async () => {
+test("el formulario muestra nombre, moneda y cuenta sin desplegable", async () => {
   const user = userEvent.setup()
   setup({ path: "/personal/income/new?kind=salary" })
 
   const dialog = await screen.findByRole("dialog", { name: "Agregar ingreso" })
-  // jsdom no aplica Tailwind: se comprueba la clase que esconde la sección
-  expect(within(dialog).getByLabelText("Nombre (opcional)").closest("#income-more")).toHaveClass("hidden")
-  await user.click(within(dialog).getByRole("button", { name: "Más opciones" }))
-  expect(within(dialog).getByLabelText("Nombre (opcional)").closest("#income-more")).not.toHaveClass("hidden")
+  expect(within(dialog).queryByRole("button", { name: "Más opciones" })).not.toBeInTheDocument()
+  expect(within(dialog).getByLabelText("Nombre (opcional)")).toBeVisible()
+  expect(within(dialog).getByRole("combobox", { name: "Moneda" })).toBeVisible()
   await user.click(within(dialog).getByRole("combobox", { name: "Entra en" }))
 
   expect(await screen.findByRole("option", { name: "Cuenta sueldo" })).toBeInTheDocument()
@@ -287,7 +279,6 @@ test("agregar un medio desde el ingreso no ofrece tarjeta de crédito", async ()
   setup({ path: "/personal/income/new?kind=salary" })
 
   const dialog = await screen.findByRole("dialog", { name: "Agregar ingreso" })
-  await user.click(within(dialog).getByRole("button", { name: "Más opciones" }))
   await user.click(within(dialog).getByRole("combobox", { name: "Entra en" }))
   await user.click(await screen.findByRole("option", { name: "Agregar medio" }))
 

@@ -166,7 +166,7 @@ test("un gasto que cambia no pide importe", async () => {
   const { calls } = setup({ path: "/personal/expenses/new?suggestion=Luz" })
 
   const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
-  await user.click(within(dialog).getByRole("tab", { name: "Cambia" }))
+  await user.click(within(dialog).getByRole("tab", { name: "Variable" }))
   expect(within(dialog).queryByLabelText("Importe")).not.toBeInTheDocument()
   await pickDate(user, /20 de diciembre/i)
   await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
@@ -216,6 +216,25 @@ test("el débito automático solo aparece con un medio que no es efectivo", asyn
   await user.click(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }))
   await user.click(await screen.findByRole("option", { name: "Cuenta sueldo" }))
   expect(within(dialog).getByRole("switch", { name: "Se debita solo" })).toBeInTheDocument()
+})
+
+test("el select de medios muestra el ícono de cada uno, también el elegido con el select cerrado", async () => {
+  const user = userEvent.setup()
+  const galicia = { ...method(ACCOUNT, "account", "Cuenta sueldo"), bank: "galicia" }
+  setup({ path: "/personal/expenses/new?suggestion=Alquiler", methods: [galicia, method(CASH, "cash", "Efectivo")] })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const select = within(dialog).getByRole("combobox", { name: /^Medio de pago/ })
+  expect(select.querySelector("svg")).not.toBeNull()
+
+  await user.click(select)
+  const option = await screen.findByRole("option", { name: "Cuenta sueldo" })
+  expect(option.querySelector("img")).toHaveAttribute("src", "/provider-logos/bank_galicia.png")
+  expect(screen.getByRole("option", { name: "Efectivo" }).querySelector("svg")).not.toBeNull()
+  expect(screen.getByRole("option", { name: "Agregar medio" }).querySelector("svg")).not.toBeNull()
+
+  await user.click(option)
+  expect(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }).querySelector("img")).toHaveAttribute("src", "/provider-logos/bank_galicia.png")
 })
 
 test("agrega un medio desde el gasto sin perder lo escrito y lo deja elegido", async () => {

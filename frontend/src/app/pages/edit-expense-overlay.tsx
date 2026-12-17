@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
+import { toMethodOptions } from "@/app/pages/method-options"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Overlay } from "@/components/overlay"
@@ -47,7 +48,7 @@ function EditExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
     <Overlay {...overlay.props} title={EXPENSE_FORM.editTitle}>
       <ExpenseForm
         categories={categories.data}
-        methods={methods.data}
+        methods={toMethodOptions(methods.data)}
         renderAddMethod={(slot) => <AddPaymentMethodDialog {...slot} />}
         initialValues={{
           name: expense.name,

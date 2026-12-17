@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
+import { toMethodOptions } from "@/app/pages/method-options"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { Overlay } from "@/components/overlay"
-import { incomeSourcesQuery } from "@/features/income/api/income"
 import { IncomeForm } from "@/features/income/components/income-form"
 import { KindPicker } from "@/features/income/components/kind-picker"
 import { INCOME_FORM, KIND_LABELS, KINDS } from "@/features/income/constants"
@@ -17,7 +17,6 @@ import { useRouteOverlay } from "@/hooks/use-route-overlay"
 function NewIncomeOverlay({ base = INCOME_PATH }: { base?: string }) {
   const overlay = useRouteOverlay(base)
   const [params] = useSearchParams()
-  const incomes = useQuery(incomeSourcesQuery)
   const methods = useQuery(paymentMethodsQuery)
   const { create } = useIncomeActions()
   const kind = KINDS.find((candidate) => candidate === params.get("kind"))
@@ -31,25 +30,23 @@ function NewIncomeOverlay({ base = INCOME_PATH }: { base?: string }) {
     )
   }
 
-  if ((incomes.isError && !incomes.data) || (methods.isError && !methods.data)) {
+  if (methods.isError && !methods.data) {
     return (
       <ExpenseLoadError
         title={INCOME_FORM.newTitle}
         overlay={overlay}
         message={INCOME_FORM.loadFailed}
-        onRetry={() => void Promise.all([incomes.refetch(), methods.refetch()])}
+        onRetry={() => void methods.refetch()}
       />
     )
   }
-  // El formulario toma sus valores una sola vez y necesita saber si ya hay otro del mismo tipo
-  if (!incomes.data || !methods.data) return null
+  if (!methods.data) return null
 
   return (
     <Overlay {...overlay.props} title={INCOME_FORM.newTitle} description={KIND_LABELS[kind]}>
       <IncomeForm
         kind={kind}
-        methods={methods.data}
-        nameVisible={incomes.data.some((income) => income.kind === kind)}
+        methods={toMethodOptions(methods.data)}
         renderAddMethod={(slot) => <AddPaymentMethodDialog {...slot} kinds={["account", "wallet"]} />}
         onSubmit={async (values) => {
           await create.mutateAsync(toBody(values))
