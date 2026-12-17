@@ -42,6 +42,7 @@ const INCOME = {
   emptyTitle: "Todavía no cargaste ingresos",
   emptyHelp: "Elegí qué cobrás para empezar.",
   edit: (name: string) => `Editar ${name}`,
+  remove: (name: string) => `Eliminar ${name}`,
   noDeposit: "Sin cuenta elegida",
   depositTo: (name: string) => `Entra en ${name}`,
   nextCollection: (date: string) => `Próximo cobro: ${date}`,

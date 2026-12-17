@@ -8,7 +8,8 @@ import { type TaxProfile, taxProfileQuery } from "@/features/income/api/tax-prof
 import { IncomeBoard } from "@/features/income/components/income-board"
 import { NoIncomeToggle } from "@/features/income/components/no-income-toggle"
 import { TaxSection } from "@/features/income/components/tax-section"
-import { TAX } from "@/features/income/constants"
+import { DELETE_INCOME, TAX } from "@/features/income/constants"
+import { useIncomeActions } from "@/features/income/hooks/use-income-actions"
 import { newIncomePath } from "@/features/income/utils/paths"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { useSaveTaxProfile } from "@/app/hooks/use-save-tax-profile"
@@ -23,6 +24,7 @@ function IncomeContent({ base }: { base: string }) {
   const methods = useQuery(paymentMethodsQuery)
   const profile = useQuery(taxProfileQuery)
   const save = useSaveTaxProfile()
+  const { remove } = useIncomeActions()
   // Dejar el monotributo con la cuota sumada a los gastos la quita: antes se confirma
   const [leaving, setLeaving] = useState<Choice | null>(null)
   const paymentMethodNames = new Map(methods.data?.map((method) => [method.id, method.name]))
@@ -65,6 +67,10 @@ function IncomeContent({ base }: { base: string }) {
         paymentMethodNames={paymentMethodNames}
         newPath={(kind) => newIncomePath(kind, base)}
         editPath={(income) => `${base}/${income.id}`}
+        onDelete={async (income) => {
+          await remove.mutateAsync(income.id)
+          toast.success(DELETE_INCOME.deleted)
+        }}
         emptyExtra={
           noIncome !== undefined && (
             <NoIncomeToggle checked={noIncome} disabled={save.isPending} onCheckedChange={(checked) => void toggleNoIncome(checked)} />

@@ -1,17 +1,13 @@
 import { useQuery } from "@tanstack/react-query"
-import { Trash2 } from "lucide-react"
-import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
 import { toMethodOptions } from "@/app/pages/method-options"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
-import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Overlay } from "@/components/overlay"
-import { Button } from "@/components/ui/button"
 import { incomeSourcesQuery } from "@/features/income/api/income"
 import { IncomeForm } from "@/features/income/components/income-form"
-import { DELETE_INCOME, INCOME_FORM, KIND_LABELS } from "@/features/income/constants"
+import { INCOME_FORM, KIND_LABELS } from "@/features/income/constants"
 import { INCOME_PATH } from "@/features/income/utils/paths"
 import { useIncomeActions } from "@/features/income/hooks/use-income-actions"
 import { toBody } from "@/features/income/utils/to-body"
@@ -24,8 +20,7 @@ function EditIncomeOverlay({ base = INCOME_PATH }: { base?: string }) {
   const overlay = useRouteOverlay(base)
   const incomes = useQuery(incomeSourcesQuery)
   const methods = useQuery(paymentMethodsQuery)
-  const { update, remove } = useIncomeActions()
-  const [confirming, setConfirming] = useState(false)
+  const { update } = useIncomeActions()
 
   if ((incomes.isError && !incomes.data) || (methods.isError && !methods.data)) {
     return (
@@ -68,26 +63,6 @@ function EditIncomeOverlay({ base = INCOME_PATH }: { base?: string }) {
           overlay.close()
         }}
         onCancel={overlay.close}
-        extraAction={
-          <Button type="button" variant="destructive" size="lg" className="lg:mr-auto" onClick={() => setConfirming(true)}>
-            <Trash2 aria-hidden />
-            {DELETE_INCOME.action}
-          </Button>
-        }
-      />
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={DELETE_INCOME.title}
-        description={DELETE_INCOME.description(KIND_LABELS[income.kind])}
-        confirmLabel={DELETE_INCOME.confirm}
-        cancelLabel={DELETE_INCOME.cancel}
-        onConfirm={async () => {
-          await remove.mutateAsync(income.id)
-          toast.success(DELETE_INCOME.deleted)
-          overlay.close()
-        }}
-        errorMessage={() => DELETE_INCOME.failed}
       />
     </Overlay>
   )

@@ -142,18 +142,26 @@ test("muestra cada ingreso con su monto, frecuencia, cuenta y aguinaldo", async 
     ],
   })
 
-  const salary = await screen.findByRole("link", { name: "Editar Sueldo · Empresa" })
-  expect(salary).toHaveAttribute("href", "/personal/income/1")
-  expect(within(salary).getByText("$ 1.200.000")).toBeInTheDocument()
-  expect(within(salary).getByText("Mensual · Próximo cobro: 31 dic")).toBeInTheDocument()
-  expect(within(salary).getByText("Entra en Cuenta sueldo · Con aguinaldo")).toBeInTheDocument()
+  const card = (name: string) => {
+    const item = screen.getByRole("link", { name }).closest("li")
+    if (!item) throw new Error(`Sin card para ${name}`)
+    return within(item)
+  }
 
-  const other = screen.getByRole("link", { name: "Editar Otro" })
-  expect(within(other).getByText("Variable")).toBeInTheDocument()
-  expect(within(other).getByText("Promedio $ 500.000")).toBeInTheDocument()
-  expect(within(other).getByText("Sin fecha fija")).toBeInTheDocument()
+  expect(await screen.findByRole("link", { name: "Editar Sueldo · Empresa" })).toHaveAttribute("href", "/personal/income/1")
+  const salary = card("Editar Sueldo · Empresa")
+  expect(salary.getByText("$ 1.200.000")).toBeInTheDocument()
+  expect(salary.getByText("Próximo cobro: 31 dic")).toBeInTheDocument()
+  expect(salary.getByText("Mensual")).toBeInTheDocument()
+  expect(salary.getByText("Entra en Cuenta sueldo")).toBeInTheDocument()
+  expect(salary.getByText("Con aguinaldo")).toBeInTheDocument()
 
-  expect(within(screen.getByRole("link", { name: "Editar Alquiler" })).getByText("Variable")).toBeInTheDocument()
+  const other = card("Editar Otro")
+  expect(other.getByText("Variable")).toBeInTheDocument()
+  expect(other.getByText("Promedio $ 500.000")).toBeInTheDocument()
+  expect(other.getByText("Sin fecha fija")).toBeInTheDocument()
+
+  expect(card("Editar Alquiler").getByText("Variable")).toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Agregar ingreso" })).toHaveAttribute("href", "/personal/income/new")
 })
 
@@ -304,16 +312,21 @@ test("editar sin tocar la fecha ni la frecuencia conserva la fecha original", as
   })
 })
 
-test("elimina un ingreso después de confirmar", async () => {
+test("elimina un ingreso desde la card después de confirmar", async () => {
   const user = userEvent.setup()
-  const { calls, router } = setup({ incomes: [income("1")], path: "/personal/income/1" })
+  const { calls } = setup({ incomes: [income("1")] })
 
-  const dialog = await screen.findByRole("dialog", { name: "Editar ingreso" })
-  await user.click(within(dialog).getByRole("button", { name: "Eliminar" }))
+  await user.click(await screen.findByRole("button", { name: "Eliminar Sueldo" }))
   await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Eliminar" }))
 
   await waitFor(() => expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/income-sources/1", body: undefined }]))
-  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/income"))
+})
+
+test("la edición no tiene el botón de eliminar", async () => {
+  setup({ incomes: [income("1")], path: "/personal/income/1" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Editar ingreso" })
+  expect(within(dialog).queryByRole("button", { name: "Eliminar" })).not.toBeInTheDocument()
 })
 
 test("un id que no existe vuelve a la lista", async () => {

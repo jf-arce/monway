@@ -17,11 +17,12 @@ type IncomeBoardProps = {
   paymentMethodNames: ReadonlyMap<string, string>
   newPath: (kind?: IncomeKind) => string
   editPath: (income: IncomeSource) => string
+  onDelete: (income: IncomeSource) => Promise<void>
   // Debajo de los tipos cuando todavía no hay ingresos
   emptyExtra?: ReactNode
 }
 
-function IncomeBoard({ incomes, isPending, isError, onRetry, paymentMethodNames, newPath, editPath, emptyExtra }: IncomeBoardProps) {
+function IncomeBoard({ incomes, isPending, isError, onRetry, paymentMethodNames, newPath, editPath, onDelete, emptyExtra }: IncomeBoardProps) {
   if (isPending) return <Skeleton className="h-48 rounded-xl" aria-busy />
 
   if (isError || !incomes) {
@@ -57,6 +58,7 @@ function IncomeBoard({ incomes, isPending, isError, onRetry, paymentMethodNames,
               key={income.id}
               income={income}
               to={editPath(income)}
+              onDelete={onDelete}
               depositName={income.deposit_to_id ? paymentMethodNames.get(income.deposit_to_id) : undefined}
             />
           ))}
