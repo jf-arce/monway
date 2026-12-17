@@ -1,3 +1,4 @@
+import { Check } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -48,42 +49,42 @@ function TaxSection({ profile, isPending, isError, onRetry, onChoose, monotribut
     ].filter((part) => part !== undefined)
 
     return (
-      <div role="group" aria-labelledby="tax-title" className="grid gap-2">
-        {OPTIONS.map((option) => {
-          const selected = profile.status === option.value
-          return (
-            <div key={option.value} className="flex flex-col gap-2 rounded-xl border p-1">
-              {/* Botones y no radios: con flechas un radio se elige al recibir el foco, y acá elegir guarda o abre un diálogo */}
+      <div role="group" aria-labelledby="tax-title" className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {OPTIONS.map((option) => {
+            const selected = profile.status === option.value
+            return (
+              // Botones y no radios: con flechas un radio se elige al recibir el foco, y acá elegir guarda o abre un diálogo
               <button
+                key={option.value}
                 type="button"
                 aria-pressed={selected}
                 disabled={disabled}
                 onClick={() => onChoose(option.value)}
-                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left outline-none focus-visible:bg-muted/50 disabled:opacity-50"
+                className={cn(
+                  "flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-left font-medium outline-none transition-colors hover:border-primary/40 hover:bg-primary/10 focus-visible:border-ring disabled:cursor-wait",
+                  selected && "border-primary bg-primary/10 hover:border-primary"
+                )}
               >
-                <span
-                  aria-hidden
-                  className={cn("flex size-4 shrink-0 items-center justify-center rounded-full border", selected ? "border-primary bg-primary" : "border-input")}
-                >
-                  {selected && <span className="size-2 rounded-full bg-primary-foreground" />}
-                </span>
-                <span className="font-medium">{option.label}</span>
+                <span className="min-w-0">{option.label}</span>
+                {/* Siempre ocupa su lugar: si aparece al elegir, el texto se corre y la card parpadea */}
+                <Check aria-hidden className={cn("size-4 shrink-0 text-primary", !selected && "invisible")} />
               </button>
-              {option.value === "monotributo" && selected && (
-                <div className="flex items-center justify-between gap-3 px-3 pb-2">
-                  <p className="text-sm text-muted-foreground">{summary.join(" · ")}</p>
-                  <Link
-                    to={monotributoPath}
-                    aria-label={TAX.editAria}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium underline-offset-4 hover:underline"
-                  >
-                    {TAX.edit}
-                  </Link>
-                </div>
-              )}
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
+        {profile.status === "monotributo" && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border p-4">
+            <p className="text-sm text-muted-foreground">{summary.join(" · ")}</p>
+            <Link
+              to={monotributoPath}
+              aria-label={TAX.editAria}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium underline-offset-4 hover:underline"
+            >
+              {TAX.edit}
+            </Link>
+          </div>
+        )}
       </div>
     )
   })()
