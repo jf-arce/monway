@@ -34,7 +34,7 @@ function MethodFilters({ value, onChange }: MethodFiltersProps) {
         />
       </InputGroup>
       <Select multiple items={KIND_ITEMS} value={value.kinds} onValueChange={(kinds) => onChange({ ...value, kinds })}>
-        <SelectTrigger aria-label={PAYMENT_METHODS.kindsLabel} className="sm:w-52">
+        <SelectTrigger aria-label={PAYMENT_METHODS.kindsLabel} className="sm:w-64">
           <SelectValue>{kindsSummary}</SelectValue>
         </SelectTrigger>
         <SelectContent>

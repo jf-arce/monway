@@ -36,7 +36,7 @@ function MemberFilters({ className, value, onChange }: MemberFiltersProps) {
         />
       </InputGroup>
       <Select multiple items={ROLE_ITEMS} value={value.roles} onValueChange={(roles) => onChange({ ...value, roles })}>
-        <SelectTrigger aria-label={MEMBERS.rolesLabel} className="sm:w-44">
+        <SelectTrigger aria-label={MEMBERS.rolesLabel} className="sm:w-64">
           <SelectValue>{rolesSummary}</SelectValue>
         </SelectTrigger>
         <SelectContent>

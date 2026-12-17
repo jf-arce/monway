@@ -1,14 +1,8 @@
-import { CreditCard, Landmark, type LucideIcon, Wallet } from "lucide-react"
 import { Link } from "react-router"
 import { IconTile } from "@/components/reui/icon-tile"
 import { CREATABLE_KINDS, KIND_LABELS, PAYMENT_METHOD_FORM, PAYMENT_METHODS } from "@/features/payment-methods/constants"
 import type { PaymentMethod } from "@/features/payment-methods/api/payment-methods"
-
-const ICONS: Record<(typeof CREATABLE_KINDS)[number], LucideIcon> = {
-  account: Landmark,
-  credit_card: CreditCard,
-  wallet: Wallet,
-}
+import { KIND_ICONS } from "@/features/payment-methods/components/method-icon"
 
 type KindCardsProps = {
   methods: readonly PaymentMethod[]
@@ -21,7 +15,7 @@ function KindCards({ methods, pathFor }: KindCardsProps) {
   return (
     <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-3">
       {CREATABLE_KINDS.map((kind) => {
-        const Icon = ICONS[kind]
+        const Icon = KIND_ICONS[kind]
         const count = methods.filter((method) => method.kind === kind).length
         return (
           <li key={kind}>
@@ -33,10 +27,10 @@ function KindCards({ methods, pathFor }: KindCardsProps) {
                 <IconTile>
                   <Icon aria-hidden />
                 </IconTile>
-                <span className="font-medium">{KIND_LABELS[kind].one}</span>
-                {count > 0 && <span className="ml-auto text-sm text-muted-foreground tabular-nums">{PAYMENT_METHODS.loaded(count)}</span>}
+                <span className="font-medium">{KIND_LABELS[kind].tab}</span>
               </span>
               <span className="text-sm text-muted-foreground">{PAYMENT_METHOD_FORM.kindHelp[kind]}</span>
+              {count > 0 && <span className="mt-auto text-sm text-muted-foreground tabular-nums">{PAYMENT_METHODS.loaded(count)}</span>}
             </Link>
           </li>
         )

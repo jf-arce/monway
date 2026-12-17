@@ -7,7 +7,7 @@ const STEP_LABELS: Record<OnboardingStep, string> = {
 }
 
 const STEP_HELP: Record<OnboardingStep, string> = {
-  "payment-methods": "Agregá los medios que más usás. Después podés sumar otros desde Más.",
+  "payment-methods": "Agregá los medios que más usás. Después podés sumar otros desde Medios de pago.",
   expenses: "Empezá por los que se repiten, como alquiler, servicios o suscripciones. Después podés sumar más desde Gastos.",
   income: "Agregá lo que cobrás hoy. Después podés cambiarlo desde Ingresos.",
 }

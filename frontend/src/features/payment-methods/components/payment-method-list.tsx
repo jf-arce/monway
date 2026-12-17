@@ -1,4 +1,4 @@
-import { Banknote, CreditCard, Landmark, type LucideIcon, Pencil, Trash2, Wallet } from "lucide-react"
+import { Pencil, Trash2 } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 import { useState } from "react"
@@ -14,20 +14,12 @@ import { Switch } from "@/components/ui/switch"
 import { motionTransition } from "@/config/motion"
 import { cn } from "@/lib/utils"
 import type { PaymentMethod } from "@/features/payment-methods/api/payment-methods"
-import { DELETE_PAYMENT_METHOD, KIND_LABELS, KIND_ORDER, PAYMENT_METHODS, type PaymentMethodKind } from "@/features/payment-methods/constants"
+import { DELETE_PAYMENT_METHOD, KIND_LABELS, KIND_ORDER, PAYMENT_METHODS } from "@/features/payment-methods/constants"
 import { MethodFilters } from "@/features/payment-methods/components/method-filters"
-import { ProviderIcon } from "@/features/payment-methods/components/provider-icon"
-import { bankOf, providerOf } from "@/features/payment-methods/utils/provider-options"
+import { KIND_ICONS, MethodIcon } from "@/features/payment-methods/components/method-icon"
 import { filterMethods, isFiltering, MIN_METHODS_TO_FILTER, NO_FILTER } from "@/features/payment-methods/utils/filter-methods"
 import { deleteError } from "@/features/payment-methods/utils/delete-error"
 import { describeMethod } from "@/features/payment-methods/utils/describe-method"
-
-const KIND_ICONS: Record<PaymentMethodKind, LucideIcon> = {
-  account: Landmark,
-  credit_card: CreditCard,
-  wallet: Wallet,
-  cash: Banknote,
-}
 
 type PaymentMethodListProps = {
   methods: PaymentMethod[] | undefined
@@ -53,9 +45,6 @@ function MethodRow({
   onDelete: (method: PaymentMethod) => Promise<void>
 }) {
   const [confirming, setConfirming] = useState(false)
-  const Icon = KIND_ICONS[method.kind]
-  // En una tarjeta o una cuenta el logo del banco distingue más que el de la marca
-  const provider = bankOf(method.bank) ?? providerOf(method.provider)
   const detail = describeMethod(method)
 
   return (
@@ -63,13 +52,7 @@ function MethodRow({
       <CardRow>
         <Item>
           <ItemMedia>
-            {provider ? (
-              <ProviderIcon provider={provider} />
-            ) : (
-              <IconTile>
-                <Icon aria-hidden />
-              </IconTile>
-            )}
+            <MethodIcon method={method} />
           </ItemMedia>
           <ItemContent className="min-w-0 gap-0.5">
             <ItemTitle className="max-w-full">

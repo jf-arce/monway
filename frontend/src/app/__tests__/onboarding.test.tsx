@@ -120,13 +120,22 @@ test("el paso 1 pide al menos un medio para continuar y deja saltearlo", async (
   const { router } = setup("/onboarding/payment-methods")
 
   expect(await screen.findByRole("heading", { name: "¿Con qué pagás?" })).toBeInTheDocument()
-  expect(screen.getByText("Agregá los medios que más usás. Después podés sumar otros desde Más.")).toBeInTheDocument()
+  expect(screen.getByText("Agregá los medios que más usás. Después podés sumar otros desde Medios de pago.")).toBeInTheDocument()
   expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled()
   expect(await screen.findByRole("switch", { name: "Pago en efectivo" })).not.toBeChecked()
-  expect(await screen.findByRole("link", { name: /Tarjeta de crédito/ })).toHaveAttribute("href", "/onboarding/payment-methods/new?kind=credit_card")
+  expect(await screen.findByRole("link", { name: /Crédito/ })).toHaveAttribute("href", "/onboarding/payment-methods/new?kind=credit_card")
 
   await user.click(screen.getByRole("button", { name: "Saltear paso" }))
   expect(router.state.location.pathname).toBe("/onboarding/expenses")
+})
+
+test("cada card de tipo muestra su título y, abajo, cuántos medios hay cargados", async () => {
+  setup("/onboarding/payment-methods", { methods: [method("m1", "account", "Cuenta sueldo"), method("m2", "account", "Cuenta ahorro")] })
+
+  const account = await screen.findByRole("link", { name: /^Cuenta/ })
+  expect(within(account).getByText("2 cargadas")).toBeInTheDocument()
+  expect(within(screen.getByRole("link", { name: /Billetera/ })).queryByText(/cargada/)).not.toBeInTheDocument()
+  expect(screen.getByRole("link", { name: /Crédito/ })).toBeInTheDocument()
 })
 
 test("prender el efectivo habilita Continuar", async () => {
