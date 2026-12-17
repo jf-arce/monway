@@ -1,4 +1,4 @@
-import { format, parse } from "date-fns"
+import { addYears, format, parse, startOfDay } from "date-fns"
 import { es } from "date-fns/locale"
 import { CalendarIcon } from "lucide-react"
 import { useState } from "react"
@@ -17,6 +17,9 @@ type DatePickerProps = {
   placeholder?: string
   invalid?: boolean
   describedBy?: string
+  // Por defecto, de hoy a un año: los usos son "próximo pago" y "próximo cobro"
+  min?: Date
+  max?: Date
 }
 
 // Se lee como día local: `new Date("2027-01-05")` es medianoche UTC y en Argentina caería el 4
@@ -26,9 +29,12 @@ function toDate(value: string): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date
 }
 
-function DatePicker({ id, value, onChange, placeholder = "Elegí una fecha", invalid, describedBy }: DatePickerProps) {
+function DatePicker({ id, value, onChange, placeholder = "Elegí una fecha", invalid, describedBy, min, max }: DatePickerProps) {
   const [open, setOpen] = useState(false)
   const selected = toDate(value)
+  const today = startOfDay(new Date())
+  const from = min ?? today
+  const to = max ?? addYears(today, 1)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -56,6 +62,9 @@ function DatePicker({ id, value, onChange, placeholder = "Elegí una fecha", inv
           mode="single"
           selected={selected}
           defaultMonth={selected}
+          disabled={{ before: from, after: to }}
+          startMonth={selected && selected < from ? selected : from}
+          endMonth={selected && selected > to ? selected : to}
           onSelect={(date) => {
             if (!date) return
             onChange(format(date, ISO_DAY))

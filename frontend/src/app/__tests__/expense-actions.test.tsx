@@ -237,6 +237,19 @@ test("el select de medios muestra el ícono de cada uno, también el elegido con
   expect(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }).querySelector("img")).toHaveAttribute("src", "/provider-logos/bank_galicia.png")
 })
 
+test("el calendario del próximo pago no deja elegir días pasados ni más de un año adelante", async () => {
+  const user = userEvent.setup()
+  setup({ path: "/personal/expenses/new?suggestion=Alquiler" })
+
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.click(within(dialog).getByRole("button", { name: "Próximo pago" }))
+
+  expect(await screen.findByRole("button", { name: /13 de diciembre/i })).toBeDisabled()
+  expect(screen.getByRole("button", { name: /14 de diciembre/i })).toBeEnabled()
+  expect(screen.getByRole("button", { name: /15 de diciembre/i })).toBeEnabled()
+  expect(screen.queryByRole("button", { name: /15 de diciembre de 2027/i })).not.toBeInTheDocument()
+})
+
 test("agrega un medio desde el gasto sin perder lo escrito y lo deja elegido", async () => {
   const user = userEvent.setup()
   const { calls, router } = setup({ path: "/personal/expenses/new?suggestion=Alquiler", methods: [] })
