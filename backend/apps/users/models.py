@@ -36,6 +36,8 @@ class User(AbstractUser):
     email = models.EmailField("email", unique=True)
     # Opcional y sin verificar: no sirve para ingresar ni para identificar a nadie.
     phone = models.CharField("teléfono", max_length=16, blank=True, validators=[phone_validator])
+    onboarding_finished_at = models.DateTimeField("primeros pasos terminados", null=True, blank=True)
+    setup_hidden_at = models.DateTimeField("configuración oculta", null=True, blank=True)
 
     USERNAME_FIELD = 'email'
     # createsuperuser no pide nada más que email y contraseña.

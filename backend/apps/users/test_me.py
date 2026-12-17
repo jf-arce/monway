@@ -27,6 +27,8 @@ def test_returns_the_account_without_a_photo(client: Client, ana: User) -> None:
         'last_name': 'Paz',
         'email': 'ana@example.com',
         'avatar_url': None,
+        'needs_onboarding': True,
+        'setup_hidden': False,
     }
 
 
