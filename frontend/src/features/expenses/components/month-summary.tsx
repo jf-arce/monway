@@ -24,26 +24,29 @@ type MonthSummaryProps = {
 
 // Los mismos datos del gráfico, para quien no lo ve
 function ChartTable({ series }: { series: PaceDay[] }) {
+  // Una tabla no respeta el tamaño de `sr-only`: se oculta el contenedor
   return (
-    <table className="sr-only">
-      <caption>{MONTH_SUMMARY.chart}</caption>
-      <thead>
-        <tr>
-          <th />
-          <th>{MONTH_SUMMARY.thisMonth}</th>
-          <th>{MONTH_SUMMARY.lastMonth}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {series.map(({ day, current, previous }) => (
-          <tr key={day}>
-            <th>{MONTH_SUMMARY.day(day)}</th>
-            <td>{current === null ? MONTH_SUMMARY.noData : formatAmount(current)}</td>
-            <td>{previous === null ? MONTH_SUMMARY.noData : formatAmount(previous)}</td>
+    <div className="sr-only">
+      <table>
+        <caption>{MONTH_SUMMARY.chart}</caption>
+        <thead>
+          <tr>
+            <th />
+            <th>{MONTH_SUMMARY.thisMonth}</th>
+            <th>{MONTH_SUMMARY.lastMonth}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {series.map(({ day, current, previous }) => (
+            <tr key={day}>
+              <th>{MONTH_SUMMARY.day(day)}</th>
+              <td>{current === null ? MONTH_SUMMARY.noData : formatAmount(current)}</td>
+              <td>{previous === null ? MONTH_SUMMARY.noData : formatAmount(previous)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
