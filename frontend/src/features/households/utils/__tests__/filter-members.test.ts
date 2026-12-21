@@ -4,7 +4,7 @@ import type { Member } from "@/features/households/api/households"
 import { filterMembers } from "@/features/households/utils/filter-members"
 
 function member(id: string, name: string, email: string, role: Member["role"]): Member {
-  return { id, name, email, avatar_url: null, role, status: "active", is_me: false, email_verified: null }
+  return { id, user_id: id, name, email, avatar_url: null, role, status: "active", is_me: false, email_verified: null }
 }
 
 const ANA = member("1", "Ana Paz", "ana@example.com", "owner")

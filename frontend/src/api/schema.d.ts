@@ -141,6 +141,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fx-rates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Fx Rates
+         * @description La última cotización de cada fuente hasta ese día.
+         */
+        get: operations["apps_fx_rates_api_list_fx_rates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/personal": {
         parameters: {
             query?: never;
@@ -152,6 +172,60 @@ export interface paths {
         get: operations["personal_apps_households_api_get_space"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personal/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Expenses */
+        get: operations["personal_apps_expenses_api_list_expenses"];
+        put?: never;
+        /** Create Expense */
+        post: operations["personal_apps_expenses_api_create_expense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/personal/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Expense */
+        get: operations["personal_apps_expenses_api_read_expense"];
+        put?: never;
+        post?: never;
+        /** Delete Expense */
+        delete: operations["personal_apps_expenses_api_delete_expense"];
+        options?: never;
+        head?: never;
+        /** Update Expense */
+        patch: operations["personal_apps_expenses_api_update_expense"];
+        trace?: never;
+    };
+    "/api/personal/expenses/{expense_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Expense */
+        post: operations["personal_apps_expenses_move_api_move_expense"];
         delete?: never;
         options?: never;
         head?: never;
@@ -407,6 +481,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/households/{household_id}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Expenses */
+        get: operations["household_apps_expenses_api_list_expenses"];
+        put?: never;
+        /** Create Expense */
+        post: operations["household_apps_expenses_api_create_expense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/households/{household_id}/expenses/{expense_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Expense */
+        get: operations["household_apps_expenses_api_read_expense"];
+        put?: never;
+        post?: never;
+        /** Delete Expense */
+        delete: operations["household_apps_expenses_api_delete_expense"];
+        options?: never;
+        head?: never;
+        /** Update Expense */
+        patch: operations["household_apps_expenses_api_update_expense"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -492,6 +603,22 @@ export interface components {
             /** Icon */
             icon: string;
         };
+        /** FxRateOut */
+        FxRateOut: {
+            source: components["schemas"]["RateSource"];
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Sell */
+            sell: string;
+        };
+        /**
+         * RateSource
+         * @enum {string}
+         */
+        RateSource: "oficial" | "tarjeta";
         /** SpaceOut */
         SpaceOut: {
             /** Kind */
@@ -501,10 +628,209 @@ export interface components {
             role: components["schemas"]["Role"] | null;
         };
         /**
+         * Currency
+         * @enum {string}
+         */
+        Currency: "ARS" | "USD";
+        /** ExpenseMethodOut */
+        ExpenseMethodOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PaymentMethodKind"];
+            /** Name */
+            name: string;
+            /** Provider */
+            provider: string;
+            /** Bank */
+            bank: string;
+        };
+        /**
+         * FxSource
+         * @enum {string}
+         */
+        FxSource: "oficial" | "tarjeta" | "manual";
+        /** MonthExpenseOut */
+        MonthExpenseOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Amount Cents */
+            amount_cents: number;
+            currency: components["schemas"]["Currency"];
+            /** Fx Rate */
+            fx_rate: string | null;
+            fx_source: components["schemas"]["FxSource"] | null;
+            /** Amount Ars Cents */
+            amount_ars_cents: number;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Spent On
+             * Format: date
+             */
+            spent_on: string;
+            /** Note */
+            note: string;
+            payment_method: components["schemas"]["ExpenseMethodOut"] | null;
+            /** Installments */
+            installments: number | null;
+            paid_by: components["schemas"]["PayerOut"] | null;
+            /** Is Mine */
+            is_mine: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+            /** Installment */
+            installment: number | null;
+            /** Month Cents */
+            month_cents: number;
+            /** Month Ars Cents */
+            month_ars_cents: number;
+        };
+        /** MonthOut */
+        MonthOut: {
+            /** Expenses */
+            expenses: components["schemas"]["MonthExpenseOut"][];
+            /** Total Ars Cents */
+            total_ars_cents: number;
+            /** Today Ars Cents */
+            today_ars_cents: number | null;
+        };
+        /** PayerOut */
+        PayerOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /**
          * PaymentMethodKind
          * @enum {string}
          */
         PaymentMethodKind: "account" | "credit_card" | "wallet" | "cash";
+        /** ExpenseOut */
+        ExpenseOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Amount Cents */
+            amount_cents: number;
+            currency: components["schemas"]["Currency"];
+            /** Fx Rate */
+            fx_rate: string | null;
+            fx_source: components["schemas"]["FxSource"] | null;
+            /** Amount Ars Cents */
+            amount_ars_cents: number;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Spent On
+             * Format: date
+             */
+            spent_on: string;
+            /** Note */
+            note: string;
+            payment_method: components["schemas"]["ExpenseMethodOut"] | null;
+            /** Installments */
+            installments: number | null;
+            paid_by: components["schemas"]["PayerOut"] | null;
+            /** Is Mine */
+            is_mine: boolean;
+            /** Can Edit */
+            can_edit: boolean;
+        };
+        /** ArsExpenseIn */
+        ArsExpenseIn: {
+            /** Client Id */
+            client_id?: string | null;
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Spent On
+             * Format: date
+             */
+            spent_on: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Payment Method Id */
+            payment_method_id?: string | null;
+            /** Installments */
+            installments?: number | null;
+            /** Paid By Id */
+            paid_by_id?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            currency: "ARS";
+        };
+        /** UsdExpenseIn */
+        UsdExpenseIn: {
+            /** Client Id */
+            client_id?: string | null;
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Spent On
+             * Format: date
+             */
+            spent_on: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Payment Method Id */
+            payment_method_id?: string | null;
+            /** Installments */
+            installments?: number | null;
+            /** Paid By Id */
+            paid_by_id?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            currency: "USD";
+            /** Fx Rate */
+            fx_rate: number | string;
+            fx_source: components["schemas"]["FxSource"];
+        };
+        /** MoveIn */
+        MoveIn: {
+            /**
+             * Household Id
+             * Format: uuid
+             */
+            household_id: string;
+        };
         /** PaymentMethodOut */
         PaymentMethodOut: {
             /**
@@ -623,11 +949,6 @@ export interface components {
          * @enum {string}
          */
         AmountKind: "fixed" | "variable";
-        /**
-         * Currency
-         * @enum {string}
-         */
-        Currency: "ARS" | "USD";
         /**
          * Frequency
          * @enum {string}
@@ -905,6 +1226,11 @@ export interface components {
              * Format: uuid4
              */
             id: string;
+            /**
+             * User Id
+             * Format: uuid4
+             */
+            user_id: string;
             /** Name */
             name: string;
             /** Email */
@@ -1174,6 +1500,28 @@ export interface operations {
             };
         };
     };
+    apps_fx_rates_api_list_fx_rates: {
+        parameters: {
+            query: {
+                on: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FxRateOut"][];
+                };
+            };
+        };
+    };
     personal_apps_households_api_get_space: {
         parameters: {
             query?: never;
@@ -1191,6 +1539,153 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SpaceOut"];
                 };
+            };
+        };
+    };
+    personal_apps_expenses_api_list_expenses: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthOut"];
+                };
+            };
+        };
+    };
+    personal_apps_expenses_api_create_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArsExpenseIn"] | components["schemas"]["UsdExpenseIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_expenses_api_read_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_expenses_api_delete_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    personal_apps_expenses_api_update_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArsExpenseIn"] | components["schemas"]["UsdExpenseIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_expenses_move_api_move_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveIn"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1750,6 +2245,129 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    household_apps_expenses_api_list_expenses: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthOut"];
+                };
+            };
+        };
+    };
+    household_apps_expenses_api_create_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArsExpenseIn"] | components["schemas"]["UsdExpenseIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+        };
+    };
+    household_apps_expenses_api_read_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+        };
+    };
+    household_apps_expenses_api_delete_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    household_apps_expenses_api_update_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArsExpenseIn"] | components["schemas"]["UsdExpenseIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
             };
         };
     };
