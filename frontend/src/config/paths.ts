@@ -20,7 +20,10 @@ const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${s
 
 const householdEditPath = (householdId: string) => `${spacePath(householdSpace(householdId), "members")}/edit`
 
-// Personal tiene además los gastos que se repiten en `/expenses`; un hogar solo tiene los del día a día
+// Los que se repiten son solo de Personal: los fijos en `/expenses` y los variables debajo
+const recurringExpensesPath = (kind: "fixed" | "variable") =>
+  kind === "fixed" ? spacePath(PERSONAL, "expenses") : `${spacePath(PERSONAL, "expenses")}/variable`
+
 const dailyExpensesPath = (space: Space) =>
   space.kind === "personal" ? `${spacePath(space, "expenses")}/daily` : spacePath(space, "expenses")
 
@@ -97,6 +100,7 @@ export {
   isNew,
   onboardingPath,
   paths,
+  recurringExpensesPath,
   sectionOf,
   spacePath,
   spacePrefix,

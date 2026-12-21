@@ -34,7 +34,7 @@ import { PaymentMethodsPage } from "@/app/pages/payment-methods"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
-import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, onboardingPath, paths, spacePath, withNew } from "@/config/paths"
+import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, onboardingPath, paths, recurringExpensesPath, spacePath, withNew } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { readNext } from "@/features/auth/utils/next-path"
 import { spaceQuery } from "@/features/households/api/households"
@@ -90,6 +90,15 @@ const dailyExpenseRoutes: RouteObject[] = [
   { path: ":expenseId/edit", Component: EditDailyExpenseOverlay },
 ]
 
+const recurringExpenseRoute = (path: string, kind: "fixed" | "variable"): RouteObject => ({
+  path,
+  element: <ExpensesPage kind={kind} />,
+  children: [
+    { path: "new", element: <NewRecurringExpenseOverlay kind={kind} back={recurringExpensesPath(kind)} /> },
+    { path: ":expenseId", element: <EditRecurringExpenseOverlay kind={kind} /> },
+  ],
+})
+
 const routes: RouteObject[] = [
   {
     ErrorBoundary: RouteErrorPage,
@@ -104,14 +113,8 @@ const routes: RouteObject[] = [
             children: [
               { index: true, loader: toSpaceHome },
               { path: "home", Component: HomePage },
-              {
-                path: "expenses",
-                Component: ExpensesPage,
-                children: [
-                  { path: "new", Component: NewRecurringExpenseOverlay },
-                  { path: ":expenseId", Component: EditRecurringExpenseOverlay },
-                ],
-              },
+              recurringExpenseRoute("expenses", "fixed"),
+              recurringExpenseRoute("expenses/variable", "variable"),
               { path: "expenses/daily", Component: DailyExpensesPage, children: dailyExpenseRoutes },
               { path: "transactions", Component: TransactionsPage, children: dailyExpenseRoutes },
               {
@@ -179,7 +182,7 @@ const routes: RouteObject[] = [
             path: "expenses",
             Component: OnboardingExpensesPage,
             children: [
-              { path: "new", element: <NewRecurringExpenseOverlay base={onboardingPath("expenses")} /> },
+              { path: "new", element: <NewRecurringExpenseOverlay back={onboardingPath("expenses")} /> },
               { path: ":expenseId", element: <EditRecurringExpenseOverlay base={onboardingPath("expenses")} /> },
             ],
           },

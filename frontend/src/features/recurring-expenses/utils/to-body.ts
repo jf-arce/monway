@@ -12,9 +12,10 @@ function toBody(values: ExpenseValues): RecurringExpenseBody {
     payment_method_id: values.payment_method_id === "" ? null : values.payment_method_id,
     is_auto_debit: values.is_auto_debit,
   }
-  if (values.amount_kind === "variable") return { ...common, amount_kind: "variable" }
-  // El esquema ya comprobó que el importe es válido
-  return { ...common, amount_kind: "fixed", amount_cents: parseAmount(values.amount) ?? 0 }
+  // El esquema ya comprobó que el importe es válido; vacío solo puede quedar en un variable
+  const cents = parseAmount(values.amount)
+  if (values.amount_kind === "variable") return { ...common, amount_kind: "variable", amount_cents: cents }
+  return { ...common, amount_kind: "fixed", amount_cents: cents ?? 0 }
 }
 
 export { toBody }

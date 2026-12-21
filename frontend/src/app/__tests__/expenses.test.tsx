@@ -89,24 +89,30 @@ function setup({ expenses = [], path = "/personal/expenses", listFails = false }
   return { router, recover: () => (failing = false) }
 }
 
-test("sin gastos ofrece agregar uno y todas las sugerencias", async () => {
-  setup()
+test.each([
+  ["/personal/expenses", "Todavía no cargaste gastos fijos", "Agregar gasto fijo", ["Alquiler", "Internet"], "Luz"],
+  ["/personal/expenses/variable", "Todavía no cargaste gastos variables", "Agregar gasto variable", ["Luz", "Gas", "Agua"], "Alquiler"],
+])("sin gastos, %s ofrece agregar uno y sus sugerencias", async (path, empty, add, suggestions, other) => {
+  setup({ path })
 
-  expect(await screen.findByText("Todavía no cargaste gastos")).toBeInTheDocument()
-  expect(screen.getByRole("link", { name: "Agregar gasto" })).toHaveAttribute("href", "/personal/expenses/new")
-  expect(screen.getByRole("link", { name: "Agregar Alquiler" })).toHaveAttribute("href", "/personal/expenses/new?suggestion=Alquiler")
+  expect(await screen.findByText(empty)).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: add })).toHaveAttribute("href", `${path}/new`)
+  for (const name of suggestions) {
+    expect(screen.getByRole("link", { name: `Agregar ${name}` })).toHaveAttribute("href", `${path}/new?suggestion=${name}`)
+  }
+  expect(screen.queryByRole("link", { name: `Agregar ${other}` })).not.toBeInTheDocument()
 })
 
-test("muestra cada gasto con su monto, frecuencia, próximo pago y medio", async () => {
+test("Fijos muestra cada gasto con su monto, frecuencia, próximo pago y medio", async () => {
   setup({
     expenses: [
       expense("1", "Alquiler", { payment_method_id: ACCOUNT, is_auto_debit: true }),
-      expense("2", "Luz", { category_id: UTILITIES, amount_kind: "variable", amount_cents: null, frequency: "bimonthly", next_due_on: "2026-12-20" }),
+      expense("2", "Luz", { amount_kind: "variable" }),
       expense("3", "Hosting", { amount_cents: 1500, currency: "USD" }),
     ],
   })
 
-  expect(await screen.findByText("3 gastos")).toBeInTheDocument()
+  expect(await screen.findByText("2 gastos")).toBeInTheDocument()
   const rent = screen.getByRole("link", { name: "Editar Alquiler" })
   expect(rent).toHaveAttribute("href", "/personal/expenses/1")
   expect(within(rent).getByText("$ 420.000")).toBeInTheDocument()
@@ -114,13 +120,29 @@ test("muestra cada gasto con su monto, frecuencia, próximo pago y medio", async
   expect(within(rent).getByText("Cuenta sueldo")).toBeInTheDocument()
   expect(within(rent).getByText("Se debita solo")).toBeInTheDocument()
 
+  expect(within(screen.getByRole("link", { name: "Editar Hosting" })).getByText("US$ 15")).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Editar Luz" })).not.toBeInTheDocument()
+})
+
+test("Variables muestra el último monto, o Variable si no hay", async () => {
+  setup({
+    path: "/personal/expenses/variable",
+    expenses: [
+      expense("1", "Alquiler"),
+      expense("2", "Luz", { category_id: UTILITIES, amount_kind: "variable", amount_cents: null, frequency: "bimonthly", next_due_on: "2026-12-20" }),
+      expense("3", "Gas", { amount_kind: "variable", amount_cents: 1850000 }),
+    ],
+  })
+
+  expect(await screen.findByText("2 gastos")).toBeInTheDocument()
   const light = screen.getByRole("link", { name: "Editar Luz" })
+  expect(light).toHaveAttribute("href", "/personal/expenses/variable/2")
   expect(within(light).getByText("Variable")).toBeInTheDocument()
   expect(within(light).getByText("Bimestral · Próximo pago: 20 dic")).toBeInTheDocument()
   expect(within(light).getByText("Sin medio de pago")).toBeInTheDocument()
   expect(within(light).queryByText("Se debita solo")).not.toBeInTheDocument()
-
-  expect(within(screen.getByRole("link", { name: "Editar Hosting" })).getByText("US$ 15")).toBeInTheDocument()
+  expect(within(screen.getByRole("link", { name: "Editar Gas" })).getByText("Último: $ 18.500")).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Editar Alquiler" })).not.toBeInTheDocument()
 })
 
 test("las sugerencias ya agregadas desaparecen, sin importar tildes ni mayúsculas", async () => {
@@ -129,15 +151,15 @@ test("las sugerencias ya agregadas desaparecen, sin importar tildes ni mayúscul
   expect(await screen.findByText("2 gastos")).toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Agregar Alquiler" })).not.toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Agregar Cuota del colegio" })).not.toBeInTheDocument()
-  expect(screen.getByRole("link", { name: "Agregar Luz" })).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Agregar Internet" })).toBeInTheDocument()
 })
 
 test("la card para agregar va primera", async () => {
   setup({ expenses: [expense("1", "Alquiler")] })
 
   await screen.findByText("1 gasto")
-  const items = screen.getAllByRole("link", { name: /Agregar gasto|Editar Alquiler/ })
-  expect(items[0]).toHaveAccessibleName("Agregar gasto")
+  const items = screen.getAllByRole("link", { name: /Agregar gasto fijo|Editar Alquiler/ })
+  expect(items[0]).toHaveAccessibleName("Agregar gasto fijo")
 })
 
 test("si falla la carga ofrece reintentar", async () => {
@@ -154,5 +176,5 @@ test("bajo un hogar la pantalla sigue vacía", async () => {
   setup({ path: `/households/${HOUSEHOLD_ID}/expenses` })
 
   expect(await screen.findByRole("heading", { name: "Gastos" })).toBeInTheDocument()
-  expect(screen.queryByRole("link", { name: "Agregar gasto" })).not.toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Agregar gasto fijo" })).not.toBeInTheDocument()
 })

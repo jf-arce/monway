@@ -2,13 +2,15 @@ import { Plus } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
+import type { AmountKind, RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
 import { ExpenseCard } from "@/features/recurring-expenses/components/expense-card"
-import { EXPENSES, SUGGESTIONS } from "@/features/recurring-expenses/constants"
+import { EXPENSE_KINDS, EXPENSES, SUGGESTIONS } from "@/features/recurring-expenses/constants"
 import { normalizeText } from "@/lib/normalize-text"
 
 type ExpenseBoardProps = {
   expenses: RecurringExpense[] | undefined
+  // Sin tipo muestra los dos, como en Primeros pasos
+  kind?: AmountKind
   isPending: boolean
   isError: boolean
   onRetry: () => void
@@ -22,6 +24,7 @@ type ExpenseBoardProps = {
 
 function ExpenseBoard({
   expenses,
+  kind,
   isPending,
   isError,
   onRetry,
@@ -45,12 +48,16 @@ function ExpenseBoard({
   }
 
   const taken = new Set(expenses.map((expense) => normalizeText(expense.name)))
-  const suggestions = SUGGESTIONS.filter((suggestion) => !taken.has(normalizeText(suggestion.name)))
+  const suggestions = SUGGESTIONS.filter(
+    (suggestion) => (!kind || suggestion.kind === kind) && !taken.has(normalizeText(suggestion.name)),
+  )
+  const shown = kind ? expenses.filter((expense) => expense.amount_kind === kind) : expenses
+  const text = kind ? EXPENSE_KINDS[kind] : EXPENSES
 
   return (
     <div className="@container flex flex-col gap-4">
       <p className="text-sm text-muted-foreground tabular-nums">
-        {expenses.length === 0 ? EXPENSES.none : EXPENSES.count(expenses.length)}
+        {shown.length === 0 ? text.none : EXPENSES.count(shown.length)}
       </p>
       {suggestions.length > 0 && (
         <section aria-label={EXPENSES.suggestions} className="-mx-4 overflow-x-auto px-4 @md:mx-0 @md:overflow-visible @md:px-0">
@@ -77,10 +84,10 @@ function ExpenseBoard({
             className="flex h-full min-h-28 items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-sm font-medium outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring"
           >
             <Plus aria-hidden className="size-4" />
-            {EXPENSES.add}
+            {text.add}
           </Link>
         </li>
-        {expenses.map((expense) => (
+        {shown.map((expense) => (
           <ExpenseCard
             key={expense.id}
             expense={expense}

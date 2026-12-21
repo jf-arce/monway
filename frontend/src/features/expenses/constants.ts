@@ -61,8 +61,9 @@ const EXPENSE_LIST = {
 }
 
 const DAILY = {
-  repeating: "Se repiten",
-  daily: "Día a día",
+  fixed: "Fijos",
+  variable: "Variables",
+  daily: "Diarios",
   views: "Vista de gastos",
   thisMonth: "Este mes",
   today: "Hoy",

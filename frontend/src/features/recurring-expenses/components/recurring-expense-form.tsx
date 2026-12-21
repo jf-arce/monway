@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { EXPENSE_FORM, EXPENSE_NAME_MAX_LENGTH } from "@/features/recurring-expenses/constants"
+import { EXPENSE_FORM, EXPENSE_KINDS, EXPENSE_NAME_MAX_LENGTH } from "@/features/recurring-expenses/constants"
 import { expenseSchema, type ExpenseValues } from "@/features/recurring-expenses/schemas/expense-schema"
 import { ApiError } from "@/lib/api-client"
 import { FREQUENCIES, FREQUENCY_LABELS } from "@/lib/frequency"
@@ -41,6 +41,8 @@ type RecurringExpenseFormProps = {
   onCancel: () => void
   initialValues?: Partial<ExpenseValues>
   submitLabel?: string
+  // El alta desde una pestaña ya sabe el tipo y no lo pregunta
+  askKind?: boolean
   extraAction?: ReactNode
 }
 
@@ -56,6 +58,7 @@ function RecurringExpenseForm({
   onCancel,
   initialValues,
   submitLabel = EXPENSE_FORM.submitNew,
+  askKind = true,
   extraAction,
 }: RecurringExpenseFormProps) {
   const {
@@ -95,7 +98,7 @@ function RecurringExpenseForm({
             id="expense-name"
             autoComplete="off"
             maxLength={EXPENSE_NAME_MAX_LENGTH}
-            placeholder={EXPENSE_FORM.namePlaceholder}
+            placeholder={EXPENSE_KINDS[amountKind].namePlaceholder}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? "expense-name-error" : undefined}
             {...register("name")}
@@ -131,43 +134,43 @@ function RecurringExpenseForm({
           <FieldError id="expense-category-error" errors={[errors.category_id]} />
         </Field>
 
-        <Field>
-          <FieldLabel id="expense-amount-kind">{EXPENSE_FORM.amountKind}</FieldLabel>
-          <Tabs
-            value={amountKind}
-            onValueChange={(next) => {
-              if (next === "fixed" || next === "variable") setValue("amount_kind", next, { shouldValidate: !!errors.amount })
-            }}
-          >
-            <TabsList aria-labelledby="expense-amount-kind" className="w-full">
-              <TabsTrigger value="fixed">{EXPENSE_FORM.fixed}</TabsTrigger>
-              <TabsTrigger value="variable">{EXPENSE_FORM.variable}</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </Field>
-
-        {amountKind === "fixed" ? (
-          <div className="grid grid-cols-[1fr_auto] items-start gap-3">
-            <Field>
-              <FieldLabel htmlFor="expense-amount">{EXPENSE_FORM.amount}</FieldLabel>
-              <MoneyInput
-                id="expense-amount"
-                currency={currency}
-                value={amount}
-                onValueChange={(next) => setValue("amount", next, { shouldValidate: !!errors.amount })}
-                aria-invalid={errors.amount ? true : undefined}
-                aria-describedby={errors.amount ? "expense-amount-error" : undefined}
-              />
-              <FieldError id="expense-amount-error" errors={[errors.amount]} />
-            </Field>
-            <Field className="w-32">
-              <FieldLabel htmlFor="expense-currency">{EXPENSE_FORM.currency}</FieldLabel>
-              <CurrencySelect id="expense-currency" value={currency} onChange={(next) => setValue("currency", next)} />
-            </Field>
-          </div>
-        ) : (
-          <p className="-mt-2 text-sm text-muted-foreground">{EXPENSE_FORM.variableHelp}</p>
+        {askKind && (
+          <Field>
+            <FieldLabel id="expense-amount-kind">{EXPENSE_FORM.amountKind}</FieldLabel>
+            <Tabs
+              value={amountKind}
+              onValueChange={(next) => {
+                if (next === "fixed" || next === "variable") setValue("amount_kind", next, { shouldValidate: !!errors.amount })
+              }}
+            >
+              <TabsList aria-labelledby="expense-amount-kind" className="w-full">
+                <TabsTrigger value="fixed">{EXPENSE_FORM.fixed}</TabsTrigger>
+                <TabsTrigger value="variable">{EXPENSE_FORM.variable}</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </Field>
         )}
+
+        <div className="grid grid-cols-[1fr_auto] items-start gap-3">
+          <Field>
+            <FieldLabel htmlFor="expense-amount">
+                {amountKind === "fixed" ? EXPENSE_FORM.amount : EXPENSE_FORM.lastAmount}
+              </FieldLabel>
+            <MoneyInput
+              id="expense-amount"
+              currency={currency}
+              value={amount}
+              onValueChange={(next) => setValue("amount", next, { shouldValidate: !!errors.amount })}
+              aria-invalid={errors.amount ? true : undefined}
+              aria-describedby={errors.amount ? "expense-amount-error" : undefined}
+            />
+            <FieldError id="expense-amount-error" errors={[errors.amount]} />
+          </Field>
+          <Field className="w-32">
+            <FieldLabel htmlFor="expense-currency">{EXPENSE_FORM.currency}</FieldLabel>
+            <CurrencySelect id="expense-currency" value={currency} onChange={(next) => setValue("currency", next)} />
+          </Field>
+        </div>
 
         <Field>
           <FieldLabel htmlFor="expense-frequency">{EXPENSE_FORM.frequency}</FieldLabel>

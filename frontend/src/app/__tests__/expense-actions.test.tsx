@@ -120,11 +120,12 @@ async function pickDate(user: ReturnType<typeof userEvent.setup>, day: RegExp) {
 
 test("una sugerencia abre el diálogo con el nombre y la categoría puestos", async () => {
   const user = userEvent.setup()
-  setup()
+  setup({ path: "/personal/expenses/variable" })
 
   await user.click(await screen.findByRole("link", { name: "Agregar Luz" }))
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto variable" })
+  expect(within(dialog).queryByRole("tab")).not.toBeInTheDocument()
   expect(within(dialog).getByLabelText("Nombre")).toHaveValue("Luz")
   expect(within(dialog).getByRole("combobox", { name: /^Categoría/ })).toHaveTextContent("Servicios")
 })
@@ -133,8 +134,8 @@ test("agrega un gasto con monto fijo", async () => {
   const user = userEvent.setup()
   const { calls, router } = setup()
 
-  await user.click(await screen.findByRole("link", { name: "Agregar gasto" }))
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  await user.click(await screen.findByRole("link", { name: "Agregar gasto fijo" }))
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto fijo" })
   await user.type(within(dialog).getByLabelText("Nombre"), "Alquiler")
   await user.click(within(dialog).getByRole("combobox", { name: /^Categoría/ }))
   await user.click(await screen.findByRole("option", { name: "Vivienda" }))
@@ -161,26 +162,42 @@ test("agrega un gasto con monto fijo", async () => {
   await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses"))
 })
 
-test("un gasto que cambia no pide importe", async () => {
+test.each([
+  ["18500", 1850000],
+  ["", null],
+])("un variable guarda el último monto, que es opcional (%s)", async (typed, cents) => {
   const user = userEvent.setup()
-  const { calls } = setup({ path: "/personal/expenses/new?suggestion=Luz" })
+  const { calls, router } = setup({ path: "/personal/expenses/variable/new?suggestion=Luz" })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
-  await user.click(within(dialog).getByRole("tab", { name: "Variable" }))
-  expect(within(dialog).queryByLabelText("Importe")).not.toBeInTheDocument()
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto variable" })
+  if (typed) await user.type(within(dialog).getByLabelText("Último monto (opcional)"), typed)
   await pickDate(user, /20 de diciembre/i)
   await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
 
   await waitFor(() => expect(calls).toHaveLength(1))
-  expect(calls[0]?.body).toMatchObject({ amount_kind: "variable", name: "Luz", starts_on: "2026-12-20" })
-  expect(calls[0]?.body).not.toHaveProperty("amount_cents")
+  expect(calls[0]?.body).toMatchObject({ amount_kind: "variable", amount_cents: cents, name: "Luz", starts_on: "2026-12-20" })
+  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses/variable"))
+})
+
+test("al cambiar el tipo en la edición vuelve a la pestaña que corresponde", async () => {
+  const user = userEvent.setup()
+  const { calls, router } = setup({ expenses: [rent] })
+
+  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
+  const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
+  await user.click(within(dialog).getByRole("tab", { name: "Variable" }))
+  expect(within(dialog).getByLabelText("Último monto (opcional)")).toHaveValue("420.000")
+  await user.click(within(dialog).getByRole("button", { name: "Guardar cambios" }))
+
+  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses/variable"))
+  expect(calls[0]?.body).toMatchObject({ amount_kind: "variable", amount_cents: 42000000 })
 })
 
 test("avisa lo que falta y no envía nada", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ path: "/personal/expenses/new" })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto fijo" })
   await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
 
   expect(await within(dialog).findByText("Escribí el nombre.")).toBeInTheDocument()
@@ -192,10 +209,10 @@ test("avisa lo que falta y no envía nada", async () => {
 
 test("un error del servidor se muestra y deja el diálogo abierto", async () => {
   const user = userEvent.setup()
-  setup({ path: "/personal/expenses/new?suggestion=Luz", write: () => new Response("{}", { status: 422 }) })
+  setup({ path: "/personal/expenses/variable/new?suggestion=Luz", write: () => new Response("{}", { status: 422 }) })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
-  await user.type(within(dialog).getByLabelText("Importe"), "1000")
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto variable" })
+  await user.type(within(dialog).getByLabelText("Último monto (opcional)"), "1000")
   await pickDate(user, /20 de diciembre/i)
   await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
 
@@ -206,7 +223,7 @@ test("el débito automático solo aparece con un medio que no es efectivo", asyn
   const user = userEvent.setup()
   setup({ path: "/personal/expenses/new" })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto fijo" })
   expect(within(dialog).queryByRole("switch", { name: "Se debita solo" })).not.toBeInTheDocument()
 
   await user.click(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }))
@@ -223,7 +240,7 @@ test("el select de medios muestra el ícono de cada uno, también el elegido con
   const galicia = { ...method(ACCOUNT, "account", "Cuenta sueldo"), bank: "galicia" }
   setup({ path: "/personal/expenses/new?suggestion=Alquiler", methods: [galicia, method(CASH, "cash", "Efectivo")] })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto fijo" })
   const select = within(dialog).getByRole("combobox", { name: /^Medio de pago/ })
   expect(select.querySelector("svg")).not.toBeNull()
 
@@ -241,7 +258,7 @@ test("el calendario del próximo pago no deja elegir días pasados ni más de un
   const user = userEvent.setup()
   setup({ path: "/personal/expenses/new?suggestion=Alquiler" })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto fijo" })
   await user.click(within(dialog).getByRole("button", { name: "Próximo pago" }))
 
   expect(await screen.findByRole("button", { name: /13 de diciembre/i })).toBeDisabled()
@@ -254,7 +271,7 @@ test("agrega un medio desde el gasto sin perder lo escrito y lo deja elegido", a
   const user = userEvent.setup()
   const { calls, router } = setup({ path: "/personal/expenses/new?suggestion=Alquiler", methods: [] })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto fijo" })
   await user.type(within(dialog).getByLabelText("Importe"), "5000")
   await user.click(within(dialog).getByRole("combobox", { name: /^Medio de pago/ }))
   await user.click(await screen.findByRole("option", { name: "Agregar medio" }))
@@ -265,7 +282,7 @@ test("agrega un medio desde el gasto sin perder lo escrito y lo deja elegido", a
 
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Agregar medio de pago" })).not.toBeInTheDocument())
   expect(calls[0]).toMatchObject({ method: "POST", url: "/api/personal/payment-methods" })
-  const expenseDialog = screen.getByRole("dialog", { name: "Agregar gasto" })
+  const expenseDialog = screen.getByRole("dialog", { name: "Agregar gasto fijo" })
   expect(within(expenseDialog).getByLabelText("Nombre")).toHaveValue("Alquiler")
   expect(within(expenseDialog).getByLabelText("Importe")).toHaveValue("5.000")
   expect(within(expenseDialog).getByRole("combobox", { name: /^Medio de pago/ })).toHaveTextContent("Cuenta nueva")
@@ -306,7 +323,7 @@ test("elimina un gasto después de confirmar", async () => {
   await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
 
   await waitFor(() => expect(calls).toEqual([{ method: "DELETE", url: "/api/personal/recurring-expenses/e1", body: undefined }]))
-  expect(await screen.findByText("Todavía no cargaste gastos")).toBeInTheDocument()
+  expect(await screen.findByText("Todavía no cargaste gastos fijos")).toBeInTheDocument()
 })
 
 test("un gasto que no existe vuelve a la lista", async () => {
@@ -317,10 +334,10 @@ test("un gasto que no existe vuelve a la lista", async () => {
 
 test("un importe negativo no se corrige en silencio: se rechaza", async () => {
   const user = userEvent.setup()
-  const { calls } = setup({ path: "/personal/expenses/new?suggestion=Luz" })
+  const { calls } = setup({ path: "/personal/expenses/variable/new?suggestion=Luz" })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
-  await user.type(within(dialog).getByLabelText("Importe"), "-1.234,56")
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto variable" })
+  await user.type(within(dialog).getByLabelText("Último monto (opcional)"), "-1.234,56")
   await pickDate(user, /20 de diciembre/i)
   await user.click(within(dialog).getByRole("button", { name: "Agregar" }))
 
@@ -346,7 +363,7 @@ test("si falla la carga de las categorías el diálogo ofrece reintentar", async
   const user = userEvent.setup()
   const { recoverCategories } = setup({ path: "/personal/expenses/new", categoriesFail: true })
 
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto fijo" })
   expect(await within(dialog).findByRole("alert")).toHaveTextContent("No pudimos cargar los datos del gasto.")
   recoverCategories()
   await user.click(within(dialog).getByRole("button", { name: "Reintentar" }))

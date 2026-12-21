@@ -8,6 +8,7 @@ function suggestionValues(name: string | null, categories: readonly CategoryRef[
   if (!suggestion) return undefined
   return {
     name: suggestion.name,
+    amount_kind: suggestion.kind,
     category_id: categories.find((category) => category.slug === suggestion.category)?.id ?? "",
   }
 }

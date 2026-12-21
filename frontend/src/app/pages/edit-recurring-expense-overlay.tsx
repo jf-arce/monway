@@ -9,10 +9,10 @@ import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Overlay } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
-import { PERSONAL, spacePath } from "@/config/paths"
+import { recurringExpensesPath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
-import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
+import { type AmountKind, recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { RecurringExpenseForm } from "@/features/recurring-expenses/components/recurring-expense-form"
 import { DELETE_EXPENSE, EXPENSE_FORM } from "@/features/recurring-expenses/constants"
 import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
@@ -20,11 +20,12 @@ import { toBody } from "@/features/recurring-expenses/utils/to-body"
 import { amountToText } from "@/lib/money"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
-const DEFAULT_BASE = spacePath(PERSONAL, "expenses")
-
-function EditRecurringExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
+// `base` fija la pantalla de abajo; sin ella se vuelve a la pestaña del tipo que quedó guardado
+function EditRecurringExpenseOverlay({ kind = "fixed", base }: { kind?: AmountKind; base?: string }) {
   const { expenseId } = useParams()
-  const overlay = useRouteOverlay(base)
+  const [savedKind, setSavedKind] = useState(kind)
+  const back = base ?? recurringExpensesPath(savedKind)
+  const overlay = useRouteOverlay(back)
   const expenses = useQuery(recurringExpensesQuery)
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
@@ -42,7 +43,7 @@ function EditRecurringExpenseOverlay({ base = DEFAULT_BASE }: { base?: string })
   }
   if (expenses.isPending || !categories.data || !methods.data) return null
   const expense = expenses.data?.find((candidate) => candidate.id === expenseId)
-  if (!expense) return <Navigate to={base} replace />
+  if (!expense) return <Navigate to={back} replace />
 
   return (
     <Overlay {...overlay.props} title={EXPENSE_FORM.editTitle}>
@@ -69,6 +70,7 @@ function EditRecurringExpenseOverlay({ base = DEFAULT_BASE }: { base?: string })
           const unchanged = values.starts_on === expense.next_due_on && values.frequency === expense.frequency
           const startsOn = unchanged ? expense.starts_on : values.starts_on
           await update.mutateAsync({ id: expense.id, body: toBody({ ...values, starts_on: startsOn }) })
+          setSavedKind(values.amount_kind)
           toast.success(EXPENSE_FORM.saved)
           overlay.close()
         }}

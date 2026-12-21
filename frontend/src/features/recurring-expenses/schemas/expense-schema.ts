@@ -18,7 +18,8 @@ const expenseSchema = z
     is_auto_debit: z.boolean(),
   })
   .superRefine((values, context) => {
-    if (values.amount_kind !== "fixed") return
+    // En un variable es el último monto y puede quedar vacío
+    if (values.amount_kind === "variable" && values.amount.trim() === "") return
     const cents = parseAmount(values.amount)
     if (cents === null || cents <= 0) {
       context.addIssue({ code: "custom", path: ["amount"], message: EXPENSE_FORM.amountInvalid })

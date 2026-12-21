@@ -309,10 +309,10 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
   expect(screen.getByText(text("$ 12.501"))).toBeInTheDocument()
 })
 
-test("las pestañas llevan de Se repiten a Día a día", async () => {
+test("las pestañas llevan de Fijos a Diarios", async () => {
   const { user, router } = setup({ path: "/personal/expenses" })
 
-  await user.click(await screen.findByRole("tab", { name: "Día a día" }))
+  await user.click(await screen.findByRole("tab", { name: "Diarios" }))
 
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
   expect(router.state.location.pathname).toBe("/personal/expenses/daily")

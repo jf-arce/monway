@@ -4,6 +4,7 @@ import { PERSONAL } from "@/config/paths"
 import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api-client"
 
 type RecurringExpense = components["schemas"]["RecurringExpenseOut"]
+type AmountKind = RecurringExpense["amount_kind"]
 type RecurringExpenseBody = components["schemas"]["FixedIn"] | components["schemas"]["VariableIn"]
 
 // Por ahora los gastos son solo de Personal
@@ -21,4 +22,4 @@ const updateRecurringExpense = (id: string, body: RecurringExpenseBody) =>
 const deleteRecurringExpense = (id: string) => apiDelete(`recurring-expenses/${id}`, PERSONAL)
 
 export { createRecurringExpense, deleteRecurringExpense, recurringExpensesQuery, updateRecurringExpense }
-export type { RecurringExpense, RecurringExpenseBody }
+export type { AmountKind, RecurringExpense, RecurringExpenseBody }

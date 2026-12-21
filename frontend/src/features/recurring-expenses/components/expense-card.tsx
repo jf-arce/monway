@@ -16,8 +16,9 @@ type ExpenseCardProps = {
 }
 
 function ExpenseCard({ expense, to, categoryIcon, paymentMethodName }: ExpenseCardProps) {
+  const value = expense.amount_cents === null ? null : formatAmount(expense.amount_cents, expense.currency)
   const amount =
-    expense.amount_cents === null ? EXPENSES.variableAmount : formatAmount(expense.amount_cents, expense.currency)
+    value === null ? EXPENSES.variableAmount : expense.amount_kind === "variable" ? EXPENSES.lastAmount(value) : value
 
   return (
     <li>
