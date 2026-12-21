@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'apps.recurring_expenses',
     'apps.income',
     'apps.categories',
+    'apps.expenses',
 ]
 
 AUTH_USER_MODEL = 'users.User'
