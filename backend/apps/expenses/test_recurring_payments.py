@@ -255,3 +255,43 @@ def test_an_expense_with_an_old_date_does_not_start_overdue(logged: Client, on_d
 
     assert state(logged, recurring)[0] == '2027-01-05'
     assert RecurringExpense.objects.get().starts_on == date(2026, 10, 5)
+
+
+def summary(client: Client) -> dict[str, int]:
+    response = client.get(f'{RECURRING}/summary')
+    assert response.status_code == 200
+    return dict(response.json())
+
+
+def test_the_summary_counts_what_is_left_until_the_end_of_the_month(logged: Client, on_day: OnDay) -> None:
+    add(logged, starts_on='2026-12-21', frequency='weekly', amount_cents=1000)
+    add(logged, starts_on='2027-01-05', amount_cents=9000)
+    add(logged, currency='USD', amount_cents=1500)
+    add(logged, amount_cents=None)
+
+    assert summary(logged) == {
+        # El semanal vence el 21 y el 28; el de enero todavía no.
+        'pending_ars_cents': 2000, 'pending_usd_cents': 1500,
+        'paid_ars_cents': 0, 'paid_usd_cents': 0, 'missing_amount_count': 1,
+    }
+
+
+def test_the_summary_keeps_what_is_overdue_and_adds_what_was_paid_this_month(
+    logged: Client, on_day: OnDay
+) -> None:
+    recurring = add(logged, amount_cents=1000)
+
+    on_day('2027-02-25')
+    assert summary(logged)['pending_ars_cents'] == 3000
+
+    assert pay(logged, recurring, '2026-12-21', spent_on='2027-02-25', amount_cents=1200).status_code == 201
+
+    after = summary(logged)
+    assert (after['pending_ars_cents'], after['paid_ars_cents']) == (2400, 1200)
+
+
+def test_the_summary_leaves_out_other_peoples_expenses(logged: Client, client: Client) -> None:
+    add(logged)
+    client.force_login(User.objects.create_user('beto@example.com'))
+
+    assert summary(client)['pending_ars_cents'] == 0

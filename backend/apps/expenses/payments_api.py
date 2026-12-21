@@ -3,13 +3,16 @@ from uuid import UUID, uuid4
 
 from django.db import transaction
 from django.http import HttpRequest
-from ninja import Router, Status
+from django.utils import timezone
+from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 from pydantic import Field
 
-from apps.households.permissions import space_of
+from apps.calculations.recurring import recurring_month
+from apps.households.permissions import scoped_queryset, space_of
 from apps.recurring_expenses.api import Day, next_payment_of
 from apps.recurring_expenses.api import get_expense as get_recurring
+from apps.recurring_expenses.models import RecurringExpense
 
 from .api import (
     ArsExpenseIn,
@@ -26,6 +29,23 @@ from .recurring_payments import apply_amount
 
 # "Ya lo pagué" de un gasto que se repite. Solo cuelga de Personal, como esos gastos.
 router = Router()
+
+
+class RecurringSummaryOut(Schema):
+    pending_ars_cents: int
+    pending_usd_cents: int
+    paid_ars_cents: int
+    paid_usd_cents: int
+    missing_amount_count: int
+
+
+@router.get('/summary', response=RecurringSummaryOut)
+def read_recurring_summary(request: HttpRequest) -> RecurringSummaryOut:
+    space = space_of(request)
+    month = recurring_month(
+        scoped_queryset(RecurringExpense.objects.all(), space), expenses_of(space), timezone.localdate()
+    )
+    return RecurringSummaryOut.from_orm(month)
 
 
 class ArsPaymentIn(ArsExpenseIn):
