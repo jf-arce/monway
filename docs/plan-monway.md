@@ -202,7 +202,7 @@ Por ahora Inicio tiene solo lo gastado en el mes contra el anterior, los próxim
 Una sola sección con estas vistas:
 
 - **Recurrentes:** resumen (Por pagar, Pagado, próximo vencimiento) y una sola grilla ordenada por fecha, con lo vencido primero y sin grupos, porque con pocos gastos cada uno dejaría lugares vacíos. Cada card: ícono, nombre, monto, estado (Vence en X días, ¿Se debitó?, Vencido), frecuencia, medio y **Ya lo pagué**. Los filtros quedan para más adelante.
-- **Día a día:** resumen del mes (Gastado, comparación con el mes pasado a esta altura, Hoy, gráfico acumulado y hasta 2 categorías que subieron) y la lista agrupada por día. El ranking completo de categorías va en Resumen y los meses anteriores, en Movimientos.
+- **Día a día:** resumen del mes (Gastado, comparación con el mes pasado a esta altura, Hoy, gráfico acumulado y hasta 2 categorías que subieron) y una tabla con los gastos agrupados por día. El ranking completo de categorías va en Resumen y los meses anteriores, en Movimientos.
 - **Calendario:** una vista mensual con todos los gastos. Filtro **Todos · Día a día · Recurrentes**. Cada día muestra marcas (barra para recurrentes, punto para los del día a día) y su estado. Al tocar un día se abre su detalle (hoja o popover) con **Ya lo pagué**, **Ir a pagar** o **Cargar gasto**.
 
 Se cambia entre Lista y Calendario con un botón en el encabezado.
