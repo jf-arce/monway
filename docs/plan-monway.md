@@ -78,7 +78,7 @@ Primero es para uso propio, pero está preparada para sumar a la familia.
 - Se puede usar la app sin pertenecer a un hogar. En ese caso el menú del espacio tiene solo Personal y **Crear hogar**.
 - **Se puede pertenecer a más de un hogar**, con un rol distinto en cada uno y sin límite. Hay dos tipos de espacio, pero el menú lista Personal y todos los hogares de la persona.
 - **Ingresos, facturas, monotributo y medios de pago son siempre personales.** No existen en el espacio Hogar.
-- Un gasto cargado en Personal se puede pasar al Hogar con **Pasar a Hogar** (en el detalle del movimiento).
+- Un gasto cargado en Personal se puede pasar al Hogar con **Pasar a Hogar** (en la fila del movimiento).
 
 ### Roles del hogar
 
@@ -236,7 +236,7 @@ Botón **+** del centro (celular) o **Cargar gasto** en la barra lateral (escrit
 - **Carga rápida** de un toque para lo frecuente (a diseñar, ver apartado 18).
 
 ### 4.4 Movimientos
-Historial de todo lo que entró y salió en el mes: buscador, filtros (Categoría, Medio), selector de mes, totales **Entró / Salió** y lista agrupada por día. Ingresos con «+». Los gastos recurrentes llevan la marca «Gasto recurrente». Al tocar uno: detalle (categoría, medio, moneda, nota, comprobante) con **Pasar a Hogar**, **Eliminar** y **Editar gasto**. Borrar pide confirmación.
+Historial de todo lo que entró y salió en el mes: buscador, filtros (Categoría, Medio), selector de mes, totales **Entró / Salió** y tabla agrupada por día. Ingresos con «+». Los gastos recurrentes llevan la marca «Recurrente». Cada fila muestra todo el gasto (categoría, medio, moneda, nota y, más adelante, el comprobante) y tiene **Editar**, **Pasar a Hogar** y **Eliminar**, sin pantalla de detalle. Borrar pide confirmación.
 
 ### 4.5 Ingresos
 - Cobrado y por cobrar del mes, con **Agregar**.
@@ -380,7 +380,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | 5 | Nuevo gasto recurrente | Pago-recurrente (C); D-Pago-recurrente (E) | `/expenses/recurring/new` | V1A | Hecho |
 | 6 | Detalle de gasto recurrente y «Ya lo pagué» | Pagar-luz, Pagar-luz-confirmar (C); D-Pagar-luz, D-Pagar-luz-confirmar (E) | `/expenses/recurring/:id` | V1A | Hecho |
 | 7 | Escanear | Escanear, Escanear-confirmar (C); D-Escanear (E) | `/scan` | V1B | Hecho |
-| 8 | Movimientos y detalle | Movimientos, Movimientos-detalle (C); D-Movimientos (E) | `/transactions`, `/transactions/:id` | V1A | Hecho |
+| 8 | Movimientos (tabla, sin detalle) | Movimientos, Movimientos-detalle (C); D-Movimientos (E) | `/transactions` | V1A | Hecho |
 | 9 | Ingresos | Ingresos, Ingresos-vacio (C); D-Ingresos (E) | `/income` | V1A | Hecho |
 | 10 | Agregar ingreso | Ingreso-agregar, Ingreso-otro (C); D-Ingreso-agregar (E) | `/income/new` | V1A | Hecho |
 | 11 | Facturas | Facturas (C); D-Facturas (E) | `/income/invoices` | V1B | Hecho |
@@ -443,7 +443,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 3. El dueño ve «Nora aceptó tu invitación» en Inicio y Hogar y toca **Aprobar** (o Rechazar).
 
 ### Compartir un gasto que se cargó en Personal
-Movimientos → tocar el gasto → **Pasar a Hogar**. Deja de contar en Personal y pasa a Hogar con «pagó» = quien lo cargó.
+Movimientos → **Pasar a Hogar** en la fila del gasto. Deja de contar en Personal y pasa a Hogar con «pagó» = quien lo cargó.
 
 ### Empezar (primera vez)
 Crear cuenta → Inicio, que la manda a Primeros pasos (3 pasos, salteables) → Listo → Inicio con «Completá tu configuración» si quedaron pasos.
@@ -837,7 +837,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). Las pestañas son **Día a día** y **Recurrentes**, y Movimientos muestra solo lo que salió hasta que existan los cobros (Hito 7).
 - `expenses`, `installment_plans`, moneda y cotización (`fx_rates`).
 - **Cargar gasto** (con hoja de categoría), cuotas, dólares, comprobante adjunto.
-- **Movimientos** con búsqueda, filtros, detalle, editar, eliminar con confirmación y **Pasar a Hogar**.
+- **Movimientos** con búsqueda, filtros, editar, eliminar con confirmación y **Pasar a Hogar**.
 - **Gastos · Día a día**.
 - Aviso «Guardado en <espacio>» con Deshacer, y cola sin conexión.
 - **Listo cuando:** se carga un gasto en Personal y en Hogar, se pasa de uno a otro, se deshace y se carga sin conexión.
