@@ -153,8 +153,8 @@ test("carga un gasto sobre la pantalla en la que estaba y lo deshace desde el av
   const { user, calls, router } = setup({ path: "/personal/home" })
 
   await user.click(await screen.findByRole("link", { name: "Cargar gasto" }))
-  await user.click(await screen.findByRole("link", { name: /^Diario/ }))
-  const dialog = await screen.findByRole("dialog", { name: "Cargar gasto diario" })
+  await user.click(await screen.findByRole("link", { name: /^Puntual/ }))
+  const dialog = await screen.findByRole("dialog", { name: "Cargar gasto puntual" })
   await user.type(within(dialog).getByLabelText("Monto"), "12500")
   await choose(user, "Categoría", "Supermercado")
   await user.click(within(dialog).getByRole("button", { name: "Guardar gasto" }))
@@ -272,7 +272,7 @@ test("el + en Personal ofrece los tres tipos sobre la pantalla actual", async ()
   const { router } = setup({ path: "/personal/home?new=expense" })
 
   const dialog = await screen.findByRole("dialog", { name: "¿Qué gasto querés cargar?" })
-  for (const [label, kind] of [["Fijo", "fixed"], ["Variable", "variable"], ["Diario", "daily"]]) {
+  for (const [label, kind] of [["Fijo", "fixed"], ["Variable", "variable"], ["Puntual", "daily"]]) {
     expect(within(dialog).getByRole("link", { name: new RegExp(`^${label}`) })).toHaveAttribute("href", `/personal/home?new=${kind}`)
   }
   expect(router.state.location.pathname).toBe("/personal/home")
@@ -323,20 +323,20 @@ test("en un hogar se elige quién pagó, y si fue otra persona el gasto va sin m
 test.each([
   ["/personal/expenses", "Cargá los pagos que se repiten con un monto estable."],
   ["/personal/expenses/variable", "Cargá los pagos que se repiten y cambian según el consumo."],
-  ["/personal/expenses/daily", "Cargá los gastos del día a día, los que no se repiten u ocasionales."],
-  [`${CASA}/expenses`, "Cargá los gastos del día a día, los que no se repiten u ocasionales."],
+  ["/personal/expenses/daily", "Cargá las compras y los pagos que no se repiten."],
+  [`${CASA}/expenses`, "Cargá las compras y los pagos que no se repiten."],
 ])("%s explica qué se carga ahí", async (path, hint) => {
   setup({ path, households: MEMBER })
 
   expect(await screen.findByText(hint)).toBeInTheDocument()
 })
 
-test("Diarios tiene su botón, que abre el alta sin preguntar el tipo", async () => {
+test("Puntuales tiene su botón, que abre el alta sin preguntar el tipo", async () => {
   const { user } = setup()
 
-  await user.click(await screen.findByRole("link", { name: "Cargar gasto diario" }))
+  await user.click(await screen.findByRole("link", { name: "Cargar gasto puntual" }))
 
-  expect(await screen.findByRole("dialog", { name: "Cargar gasto diario" })).toBeInTheDocument()
+  expect(await screen.findByRole("dialog", { name: "Cargar gasto puntual" })).toBeInTheDocument()
   expect(screen.queryByRole("dialog", { name: "¿Qué gasto querés cargar?" })).not.toBeInTheDocument()
 })
 
@@ -348,7 +348,7 @@ test("con solo lectura, la URL de cargar gasto no abre nada", async () => {
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
 })
 
-test("Día a día muestra los totales, los días y las cuotas de compras anteriores", async () => {
+test("Puntuales muestra los totales, los días y las cuotas de compras anteriores", async () => {
   setup({
     expenses: [
       expense("a", { note: "Coto" }),
@@ -363,11 +363,11 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
   expect(screen.getByText(text("$ 12.501"))).toBeInTheDocument()
 })
 
-test("las pestañas llevan de Fijos a Diarios", async () => {
+test("las pestañas llevan de Fijos a Puntuales", async () => {
   const { user, router } = setup({ path: "/personal/expenses" })
 
   const tabs = await screen.findByRole("tablist", { name: "Vista de gastos" })
-  await user.click(screen.getByRole("tab", { name: "Diarios" }))
+  await user.click(screen.getByRole("tab", { name: "Puntuales" }))
 
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
   expect(router.state.location.pathname).toBe("/personal/expenses/daily")

@@ -105,8 +105,8 @@ class Expense(models.Model):
     )
 
     class Meta:
-        verbose_name = 'gasto del día a día'
-        verbose_name_plural = 'gastos del día a día'
+        verbose_name = 'gasto puntual'
+        verbose_name_plural = 'gastos puntuales'
         ordering = ['-spent_on', '-created_at']
         indexes = [
             models.Index(fields=['owner', 'spent_on'], name='expense_owner_spent_on'),

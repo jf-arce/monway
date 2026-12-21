@@ -13,7 +13,7 @@ const installmentsLabel = (count: number, amount: string) => `${count} cuotas de
 
 const EXPENSE_FORM = {
   newTitle: "Cargar gasto",
-  newDailyTitle: "Cargar gasto diario",
+  newDailyTitle: "Cargar gasto puntual",
   editTitle: "Editar gasto",
   amount: "Monto",
   amountInvalid: "Escribí un importe mayor que 0, por ejemplo 12.500 o 1.500,50.",
@@ -64,7 +64,7 @@ const EXPENSE_LIST = {
 const DAILY = {
   fixed: "Fijos",
   variable: "Variables",
-  daily: "Diarios",
+  daily: "Puntuales",
   views: "Vista de gastos",
   thisMonth: "Este mes",
   today: "Hoy",

@@ -85,7 +85,7 @@ const inPersonal =
 const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNew("", "household")}`)
 const toHouseholdEdit = ({ params }: LoaderFunctionArgs) => redirect(householdEditPath(params.householdId ?? ""))
 
-// El detalle de un gasto del día a día se abre igual desde Gastos y desde Movimientos
+// El detalle de un gasto puntual se abre igual desde Gastos y desde Movimientos
 const dailyExpenseRoutes: RouteObject[] = [
   { path: ":expenseId", Component: DailyExpenseOverlay },
   { path: ":expenseId/edit", Component: EditDailyExpenseOverlay },

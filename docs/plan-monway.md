@@ -164,8 +164,8 @@ Usarlo igual en toda la app:
 
 | Concepto | Texto en pantalla |
 |---|---|
-| Sección de pagos | **Gastos** (pestañas **Fijos** · **Variables** · **Diarios**, y vista Calendario) |
-| Un pago que se repite | **Gasto fijo** (mismo monto) o **Gasto variable** (cambia). El que no se repite es **Gasto diario** |
+| Sección de pagos | **Gastos** (pestañas **Fijos** · **Variables** · **Puntuales**, y vista Calendario) |
+| Un pago que se repite | **Gasto fijo** (mismo monto) o **Gasto variable** (cambia). El que no se repite es **Gasto puntual** |
 | Lista de pendientes | **Gastos fijos por pagar** |
 | Totales | **Gastado**, **Por pagar**, **Libre este mes** |
 | Marcar un pago hecho | **Ya lo pagué** (estado: **Pagado**) |
@@ -200,8 +200,8 @@ Estilo de texto: español rioplatense con voseo («Tocá», «Elegí», «Pagalo
 Una sola sección con estas vistas:
 
 - **Fijos** y **Variables**, cada uno con su pestaña: resumen (Pagados · Por pagar), filtros (Categoría, Forma de pago, Estado, orden), y grupos **Vencidos**, **Esta semana**, **Más adelante** y **Pagados**. Cada fila: ícono, nombre, fecha y categoría, monto y estado (En X días, Débito automático, Pagado). El botón **Pagar** aparece solo en los de pago manual.
-- **Diarios:** resumen del mes (Este mes · Hoy, y en escritorio promedio por día y lo que más sumó), filtros por categoría y medio, y la lista agrupada por día.
-- **Calendario:** una vista mensual con todos los gastos, fijos y del día a día. Filtro **Todos · Fijos · Variables · Diarios**. Cada día muestra marcas (barra para fijos y variables, punto para diarios) y su estado. Al tocar un día se abre su detalle (hoja o popover) con **Ya lo pagué**, **Ir a pagar** o **Cargar gasto**.
+- **Puntuales:** resumen del mes (Este mes · Hoy, y en escritorio promedio por día y lo que más sumó), filtros por categoría y medio, y la lista agrupada por día.
+- **Calendario:** una vista mensual con todos los gastos, fijos y puntuales. Filtro **Todos · Fijos · Variables · Puntuales**. Cada día muestra marcas (barra para fijos y variables, punto para puntuales) y su estado. Al tocar un día se abre su detalle (hoja o popover) con **Ya lo pagué**, **Ir a pagar** o **Cargar gasto**.
 
 Se cambia entre Lista y Calendario con un botón en el encabezado.
 
@@ -225,7 +225,7 @@ Se cambia entre Lista y Calendario con un botón en el encabezado.
 
 ### 4.3 Cargar gasto
 Botón **+** del centro (celular) o **Cargar gasto** en la barra lateral (escritorio, diálogo).
-- En Personal primero pregunta el tipo (Fijo, Variable o Diario); en un hogar va directo a Diario. Lo que sigue es del diario.
+- En Personal primero pregunta el tipo (Fijo, Variable o Puntual); en un hogar va directo a Puntual. Lo que sigue es del puntual.
 - Monto en **Pesos o Dólares** (con «Te quedan $X libres este mes»). Un gasto en dólares guarda la cotización usada.
 - Categoría (hoja de selección con buscador), medio de pago, fecha, **cuotas** (solo con tarjeta de crédito), nota.
 - **Adjuntar comprobante** y **Escanear QR**.
@@ -373,7 +373,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | 1b | Inicio (Hogar) | Inicio-hogar (C), D-Inicio-hogar (E) | `/home` en un hogar | Base | Hecho |
 | 3 | Cargar gasto | Cargar-gasto, Cargar-gasto-categoria (C); D-Cargar-gasto (E) | `/expenses/new` (hoja o diálogo) | V1A | Hecho |
 | 4 | Gastos · Fijos | Pagos, Pagos-filtros (C); D-Pagos (E) | `/expenses?view=fixed` | V1A | Hecho |
-| 4 | Gastos · Diarios | Gastos-dia (C); D-Gastos-dia (E) | `/expenses?view=daily` | V1A | Hecho |
+| 4 | Gastos · Puntuales | Gastos-dia (C); D-Gastos-dia (E) | `/expenses?view=daily` | V1A | Hecho |
 | 4 | Gastos · Calendario | Pagos-calendario, Pagos-calendario-dia (C); D-Pagos-calendario (E) | `/expenses?view=calendar` | V1A | Hecho |
 | 5 | Nuevo gasto fijo | Pago-recurrente (C); D-Pago-recurrente (E) | `/expenses/fixed/new` | V1A | Hecho |
 | 6 | Detalle de gasto fijo y «Ya lo pagué» | Pagar-luz, Pagar-luz-confirmar (C); D-Pagar-luz, D-Pagar-luz-confirmar (E) | `/expenses/fixed/:id` | V1A | Hecho |
@@ -470,7 +470,7 @@ Crear cuenta → Inicio, que la manda a Primeros pasos (3 pasos, salteables) →
 | Total | Definición |
 |---|---|
 | **Ingresos** | Ingresos cobrados en el mes, en Personal |
-| **Gastado** | Gastos del día a día del mes + gastos fijos ya pagados |
+| **Gastado** | Gastos puntuales del mes + gastos fijos ya pagados |
 | **Por pagar** | Gastos fijos del mes que todavía no se pagaron |
 | **Libre este mes** | Ingresos − Gastado − Por pagar |
 | **Por día** | Libre ÷ días que faltan hasta fin de mes (incluye hoy) |
@@ -834,12 +834,12 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Medios de pago** (lista) y **Detalle de tarjeta** con datos reales de `statement_for_card` (puede quedar con los datos de compras que haya en ese momento).
 - **Listo cuando:** una persona nueva completa o saltea los pasos y llega a un Inicio vacío con «Completá tu configuración».
 
-### Hito 5 · Gastos diarios (1–2 semanas) — **V1A**
-- Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). Las pestañas son **Fijos**, **Variables** y **Diarios**, y Movimientos muestra solo lo que salió hasta que existan los cobros (Hito 7).
+### Hito 5 · Gastos puntuales (1–2 semanas) — **V1A**
+- Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). Las pestañas son **Fijos**, **Variables** y **Puntuales**, y Movimientos muestra solo lo que salió hasta que existan los cobros (Hito 7).
 - `expenses`, `installment_plans`, moneda y cotización (`fx_rates`).
 - **Cargar gasto** (con hoja de categoría), cuotas, dólares, comprobante adjunto.
 - **Movimientos** con búsqueda, filtros, detalle, editar, eliminar con confirmación y **Pasar a Hogar**.
-- **Gastos · Diarios**.
+- **Gastos · Puntuales**.
 - Aviso «Guardado en <espacio>» con Deshacer, y cola sin conexión.
 - **Listo cuando:** se carga un gasto en Personal y en Hogar, se pasa de uno a otro, se deshace y se carga sin conexión.
 
@@ -975,7 +975,7 @@ La app **no**:
 - [x] Estilo oscuro en verde, negro y blanco: es el que se diseñó en las 87 pantallas.
 - [x] Quién la programa: la programás vos, paso a paso, con este plan.
 - [x] Dónde se elige el espacio: control global arriba (apartado 3).
-- [x] Cómo se llama la sección de pagos: **Gastos** (Fijos, Variables, Diarios y Calendario).
+- [x] Cómo se llama la sección de pagos: **Gastos** (Fijos, Variables, Puntuales y Calendario).
 - [x] Nombre de la app: **Monway**.
 - [x] Tipografía: Geist.
 - [x] Frontend: Vite + React + TypeScript, React Router, TanStack Query, Tailwind y shadcn/ui sobre Base UI; Capacitor después de la V1.
@@ -1016,8 +1016,8 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 
 | Tema | Antes (v1.1) | Ahora (v2.0) |
 |---|---|---|
-| Sección de pagos | «Pagos» (lista y calendario) | **Gastos**, con pestañas **Fijos**, **Variables** y **Diarios** y vista **Calendario**; «Gasto fijo» y «Gastos fijos por pagar» |
-| Calendario | Dentro de Pagos | Vista propia dentro de Gastos, con filtro Todos · Fijos · Variables · Diarios y hoja o popover del día |
+| Sección de pagos | «Pagos» (lista y calendario) | **Gastos**, con pestañas **Fijos**, **Variables** y **Puntuales** y vista **Calendario**; «Gasto fijo» y «Gastos fijos por pagar» |
+| Calendario | Dentro de Pagos | Vista propia dentro de Gastos, con filtro Todos · Fijos · Variables · Puntuales y hoja o popover del día |
 | Selector Personal / Hogar | En cada formulario y filtro | **Control global** arriba (chip de espacio) y menú; los formularios no lo repiten y el aviso dice dónde se guardó |
 | Ajustes, Ayuda, Cerrar sesión | En «Más» y en la barra lateral | En el **menú del avatar** (Mi perfil, Ajustes, Ayuda, Cerrar sesión) |
 | Navegación celular | Inicio · Pagos · + · Ingresos · Más | Personal: Inicio · Gastos · + · Ingresos · Más. Hogar: Inicio · Gastos · + · Movimientos · Más |

@@ -4,7 +4,7 @@ import { categoriesQuery } from "@/features/categories/api/categories"
 import { membersQuery } from "@/features/households/api/households"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 
-// Lo que necesita el formulario de un gasto del día a día. En Personal no hay miembros
+// Lo que necesita el formulario de un gasto puntual. En Personal no hay miembros
 function useExpenseOptions(space: Space) {
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)

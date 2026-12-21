@@ -5,7 +5,7 @@ const EXPENSE_KIND_PICKER = {
   options: [
     { kind: "fixed", label: "Fijo", description: "Se repite y el monto se mantiene un tiempo.", examples: "Alquiler, internet, prepaga", icon: Repeat },
     { kind: "variable", label: "Variable", description: "Se repite y el monto depende del consumo.", examples: "Luz, gas, expensas", icon: Activity },
-    { kind: "daily", label: "Diario", description: "Una compra o un pago puntual.", examples: "Supermercado, nafta, farmacia", icon: ShoppingBag },
+    { kind: "daily", label: "Puntual", description: "Una compra o un pago que no se repite.", examples: "Supermercado, nafta, farmacia", icon: ShoppingBag },
   ],
 } as const
 
@@ -13,7 +13,7 @@ const EXPENSE_KIND_PICKER = {
 const EXPENSE_VIEW_HINTS = {
   fixed: "Cargá los pagos que se repiten con un monto estable.",
   variable: "Cargá los pagos que se repiten y cambian según el consumo.",
-  daily: "Cargá los gastos del día a día, los que no se repiten u ocasionales.",
+  daily: "Cargá las compras y los pagos que no se repiten.",
 }
 
 export { EXPENSE_KIND_PICKER, EXPENSE_VIEW_HINTS }
