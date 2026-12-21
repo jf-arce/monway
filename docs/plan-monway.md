@@ -98,7 +98,7 @@ Primero es para uso propio, pero está preparada para sumar a la familia.
 | Salir del hogar | No (antes transfiere) | Sí | Sí | Sí |
 | Transferir o eliminar el hogar | Sí | No | No | No |
 
-- El rol **Dueño es único**: lo tiene quien creó el hogar, hasta que lo transfiere. La transferencia es inmediata: el Administrador elegido pasa a Dueño y el anterior queda como Administrador. El Dueño no puede salir ni cambiarse el rol; si está solo, puede eliminar el hogar. Eliminar es definitivo (revisarlo en el Hito 5, cuando haya gastos compartidos).
+- El rol **Dueño es único**: lo tiene quien creó el hogar, hasta que lo transfiere. La transferencia es inmediata: el Administrador elegido pasa a Dueño y el anterior queda como Administrador. El Dueño no puede salir ni cambiarse el rol; si está solo, puede eliminar el hogar. Eliminar es definitivo y borra también los gastos del hogar.
 - **Invitaciones:** por enlace o QR (el correo se suma cuando haya proveedor de correo). Vencen a las 48 horas para aceptar, se usan una sola vez y las aprueba siempre el Dueño. Quien acepta queda "pendiente de aprobación" y el Dueño lo ve en Hogar con **Aprobar / Rechazar** (el aviso en Inicio queda para el Hito 8). El rol lo elige quien invita, dentro de lo que su rol permite, y se puede cambiar después. Un pendiente no vence.
 - **Salir o ser quitado** borra la membresía, sin historial. Cuando existan los gastos, "quién pagó" tiene que apuntar al usuario y no a la membresía.
 - **Idea a evaluar:** un rol "Hijo" con supervisión.
@@ -164,7 +164,7 @@ Usarlo igual en toda la app:
 
 | Concepto | Texto en pantalla |
 |---|---|
-| Sección de pagos | **Gastos** (pestañas **Fijos** · **Día a día**, y vista Calendario) |
+| Sección de pagos | **Gastos** (pestañas **Se repiten** · **Día a día**, y vista Calendario) |
 | Un pago que se repite | **Gasto fijo** |
 | Lista de pendientes | **Gastos fijos por pagar** |
 | Totales | **Gastado**, **Por pagar**, **Libre este mes** |
@@ -834,6 +834,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Listo cuando:** una persona nueva completa o saltea los pasos y llega a un Inicio vacío con «Completá tu configuración».
 
 ### Hito 5 · Gastos del día a día (1–2 semanas) — **V1A**
+- Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). La pestaña «Fijos» se llama **Se repiten**, y Movimientos muestra solo lo que salió hasta que existan los cobros (Hito 7).
 - `expenses`, `installment_plans`, moneda y cotización (`fx_rates`).
 - **Cargar gasto** (con hoja de categoría), cuotas, dólares, comprobante adjunto.
 - **Movimientos** con búsqueda, filtros, detalle, editar, eliminar con confirmación y **Pasar a Hogar**.

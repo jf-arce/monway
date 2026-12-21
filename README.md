@@ -39,7 +39,8 @@ Monway es una aplicación para administrar el dinero personal y del hogar. Permi
 - [x] Gastos que se repiten: lista, alta, edición y baja
 - [x] Ingresos: lo que cobrás y la condición fiscal, con la cuota del monotributo
 - [x] Primeros pasos: bienvenida, 3 pasos salteables, Listo y los pendientes en Inicio
-- [ ] Día a día e inicio
+- [x] Día a día y Movimientos: cargar en Personal o en un hogar, con cuotas y dólares, editar, eliminar y pasar a un hogar
+- [ ] Inicio
 - [ ] Facturas, tope del monotributo y reportes
 
 ## Cómo empezar
@@ -66,6 +67,7 @@ cp .env.example .env   # completá SECRET_KEY; para Google, ver docs/auth.md
 uv sync
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
+uv run python manage.py update_fx_rates   # opcional, cotizaciones del dólar
 uv run python manage.py runserver
 ```
 
