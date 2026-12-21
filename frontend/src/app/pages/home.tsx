@@ -14,7 +14,7 @@ function HomePage() {
   if (space.kind === "personal") return <PersonalHome />
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 @container">
       <Title>Inicio</Title>
       <HomeOverview key={space.id} />
     </div>
@@ -37,7 +37,7 @@ function PersonalHome() {
   const showSetup = !isPending && !isError && !me.data?.setup_hidden && pending.length > 0
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 @container">
       <Title>Inicio</Title>
       {showSetup && <PendingSetupCard pending={pending} hiding={hide.isPending} onHide={() => hide.mutate()} />}
       <HomeOverview />

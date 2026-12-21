@@ -3,7 +3,7 @@ import { lazy, Suspense } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { MonthFigures } from "@/features/expenses/components/month-figures"
+import { MonthStats } from "@/features/expenses/components/month-stats"
 import { MONTH_SUMMARY } from "@/features/expenses/constants"
 import type { PaceDay, Rise } from "@/features/expenses/utils/month-pace"
 import { formatAmount } from "@/lib/money"
@@ -14,6 +14,7 @@ const MonthChart = lazy(async () => ({ default: (await import("@/features/expens
 type MonthSummaryProps = {
   totalCents: number
   todayCents: number
+  todayCount: number
   difference: number | null
   series: PaceDay[]
   rises: (Rise & { name: string })[]
@@ -46,38 +47,37 @@ function ChartTable({ series }: { series: PaceDay[] }) {
   )
 }
 
-function MonthSummary({ totalCents, todayCents, difference, series, rises, selected, onSelect }: MonthSummaryProps) {
+function MonthSummary({ totalCents, todayCents, todayCount, difference, series, rises, selected, onSelect }: MonthSummaryProps) {
   return (
-    <section aria-label={MONTH_SUMMARY.title} className="@container">
+    <section aria-label={MONTH_SUMMARY.title} className="flex flex-col gap-3">
+      <MonthStats totalCents={totalCents} todayCents={todayCents} todayCount={todayCount} difference={difference} />
       <Card>
         <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:gap-8">
-            <div className="@2xl:w-64 @2xl:shrink-0">
-              <MonthFigures totalCents={totalCents} todayCents={todayCents} difference={difference} />
-            </div>
-            <figure className="flex min-w-0 flex-1 flex-col gap-1">
-              <Suspense fallback={<Skeleton className="h-36" aria-busy />}>
-                <MonthChart series={series} />
-              </Suspense>
-              <figcaption className="text-xs text-muted-foreground">
+          <figure className="flex min-w-0 flex-col gap-2">
+            <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <span className="font-medium">{MONTH_SUMMARY.chart}</span>
+              <span className="text-xs text-muted-foreground">
                 {difference === null ? MONTH_SUMMARY.chartNote : MONTH_SUMMARY.chartNoteCompared}
-              </figcaption>
-              <ChartTable series={series} />
-            </figure>
-          </div>
+              </span>
+            </figcaption>
+            <Suspense fallback={<Skeleton className="h-48" aria-busy />}>
+              <MonthChart series={series} />
+            </Suspense>
+            <ChartTable series={series} />
+          </figure>
           {rises.length > 0 && (
-            <div className="flex flex-col gap-2 border-t pt-4">
-              <h2 className="text-sm text-muted-foreground">{MONTH_SUMMARY.changes}</h2>
+            <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+              <h2 className="mr-1 text-sm text-muted-foreground">{MONTH_SUMMARY.changes}</h2>
               <ul className="flex flex-wrap gap-2">
                 {rises.map((rise) => (
                   <li key={rise.categoryId}>
                     <Button
                       variant="outline"
                       aria-pressed={selected === rise.categoryId}
-                      className="h-auto min-h-(--input-button-height) rounded-full tabular-nums whitespace-normal aria-pressed:border-primary"
+                      className="h-auto min-h-(--input-button-height) rounded-full whitespace-normal tabular-nums aria-pressed:border-primary"
                       onClick={() => onSelect(selected === rise.categoryId ? null : rise.categoryId)}
                     >
-                      <TrendingUp aria-hidden />
+                      <TrendingUp aria-hidden className="text-warning" />
                       {MONTH_SUMMARY.rise(rise.name, formatAmount(rise.cents))}
                     </Button>
                   </li>

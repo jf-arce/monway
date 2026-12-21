@@ -77,9 +77,12 @@ const MONTH_SUMMARY = {
   title: "Resumen del mes",
   spent: "Gastado este mes",
   today: "Hoy",
-  more: (amount: string) => `${amount} más que el mes pasado a esta altura`,
-  less: (amount: string) => `${amount} menos que el mes pasado a esta altura`,
-  same: "Igual que el mes pasado a esta altura",
+  todayCount: (count: number) => (count === 0 ? "Sin gastos" : count === 1 ? "1 gasto" : `${count} gastos`),
+  comparison: "Contra el mes pasado",
+  more: (amount: string) => `${amount} más`,
+  less: (amount: string) => `${amount} menos`,
+  same: "Igual",
+  comparisonDetail: "que el mes pasado a esta altura",
   chart: "Gastado acumulado por día",
   chartNote: "Sin gastos puntuales ni recurrentes",
   chartNoteCompared: "Mes pasado en gris. Sin gastos puntuales ni recurrentes",
@@ -91,6 +94,14 @@ const MONTH_SUMMARY = {
   rise: (category: string, amount: string) => `${category}: ${amount} más`,
   filtering: (category: string) => `Mostrando solo ${category}`,
   clearFilter: "Ver todos",
+}
+const EXPENSE_TABLE = {
+  caption: "Gastos del mes",
+  concept: "Concepto",
+  category: "Categoría",
+  method: "Medio de pago",
+  amount: "Monto",
+  actions: "Acciones",
 }
 
 const RECENT = {
@@ -178,6 +189,7 @@ export {
   EXPENSE_FORM,
   EXPENSE_LIST,
   EXPENSE_NOTE_MAX_LENGTH,
+  EXPENSE_TABLE,
   FX_SOURCE_LABELS,
   installmentsLabel,
   MAX_INSTALLMENTS,

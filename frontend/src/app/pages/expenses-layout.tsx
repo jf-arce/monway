@@ -24,13 +24,10 @@ function ExpensesLayout() {
   const recurring = useQuery({ ...recurringExpensesQuery, enabled: current === "recurring" })
   // Sin gastos, la vista ya ofrece cargar el primero con su card punteada
   const count = current === "daily" ? month.data?.expenses.length : recurring.data?.length
-  const add =
+  const addTo =
     current === "recurring"
-      ? { to: `${RECURRING_EXPENSES_PATH}/new`, label: EXPENSES.add }
-      : {
-          to: { pathname, search: withNew(search, "daily") },
-          label: space.kind === "personal" ? EXPENSE_FORM.newDailyTitle : EXPENSE_FORM.newTitle,
-        }
+      ? `${RECURRING_EXPENSES_PATH}/new`
+      : { pathname, search: withNew(search, "daily") }
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
@@ -39,9 +36,9 @@ function ExpensesLayout() {
       <div className="flex flex-col gap-3 empty:hidden sm:flex-row sm:items-center">
         {space.kind === "personal" && <ExpenseViews current={current} />}
         {canAddExpense && !!count && (
-          <Link to={add.to} className={buttonVariants({ size: "lg", className: "sm:ml-auto" })}>
+          <Link to={addTo} className={buttonVariants({ size: "lg", className: "sm:ml-auto" })}>
             <Plus aria-hidden />
-            {add.label}
+            {EXPENSE_FORM.newTitle}
           </Link>
         )}
       </div>

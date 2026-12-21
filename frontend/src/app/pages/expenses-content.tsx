@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useRecurringPayment } from "@/app/hooks/use-recurring-payment"
 import { categoriesQuery } from "@/features/categories/api/categories"
-import { RECURRING_PAYMENT } from "@/features/expenses/constants"
+import { EXPENSE_FORM, RECURRING_PAYMENT } from "@/features/expenses/constants"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { recurringExpensesQuery, recurringSummaryQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { ExpenseBoard } from "@/features/recurring-expenses/components/expense-board"
 import { RecurringSummary } from "@/features/recurring-expenses/components/recurring-summary"
-import { DELETE_EXPENSE } from "@/features/recurring-expenses/constants"
+import { DELETE_EXPENSE, EXPENSES } from "@/features/recurring-expenses/constants"
 import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
 
 // El tablero que usan Gastos y el paso 2 de Primeros pasos; `base` es la ruta de cada una
@@ -36,6 +36,8 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
       suggestionPath={(name) => `${base}/new?${new URLSearchParams({ suggestion: name })}`}
       editPath={(expense) => `${base}/${expense.id}`}
       keepAddCard={!canPay}
+      // En Gastos la pestaña ya dice que es recurrente
+      addLabel={canPay ? EXPENSE_FORM.newTitle : EXPENSES.add}
       summary={
         canPay && (
           <RecurringSummary

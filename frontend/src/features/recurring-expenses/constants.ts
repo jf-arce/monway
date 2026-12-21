@@ -99,8 +99,6 @@ const SUMMARY = {
   pending: "Por pagar este mes",
   paid: "Pagado",
   next: "Próximo vencimiento",
-  wasDue: (name: string, date: string) => `${name}, venció el ${date}`,
-  due: (name: string, date: string) => `${name}, ${date}`,
   dollars: (amount: string) => `y ${amount}`,
   missing: (count: number) =>
     count === 1 ? "1 gasto sin monto no está sumado" : `${count} gastos sin monto no están sumados`,

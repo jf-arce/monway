@@ -34,7 +34,7 @@ function MonthChart({ series }: { series: PaceDay[] }) {
   const withCurrent = series.filter((day) => day.current !== null)
 
   return (
-    <ChartContainer config={CONFIG} className="aspect-auto h-36 w-full">
+    <ChartContainer config={CONFIG} className="aspect-auto h-48 w-full">
       <LineChart data={series} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
         <CartesianGrid vertical={false} />
         <XAxis dataKey="day" tickLine={false} axisLine={false} minTickGap={24} />

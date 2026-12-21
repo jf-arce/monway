@@ -121,7 +121,7 @@ test("marca un pago con otro monto y lo deshace desde el aviso", async () => {
     },
   })
   await waitFor(() => expect(router.state.location.pathname).toBe(LIST))
-  expect(await screen.findByText(/Próximo pago: 14 ene 2027/)).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole("listitem", { name: "Luz" })).toHaveTextContent("Próximo pago: 14 ene 2027"))
 
   await user.click(screen.getByRole("button", { name: "Deshacer" }))
 
@@ -134,7 +134,7 @@ test("lo vencido se ve como vencido y va primero", async () => {
   setup({ expenses: [recurring({ id: "gas", name: "Gas", next_due_on: "2026-12-17" }), recurring({ next_due_on: "2026-12-10" })] })
 
   expect(await screen.findByText("Vencido")).toBeInTheDocument()
-  expect(screen.getByText(/Venció el 10 dic/)).toBeInTheDocument()
+  expect(screen.getByRole("listitem", { name: "Luz" })).toHaveTextContent("Venció el 10 dic")
   expect(screen.getByText("Vence en 3 días")).toBeInTheDocument()
   const names = screen.getAllByRole("button", { name: /^Opciones de/ }).map((button) => button.getAttribute("aria-label"))
   expect(names).toEqual(["Opciones de Luz", "Opciones de Gas"])
@@ -241,6 +241,6 @@ test("el resumen muestra lo que falta, lo pagado, los dólares aparte y el próx
   await within(summary).findByText("Por pagar este mes")
   expect(summary).toHaveTextContent(/\$ 18\.500y US\$ 15/)
   expect(summary).toHaveTextContent(/Pagado\$ 5\.000/)
-  expect(summary).toHaveTextContent("Luz, venció el 10 dic")
+  expect(summary).toHaveTextContent(/Próximo vencimientoLuzVenció el 10 dic/)
   expect(summary).toHaveTextContent("1 gasto sin monto no está sumado")
 })

@@ -95,7 +95,7 @@ test("sin gastos ofrece agregar uno y todas las sugerencias", async () => {
 
   expect(await screen.findByText("Todavía no cargaste gastos recurrentes")).toBeInTheDocument()
   const path = "/personal/expenses/recurring/new"
-  expect(screen.getByRole("link", { name: "Agregar gasto recurrente" })).toHaveAttribute("href", path)
+  expect(within(screen.getByRole("main")).getByRole("link", { name: "Cargar gasto" })).toHaveAttribute("href", path)
   for (const name of ["Alquiler", "Internet", "Luz", "Gas"]) {
     expect(screen.getByRole("link", { name: `Agregar ${name}` })).toHaveAttribute("href", `${path}?suggestion=${name}`)
   }
@@ -151,7 +151,7 @@ test("con gastos, agregar pasa de la card punteada a un botón, y cada card tien
   setup({ expenses: [expense("1", "Alquiler")] })
 
   await screen.findByText("1 gasto")
-  expect(screen.getAllByRole("link", { name: "Agregar gasto recurrente" })).toHaveLength(1)
+  expect(within(screen.getByRole("main")).getAllByRole("link", { name: "Cargar gasto" })).toHaveLength(1)
   expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument()
 
   await user.click(screen.getByRole("button", { name: "Opciones de Alquiler" }))
@@ -172,5 +172,5 @@ test("bajo un hogar la pantalla sigue vacía", async () => {
   setup({ path: `/households/${HOUSEHOLD_ID}/expenses` })
 
   expect(await screen.findByRole("heading", { name: "Gastos" })).toBeInTheDocument()
-  expect(screen.queryByRole("link", { name: "Agregar gasto recurrente" })).not.toBeInTheDocument()
+  expect(within(screen.getByRole("main")).queryByRole("link", { name: "Cargar gasto" })).not.toBeInTheDocument()
 })

@@ -24,6 +24,7 @@ type ExpenseBoardProps = {
   onDelete: (expense: RecurringExpense) => Promise<void>
   // Primeros pasos la mantiene aunque ya haya gastos: no tiene otro botón para sumar
   keepAddCard: boolean
+  addLabel: string
   // Los totales del mes; sin gastos no se muestra
   summary?: ReactNode
   // Sin esto las cards no se pueden marcar como pagadas
@@ -42,6 +43,7 @@ function ExpenseBoard({
   editPath,
   onDelete,
   keepAddCard,
+  addLabel,
   summary,
   paymentOf,
 }: ExpenseBoardProps) {
@@ -97,7 +99,7 @@ function ExpenseBoard({
       <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
         {(keepAddCard || expenses.length === 0) && (
           <li>
-            <AddCard to={newPath} label={EXPENSES.add} className="h-full" />
+            <AddCard to={newPath} label={addLabel} className="h-full" />
           </li>
         )}
         {sorted.map((expense) => (

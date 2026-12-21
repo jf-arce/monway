@@ -144,7 +144,7 @@ test("agrega un gasto con monto fijo", async () => {
   const user = userEvent.setup()
   const { calls, router } = setup()
 
-  await user.click(await screen.findByRole("link", { name: "Agregar gasto recurrente" }))
+  await user.click(await within(await screen.findByRole("main")).findByRole("link", { name: "Cargar gasto" }))
   const dialog = await screen.findByRole("dialog", { name: "Agregar gasto recurrente" })
   await user.type(within(dialog).getByLabelText("Nombre"), "Alquiler")
   await user.click(within(dialog).getByRole("combobox", { name: /^Categoría/ }))

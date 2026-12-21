@@ -1,4 +1,6 @@
 import type { MonthExpense } from "@/features/expenses/api/expenses"
+import { EXPENSE_LIST } from "@/features/expenses/constants"
+import { dayLabel } from "@/features/expenses/utils/months"
 
 type ExpenseGroup = { day: string; expenses: MonthExpense[] }
 
@@ -21,4 +23,15 @@ function groupByDay(expenses: readonly MonthExpense[]) {
   return { days, installments }
 }
 
-export { groupByDay }
+// Los días y, al final, las cuotas de compras anteriores, cada grupo con su título
+function dayGroups(expenses: readonly MonthExpense[]) {
+  const { days, installments } = groupByDay(expenses)
+  return [
+    ...days.map((group) => ({ id: group.day, title: dayLabel(group.day), expenses: group.expenses })),
+    ...(installments.length > 0
+      ? [{ id: "installments", title: EXPENSE_LIST.installmentsGroup, expenses: installments }]
+      : []),
+  ]
+}
+
+export { dayGroups, groupByDay }

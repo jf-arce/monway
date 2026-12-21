@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { components } from "@/api/schema"
 import { routes } from "@/app/router"
 import { queryClient } from "@/lib/query-client"
+import { MOBILE_WIDTH, setViewportWidth } from "@/testing/viewport"
 
 type Expense = components["schemas"]["MonthExpenseOut"]
 type Member = components["schemas"]["MemberOut"]
@@ -337,7 +338,7 @@ test.each([
 test("Día a día tiene su botón, que abre el alta sin preguntar el tipo", async () => {
   const { user } = setup()
 
-  await user.click(await screen.findByRole("link", { name: "Cargar gasto del día a día" }))
+  await user.click(await within(await screen.findByRole("main")).findByRole("link", { name: "Cargar gasto" }))
 
   expect(await screen.findByRole("dialog", { name: "Cargar gasto del día a día" })).toBeInTheDocument()
   expect(screen.queryByRole("dialog", { name: "¿Qué gasto querés cargar?" })).not.toBeInTheDocument()
@@ -359,10 +360,10 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
     ],
   })
 
-  const today = await screen.findByRole("region", { name: "Hoy" })
-  expect(within(today).getByRole("link", { name: /Coto/ })).toHaveAttribute("href", "/personal/expenses/a")
-  const installments = screen.getByRole("region", { name: "Cuotas de compras anteriores" })
-  expect(within(installments).getByText("Cuota 4 de 12 · Visa")).toBeInTheDocument()
+  const today = await screen.findByRole("rowgroup", { name: "Hoy" })
+  expect(within(today).getByRole("link", { name: "Coto" })).toHaveAttribute("href", "/personal/expenses/a")
+  const installments = screen.getByRole("rowgroup", { name: "Cuotas de compras anteriores" })
+  expect(within(installments).getByRole("row", { name: /Cuota 4 de 12.*Visa/ })).toBeInTheDocument()
   const summary = screen.getByRole("region", { name: "Resumen del mes" })
   expect(within(summary).getByText(text("$ 12.501"), { selector: "dd" })).toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Ver meses anteriores" })).toHaveAttribute("href", "/personal/transactions?month=2026-11")
@@ -375,13 +376,13 @@ test("compara con el mes pasado y filtra por la categoría que subió", async ()
   })
 
   const summary = await screen.findByRole("region", { name: "Resumen del mes" })
-  expect(summary).toHaveTextContent(/más que el mes pasado a esta altura/)
+  expect(summary).toHaveTextContent(/más.*que el mes pasado a esta altura/)
   await user.click(within(summary).getByRole("button", { name: /^Salud: .* más$/ }))
 
-  expect(screen.getByRole("link", { name: /Farmacia/ })).toBeInTheDocument()
-  expect(screen.queryByRole("link", { name: /Coto/ })).not.toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Farmacia" })).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Coto" })).not.toBeInTheDocument()
   await user.click(screen.getByRole("button", { name: "Ver todos" }))
-  expect(screen.getByRole("link", { name: /Coto/ })).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Coto" })).toBeInTheDocument()
 })
 
 test("Inicio resume lo gastado y los últimos gastos", async () => {
@@ -510,9 +511,8 @@ test("eliminar pide confirmación", async () => {
 test("el menú de la fila edita y elimina sin entrar al detalle", async () => {
   const { user, calls, router } = setup({ expenses: [expense("a", { note: "Coto" })] })
 
-  await user.click(await screen.findByRole("button", { name: "Opciones de Coto" }))
-  expect(await screen.findByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/personal/expenses/a/edit")
-  await user.click(screen.getByRole("menuitem", { name: "Eliminar" }))
+  expect(await screen.findByRole("link", { name: "Editar Coto" })).toHaveAttribute("href", "/personal/expenses/a/edit")
+  await user.click(screen.getByRole("button", { name: "Eliminar Coto" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
   await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
 
@@ -520,12 +520,21 @@ test("el menú de la fila edita y elimina sin entrar al detalle", async () => {
   expect(router.state.location.pathname).toBe("/personal/expenses")
 })
 
+test("en celular las acciones de la fila van en un menú", async () => {
+  setViewportWidth(MOBILE_WIDTH)
+  const { user } = setup({ expenses: [expense("a", { note: "Coto" })] })
+
+  await user.click(await screen.findByRole("button", { name: "Opciones de Coto" }))
+  expect(await screen.findByRole("menuitem", { name: "Eliminar" })).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Editar Coto" })).not.toBeInTheDocument()
+})
+
 test("en un hogar, las filas que no se pueden cambiar no tienen menú", async () => {
   const others = expense("a", { note: "Coto", is_mine: false, can_edit: false })
   setup({ path: `${CASA}/expenses`, expenses: [others], households: MEMBER })
 
   expect(await screen.findByRole("link", { name: /Coto/ })).toBeInTheDocument()
-  expect(screen.queryByRole("button", { name: "Opciones de Coto" })).not.toBeInTheDocument()
+  expect(screen.queryByRole("button", { name: "Eliminar Coto" })).not.toBeInTheDocument()
 })
 
 test("Pasar a Hogar ofrece solo los hogares donde puede cargar y avisa que se ve el medio", async () => {

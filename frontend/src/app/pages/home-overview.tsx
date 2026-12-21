@@ -2,16 +2,15 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "react-router"
 import { CARD_ROWS, CardSection } from "@/components/card-section"
 import { buttonVariants } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { RECURRING_EXPENSES_PATH, spacePath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { ExpenseRow } from "@/features/expenses/components/expense-list"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
-import { MonthFigures } from "@/features/expenses/components/month-figures"
+import { MonthStats } from "@/features/expenses/components/month-stats"
 import { DAILY, MONTH_SUMMARY, RECENT } from "@/features/expenses/constants"
 import { monthPace } from "@/features/expenses/utils/month-pace"
-import { isoMonth, shiftMonth } from "@/features/expenses/utils/months"
+import { isoDay, isoMonth, shiftMonth } from "@/features/expenses/utils/months"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { UpcomingDues } from "@/features/recurring-expenses/components/upcoming-dues"
 import { useSpace } from "@/hooks/use-space"
@@ -51,17 +50,15 @@ function HomeOverview() {
     <>
       {expenses.length > 0 && (
         <section aria-label={MONTH_SUMMARY.title}>
-          <Card>
-            <CardContent>
-              <MonthFigures
-                totalCents={total}
-                todayCents={today ?? 0}
-                difference={monthPace(expenses, previous.data?.expenses ?? []).difference}
-              />
-            </CardContent>
-          </Card>
+          <MonthStats
+            totalCents={total}
+            todayCents={today ?? 0}
+            todayCount={expenses.filter((expense) => expense.spent_on === isoDay(new Date())).length}
+            difference={monthPace(expenses, previous.data?.expenses ?? []).difference}
+          />
         </section>
       )}
+      <div className="grid items-start gap-6 @4xl:grid-cols-[repeat(auto-fit,minmax(24rem,1fr))]">
       {dues.length > 0 && (
         <UpcomingDues
           expenses={dues}
@@ -92,6 +89,7 @@ function HomeOverview() {
           </ul>
         </CardSection>
       )}
+      </div>
     </>
   )
 }
