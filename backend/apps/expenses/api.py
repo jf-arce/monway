@@ -8,9 +8,10 @@ from django.db import transaction
 from django.db.models import QuerySet
 from django.http import Http404, HttpRequest
 from django.utils import timezone
-from ninja import Router, Schema, Status
+from ninja import Query, Router, Schema, Status
 from pydantic import AfterValidator, ConfigDict, Field, StringConstraints
 
+from apps.calculations.month import month_expenses
 from apps.categories.models import Category
 from apps.households.models import MemberStatus, Role
 from apps.households.permissions import (
@@ -113,6 +114,21 @@ class ExpenseOut(Schema):
     paid_by: PayerOut | None
     is_mine: bool
     can_edit: bool
+
+
+class MonthExpenseOut(ExpenseOut):
+    # Qué cuota toca este mes, vacío si no es en cuotas.
+    installment: int | None
+    # Lo que cuenta en el mes, en la moneda del gasto y en pesos.
+    month_cents: int
+    month_ars_cents: int
+
+
+class MonthOut(Schema):
+    expenses: list[MonthExpenseOut]
+    total_ars_cents: int
+    # Vacío si no es el mes en curso.
+    today_ars_cents: int | None
 
 
 def payer_out(user: User) -> PayerOut:
@@ -253,6 +269,33 @@ def save_plan(expense: Expense, count: int | None) -> None:
     # La primera cuota va en el mes de la compra, sin mirar el cierre de la tarjeta.
     InstallmentPlan.objects.update_or_create(
         expense=expense, defaults={'count': count, 'first_month': expense.spent_on.replace(day=1)}
+    )
+
+
+@router.get('', response=MonthOut)
+def list_expenses(
+    request: HttpRequest, month: Annotated[str, Query(pattern=r'^20\d{2}-(0[1-9]|1[0-2])$')]
+) -> MonthOut:
+    space = space_of(request)
+    first_day = date.fromisoformat(f'{month}-01')
+    today = timezone.localdate()
+    rows = month_expenses(expenses_of(space), first_day)
+    return MonthOut(
+        expenses=[
+            MonthExpenseOut(
+                **expense_out(row.expense, space).model_dump(),
+                installment=row.installment,
+                month_cents=row.cents,
+                month_ars_cents=row.ars_cents,
+            )
+            for row in rows
+        ],
+        total_ars_cents=sum(row.ars_cents for row in rows),
+        today_ars_cents=(
+            sum(row.ars_cents for row in rows if row.expense.spent_on == today)
+            if first_day == today.replace(day=1)
+            else None
+        ),
     )
 
 

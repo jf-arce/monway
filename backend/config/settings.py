@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     'apps.categories',
     'apps.expenses',
     'apps.fx_rates',
+    'apps.calculations',
 ]
 
 AUTH_USER_MODEL = 'users.User'
