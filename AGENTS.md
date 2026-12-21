@@ -18,8 +18,8 @@ Leer `docs/architecture.md` antes de tocar código, `docs/design.md` antes de to
 - Texto en español rioplatense con voseo. Sin emojis, íconos de línea (lucide).
 - Áreas táctiles de 44 px o más y texto de 12 px o más. Contraste AA.
 - Los estados no dependen solo del color. Cifras con `tabular-nums`.
-- En pantalla un gasto que se repite es **gasto** ("Agregar gasto", "8 gastos"), nunca "gasto fijo": muchos cambian de monto. `RecurringExpense` es solo el nombre interno. Los que no se repiten se cargan con **Cargar gasto**.
-- Vocabulario fijo: **Gastos** (Se repiten, Día a día, Calendario), **Gastado**, **Por pagar**, **Libre este mes**, **Ya lo pagué**, **Ir a pagar**, **Medio de pago**, **Email** (no "Correo"), **Personal**, **Hogar** y los roles **Dueño**, **Administrador**, **Miembro** y **Solo lectura** (fuera de la lista de miembros, "Dueño del hogar").
+- Gastos hay de tres tipos: **Fijos** y **Variables** se repiten (con el mismo monto o con uno que cambia) y **Diarios** no. En pantalla: "Agregar gasto fijo", "Agregar gasto variable" y "Cargar gasto diario"; el + y el botón del sidebar son **Cargar gasto**. `RecurringExpense` (fijos y variables) y `Expense` (diarios) son solo nombres internos.
+- Vocabulario fijo: **Gastos** (Fijos, Variables, Diarios, Calendario), **Gastado**, **Por pagar**, **Libre este mes**, **Ya lo pagué**, **Ir a pagar**, **Medio de pago**, **Email** (no "Correo"), **Personal**, **Hogar** y los roles **Dueño**, **Administrador**, **Miembro** y **Solo lectura** (fuera de la lista de miembros, "Dueño del hogar").
 
 ## Comentarios en el código
 
