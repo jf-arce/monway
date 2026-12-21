@@ -9,7 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
 import { DueBadge } from "@/features/recurring-expenses/components/due-badge"
 import { DELETE_EXPENSE, EXPENSES } from "@/features/recurring-expenses/constants"
-import { dueStatus } from "@/features/recurring-expenses/utils/due-status"
+import { dueLevel, dueStatus } from "@/features/recurring-expenses/utils/due-status"
 import { formatDueDate } from "@/lib/format-due-date"
 import { FREQUENCY_LABELS } from "@/lib/frequency"
 import { formatAmount } from "@/lib/money"
@@ -82,13 +82,19 @@ function PaymentActions({ expense, payment }: { expense: RecurringExpense; payme
   )
 }
 
+// El borde hace que lo que apura se vea de lejos
+const BORDERS = { overdue: "border-destructive/60", urgent: "border-warning/60", near: "", none: "" }
+
 function ExpenseCard({ expense, editTo, onDelete, categoryIcon, paymentMethodName, payment }: ExpenseCardProps) {
   const value = expense.amount_cents === null ? null : formatAmount(expense.amount_cents, expense.currency)
   const status = dueStatus(expense)
   const due = formatDueDate(expense.next_due_on)
 
   return (
-    <li aria-label={expense.name} className="flex flex-col rounded-xl border bg-card text-card-foreground">
+    <li
+      aria-label={expense.name}
+      className={cn("flex flex-col rounded-xl border bg-card text-card-foreground", BORDERS[dueLevel(status)])}
+    >
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center gap-3">
           <IconTile>

@@ -1,23 +1,18 @@
 import { CalendarClock, CircleAlert, CircleHelp } from "lucide-react"
 import { Badge } from "@/components/reui/badge"
 import { DUE_STATUS } from "@/features/recurring-expenses/constants"
-import type { DueStatus } from "@/features/recurring-expenses/utils/due-status"
+import { dueLevel, type DueStatus } from "@/features/recurring-expenses/utils/due-status"
+
+const VARIANTS = { overdue: "destructive-light", urgent: "warning", near: "warning-light" } as const
 
 function DueBadge({ status }: { status: DueStatus }) {
-  if (status.kind === "later") return null
-  if (status.kind === "soon") {
-    return (
-      <Badge variant="outline" size="lg" radius="full">
-        <CalendarClock aria-hidden />
-        {DUE_STATUS.soon(status.days)}
-      </Badge>
-    )
-  }
-  const Icon = status.kind === "debited" ? CircleHelp : CircleAlert
+  const level = dueLevel(status)
+  if (level === "none") return null
+  const Icon = status.kind === "debited" ? CircleHelp : status.kind === "soon" ? CalendarClock : CircleAlert
   return (
-    <Badge variant="warning-light" size="lg" radius="full">
+    <Badge variant={VARIANTS[level]} size="lg" radius="full">
       <Icon aria-hidden />
-      {DUE_STATUS[status.kind]}
+      {status.kind === "soon" ? DUE_STATUS.soon(status.days) : status.kind !== "later" && DUE_STATUS[status.kind]}
     </Badge>
   )
 }

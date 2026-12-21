@@ -18,6 +18,8 @@ const badgeVariants = cva(
         secondary: "bg-secondary text-secondary-foreground",
         "primary-light":
           "border-primary/10 bg-primary/10 text-primary dark:border-primary/25 dark:bg-primary/15 dark:text-primary",
+        warning: "bg-warning text-black",
+        "destructive-light": "border-destructive/25 bg-destructive/15 text-destructive",
         "warning-light":
           "border-warning/15 bg-warning/10 text-warning-foreground dark:border-warning/25 dark:bg-warning/15 dark:text-warning",
       },

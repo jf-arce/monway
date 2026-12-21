@@ -2,6 +2,7 @@ import { differenceInCalendarDays, parse } from "date-fns"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
 
 const SOON_DAYS = 7
+const URGENT_DAYS = 3
 
 type DueStatus = { kind: "overdue" | "today" | "debited" | "soon" | "later"; days: number }
 
@@ -17,5 +18,12 @@ function dueStatus(
   return { kind: days <= SOON_DAYS ? "soon" : "later", days }
 }
 
-export { dueStatus }
+// Cuánto hay que alertar. Un débito sin confirmar no se sabe si se debe, así que no pasa de aviso
+function dueLevel({ kind, days }: DueStatus) {
+  if (kind === "overdue") return "overdue"
+  if (kind === "today" || (kind === "soon" && days <= URGENT_DAYS)) return "urgent"
+  return kind === "later" ? "none" : "near"
+}
+
+export { dueLevel, dueStatus }
 export type { DueStatus }
