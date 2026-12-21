@@ -152,7 +152,7 @@ Una sola regla para todos los detalles y formularios cortos:
 | Pantalla | Celular | Escritorio |
 |---|---|---|
 | Contenido corto (confirmar «Ya lo pagué», detalle de un movimiento, invitar) | Hoja inferior que se ajusta al contenido | Diálogo centrado |
-| Contenido largo (nuevo gasto fijo, detalle de un gasto fijo, nueva factura, comprobante con vista previa) | Hoja inferior alta o pantalla completa | Panel lateral derecho |
+| Contenido largo (nuevo gasto recurrente, detalle de un gasto recurrente, nueva factura, comprobante con vista previa) | Hoja inferior alta o pantalla completa | Panel lateral derecho |
 | Día del calendario | Hoja inferior | Popover sobre la celda |
 | Elegir categoría, filtros, tipo de ingreso | Hoja inferior | Lista desplegable o diálogo |
 
@@ -164,9 +164,9 @@ Usarlo igual en toda la app:
 
 | Concepto | Texto en pantalla |
 |---|---|
-| Sección de pagos | **Gastos** (pestañas **Fijos** · **Variables** · **Puntuales**, y vista Calendario) |
-| Un pago que se repite | **Gasto fijo** (mismo monto) o **Gasto variable** (cambia). El que no se repite es **Gasto puntual** |
-| Lista de pendientes | **Gastos fijos por pagar** |
+| Sección de pagos | **Gastos** (pestañas **Día a día** · **Recurrentes**, y vista Calendario) |
+| Un pago que se repite | **Gasto recurrente**, con el mismo monto o con uno que cambia. El que ya se pagó es **Gasto del día a día**, y se puede marcar como **puntual** si fue algo aislado |
+| Lista de pendientes | **Gastos recurrentes por pagar** |
 | Totales | **Gastado**, **Por pagar**, **Libre este mes** |
 | Marcar un pago hecho | **Ya lo pagué** (estado: **Pagado**) |
 | Ir al sitio o billetera | **Ir a pagar** |
@@ -190,30 +190,30 @@ Estilo de texto: español rioplatense con voseo («Tocá», «Elegí», «Pagalo
 ## 4. Módulos
 
 ### 4.1 Inicio
-**Celular:** barra de espacio · fecha y título · campana de avisos · tarjeta **Libre este mes** (con «Unos $X por día hasta el 31» y barra de Ingresos / Gastado / Por pagar) · accesos rápidos (Escanear, Ingreso, Facturas, Resumen) · **Para revisar** (facturas vencidas, invitaciones por aprobar) · **Tu diciembre** (línea de tiempo del mes con los vencimientos) · **Gastos fijos por pagar** · Por cobrar y Monotributo · **Gastos de hoy**.
-**Escritorio:** lo mismo con accesos rápidos en fila (Escanear factura, Agregar ingreso, Nuevo gasto fijo, Facturas, Buscar comprobante), indicadores, tabla de gastos fijos y gastos por categoría.
-**Modo Hogar:** tarjeta «Gastado entre todos» (con «Pusiste vos» y «Gastos compartidos»), invitaciones por aprobar, **Quién pagó** y **Gastos compartidos**. No muestra ingresos, fijos, facturas ni monotributo.
+**Celular:** barra de espacio · fecha y título · campana de avisos · tarjeta **Libre este mes** (con «Unos $X por día hasta el 31» y barra de Ingresos / Gastado / Por pagar) · accesos rápidos (Escanear, Ingreso, Facturas, Resumen) · **Para revisar** (facturas vencidas, invitaciones por aprobar) · **Tu diciembre** (línea de tiempo del mes con los vencimientos) · **Gastos recurrentes por pagar** · Por cobrar y Monotributo · **Gastos de hoy**.
+**Escritorio:** lo mismo con accesos rápidos en fila (Escanear factura, Agregar ingreso, Nuevo gasto recurrente, Facturas, Buscar comprobante), indicadores, tabla de gastos recurrentes y gastos por categoría.
+**Modo Hogar:** tarjeta «Gastado entre todos» (con «Pusiste vos» y «Gastos compartidos»), invitaciones por aprobar, **Quién pagó** y **Gastos compartidos**. No muestra ingresos, recurrentes, facturas ni monotributo.
 **Sin ingresos propios:** la tarjeta usa el presupuesto mensual cargado al empezar (o «Gastado este mes» si no hay).
 **Configuración pendiente:** tarjeta «Completá tu configuración» con los pasos salteados.
 
 ### 4.2 Gastos
 Una sola sección con estas vistas:
 
-- **Fijos** y **Variables**, cada uno con su pestaña: resumen (Pagados · Por pagar), filtros (Categoría, Forma de pago, Estado, orden), y grupos **Vencidos**, **Esta semana**, **Más adelante** y **Pagados**. Cada fila: ícono, nombre, fecha y categoría, monto y estado (En X días, Débito automático, Pagado). El botón **Pagar** aparece solo en los de pago manual.
-- **Puntuales:** resumen del mes (Este mes · Hoy, y en escritorio promedio por día y lo que más sumó), filtros por categoría y medio, y la lista agrupada por día.
-- **Calendario:** una vista mensual con todos los gastos, fijos y puntuales. Filtro **Todos · Fijos · Variables · Puntuales**. Cada día muestra marcas (barra para fijos y variables, punto para puntuales) y su estado. Al tocar un día se abre su detalle (hoja o popover) con **Ya lo pagué**, **Ir a pagar** o **Cargar gasto**.
+- **Recurrentes:** resumen (Pagados · Por pagar), filtros (Categoría, Forma de pago, Estado, orden), y grupos **Vencidos**, **Esta semana**, **Más adelante** y **Pagados**. Cada fila: ícono, nombre, fecha y categoría, monto y estado (En X días, Débito automático, Pagado). El botón **Pagar** aparece solo en los de pago manual.
+- **Día a día:** resumen del mes (Este mes · Hoy, y en escritorio promedio por día y lo que más sumó), filtros por categoría y medio, y la lista agrupada por día.
+- **Calendario:** una vista mensual con todos los gastos. Filtro **Todos · Día a día · Recurrentes**. Cada día muestra marcas (barra para recurrentes, punto para los del día a día) y su estado. Al tocar un día se abre su detalle (hoja o popover) con **Ya lo pagué**, **Ir a pagar** o **Cargar gasto**.
 
 Se cambia entre Lista y Calendario con un botón en el encabezado.
 
-**Detalle de un gasto fijo (Luz):** importe, vencimiento, código de pago electrónico con **Copiar**, comprobante, recordatorio en Google Calendar, historial de los últimos 6 meses con promedio y «viene X % más alto», y los botones **Ya lo pagué** e **Ir a pagar**.
+**Detalle de un gasto recurrente (Luz):** importe, vencimiento, código de pago electrónico con **Copiar**, comprobante, recordatorio en Google Calendar, historial de los últimos 6 meses con promedio y «viene X % más alto», y los botones **Ya lo pagué** e **Ir a pagar**.
 
-**Nuevo gasto fijo:** nombre, categoría, **importe fijo o variable**, moneda (con equivalente en pesos), frecuencia, día de pago, **cómo lo pagás** (débito automático o pago manual), medio de pago y aviso previo.
+**Nuevo gasto recurrente:** nombre, categoría, importe, si **cambia en cada pago**, moneda (con equivalente en pesos), frecuencia, día de pago, **cómo lo pagás** (débito automático o pago manual), medio de pago y aviso previo.
 
 **Frecuencias:** semanal, quincenal, mensual (por defecto), bimestral, trimestral, cuatrimestral, semestral y anual. El día se pide según la frecuencia (día de la semana, del mes, o mes y día). Si el mes no tiene ese día, se usa el último. Los no mensuales muestran su frecuencia («$180.000 · anual · marzo»).
 
 **Débito automático:** estados programado y debitado; se puede marcar «No se debitó»; aviso previo; la app no ejecuta ni cancela débitos.
 
-**Datos según el tipo de gasto fijo:**
+**Datos según el tipo de gasto recurrente:**
 
 | Tipo | Datos propios |
 |---|---|
@@ -225,16 +225,16 @@ Se cambia entre Lista y Calendario con un botón en el encabezado.
 
 ### 4.3 Cargar gasto
 Botón **+** del centro (celular) o **Cargar gasto** en la barra lateral (escritorio, diálogo).
-- En Personal primero pregunta el tipo (Fijo, Variable o Puntual); en un hogar va directo a Puntual. Lo que sigue es del puntual.
+- En Personal primero pregunta el tipo (Gasto del día a día o Gasto recurrente); en un hogar va directo al del día a día. Lo que sigue es de ese.
 - Monto en **Pesos o Dólares** (con «Te quedan $X libres este mes»). Un gasto en dólares guarda la cotización usada.
-- Categoría (hoja de selección con buscador), medio de pago, fecha, **cuotas** (solo con tarjeta de crédito), nota.
+- Categoría (hoja de selección con buscador), medio de pago, fecha, **cuotas** (solo con tarjeta de crédito), nota y si es un gasto **puntual**.
 - **Adjuntar comprobante** y **Escanear QR**.
 - Va al espacio activo. En Hogar suma «quién pagó» (por defecto, quien carga).
 - Al guardar: aviso «Guardado en Personal» con **Deshacer**.
 - **Carga rápida** de un toque para lo frecuente (a diseñar, ver apartado 18).
 
 ### 4.4 Movimientos
-Historial de todo lo que entró y salió en el mes: buscador, filtros (Categoría, Medio), selector de mes, totales **Entró / Salió** y lista agrupada por día. Ingresos con «+». Los gastos fijos llevan la marca «Gasto fijo». Al tocar uno: detalle (categoría, medio, moneda, nota, comprobante) con **Pasar a Hogar**, **Eliminar** y **Editar gasto**. Borrar pide confirmación.
+Historial de todo lo que entró y salió en el mes: buscador, filtros (Categoría, Medio), selector de mes, totales **Entró / Salió** y lista agrupada por día. Ingresos con «+». Los gastos recurrentes llevan la marca «Gasto recurrente». Al tocar uno: detalle (categoría, medio, moneda, nota, comprobante) con **Pasar a Hogar**, **Eliminar** y **Editar gasto**. Borrar pide confirmación.
 
 ### 4.5 Ingresos
 - Cobrado y por cobrar del mes, con **Agregar**.
@@ -263,19 +263,19 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 - Recategorización en febrero y agosto (la próxima, febrero de 2027), con **Agendar recordatorio**.
 - Toma los importes desde Facturas. En escritorio muestra la tabla de facturas que suman al tope.
 - Topes y cuotas **editables, con fecha de vigencia**. Los valores que muestran las pantallas son de ejemplo y están marcados «Ejemplo». Confirmar los vigentes en ARCA o con un contador.
-- Opción de crear la cuota como gasto fijo.
+- Opción de crear la cuota como gasto recurrente.
 
 ### 4.8 Medios de pago
 - Salió y entró en el mes. Grupos: **Cuentas bancarias** (con saldo estimado), **Tarjetas de crédito**, **Billeteras virtuales**, **Efectivo**. Escritorio: tabla con filtro por tipo.
 - Alta con **Agregar** (hoja con pestañas Cuenta · Tarjeta · Billetera).
 - Solo un nombre y, si se quiere, los últimos 4 dígitos. **Nunca** número completo, código de seguridad ni claves (aviso fijo en pantalla).
 - **Detalle de tarjeta:** resumen a pagar (cerró, vence, en pesos y en dólares) con **Ir a pagar resumen**; período en curso (acumulado y estimado al cierre); compras del período; **cuotas en curso** («Cuota 4 de 12 · termina agosto 2027»); débitos automáticos de la tarjeta.
-- Cada tarjeta crea sola el gasto fijo **Resumen <tarjeta>** el día de vencimiento, de importe variable.
+- Cada tarjeta crea sola el gasto recurrente **Resumen <tarjeta>** el día de vencimiento, de importe variable.
 
 ### 4.9 Resumen y reportes
 - Gráfico de los últimos 6 meses con comparación contra el mes anterior y promedio.
 - Gastos **por categoría** y **por medio de pago**, con porcentajes.
-- **Aumentos detectados:** gastos fijos que subieron respecto del mes anterior (umbral configurable, 5 % por defecto).
+- **Aumentos detectados:** gastos recurrentes que subieron respecto del mes anterior (umbral configurable, 5 % por defecto).
 - **Proyección del mes siguiente** (marcada «Estimado»).
 - **Descargar Excel** (celular: botón «Excel»).
 
@@ -297,7 +297,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 ### 4.12 Escanear
 - Cámara con QR de factura (ARCA): «Lo leemos solo, no hace falta sacar foto». Alternativas: **Desde galería**, **Cargar a mano**, y **Foto con IA** (marcada «Próximamente», V3).
 - Pantalla **Revisá los datos**: concepto, monto, moneda, vencimiento, período, código de pago, categoría. Cada campo editable.
-- Si ya existe un gasto fijo con ese nombre, ofrece cargar el importe en su próximo vencimiento («Ya tenés Luz como gasto fijo»).
+- Si ya existe un gasto recurrente con ese nombre, ofrece cargar el importe en su próximo vencimiento («Ya tenés Luz como gasto recurrente»).
 - Siempre pide confirmar antes de guardar.
 - Escritorio: «Subir o escanear factura» (arrastrar archivo o QR desde el celular).
 
@@ -319,13 +319,13 @@ Se abre desde el menú del avatar. Secciones (en escritorio, índice lateral):
 ### 4.15 Primeros pasos
 Se muestra una sola vez, justo después de crear la cuenta.
 
-**Flujo:** Crear cuenta → Bienvenida → 1 Medios de pago → 2 Gastos fijos y variables → 3 Tus ingresos → Listo → Inicio.
+**Flujo:** Crear cuenta → Bienvenida → 1 Medios de pago → 2 Gastos recurrentes → 3 Tus ingresos → Listo → Inicio.
 
 | Paso | Qué hace |
 |---|---|
 | Bienvenida | «Armemos tu mes en 3 pasos». **Empezar** o **Lo hago después** |
-| 1 · Medios de pago | Cuentas, tarjetas, billeteras y efectivo. Solo nombre y últimos 4 (opcional). **Continuar** se habilita con al menos un medio (efectivo cuenta). Cada tarjeta crea el gasto fijo «Resumen» |
-| 2 · Gastos fijos y variables | Lista editable con sugerencias (Gas, Agua, Celular, Prepaga, Colegio, Cochera, «Otro gasto fijo»). Un gasto por ítem, fijo o variable, frecuencia, día, categoría, forma de pago, medio y espacio |
+| 1 · Medios de pago | Cuentas, tarjetas, billeteras y efectivo. Solo nombre y últimos 4 (opcional). **Continuar** se habilita con al menos un medio (efectivo cuenta). Cada tarjeta crea el gasto recurrente «Resumen» |
+| 2 · Gastos recurrentes | Lista editable con sugerencias (Gas, Agua, Celular, Prepaga, Colegio, Cochera, «Otro gasto recurrente»). Un gasto por ítem, si el monto cambia, frecuencia, día, categoría, forma de pago, medio y espacio |
 | 3 · Tus ingresos | Casillas; se puede marcar más de una. Cada tipo abre su bloque |
 | Listo | Resumen de lo cargado con **Editar** y los pasos salteados como pendientes |
 
@@ -335,7 +335,7 @@ Se muestra una sola vez, justo después de crear la cuenta.
 - «No tengo ingresos propios» desmarca el resto, y marcar cualquier otra lo desmarca.
 - Pide un **presupuesto mensual** opcional. Con presupuesto, Inicio calcula lo libre con él; sin presupuesto, la tarjeta pasa a «Gastado este mes». Ingresos muestra un estado vacío y se ocultan Facturas y Monotributo.
 - Cada ingreso: monto fijo o «Varía» (promedio opcional), moneda, frecuencia, día de cobro, cuenta y «Agregar otro». Sueldo y jubilación suman **Cobro aguinaldo** (junio y diciembre). Los ingresos suman las frecuencias «Única vez» y «Sin fecha fija».
-- Monotributo: categoría, tope anual, cuota mensual, día de vencimiento y facturado en los últimos 12 meses (opcional). El interruptor «Sumar la cuota a tus gastos fijos» crea el pago.
+- Monotributo: categoría, tope anual, cuota mensual, día de vencimiento y facturado en los últimos 12 meses (opcional). El interruptor «Sumar la cuota a tus gastos recurrentes» crea el pago.
 
 **Salteos:** «Saltear paso» pasa al siguiente y conserva lo que ya se cargó (cada diálogo guarda al confirmar); en el paso 3 lleva a Listo. Los pasos hechos no se guardan: se deducen de lo cargado, y cada paso sin nada queda como pendiente en Listo y en Inicio, con acceso directo. «Continuar» y «Terminar» se habilitan con al menos un medio, un gasto o algo declarado. «Terminar después» está siempre arriba. Primeros pasos aparece al entrar a Inicio de Personal con una cuenta que no lo terminó (también las que ya existían), no al registrarse. Para saber qué quedó hecho en esta versión: sin presupuesto mensual ni el gasto «Resumen» de cada tarjeta, que siguen para después.
 
@@ -372,11 +372,11 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | 1 | Inicio (Personal) | Main (C), Inicio-escritorio (E) | `/home` | V1A | Hecho |
 | 1b | Inicio (Hogar) | Inicio-hogar (C), D-Inicio-hogar (E) | `/home` en un hogar | Base | Hecho |
 | 3 | Cargar gasto | Cargar-gasto, Cargar-gasto-categoria (C); D-Cargar-gasto (E) | `/expenses/new` (hoja o diálogo) | V1A | Hecho |
-| 4 | Gastos · Fijos | Pagos, Pagos-filtros (C); D-Pagos (E) | `/expenses?view=fixed` | V1A | Hecho |
-| 4 | Gastos · Puntuales | Gastos-dia (C); D-Gastos-dia (E) | `/expenses?view=daily` | V1A | Hecho |
+| 4 | Gastos · Recurrentes | Pagos, Pagos-filtros (C); D-Pagos (E) | `/expenses?view=recurring` | V1A | Hecho |
+| 4 | Gastos · Día a día | Gastos-dia (C); D-Gastos-dia (E) | `/expenses?view=daily` | V1A | Hecho |
 | 4 | Gastos · Calendario | Pagos-calendario, Pagos-calendario-dia (C); D-Pagos-calendario (E) | `/expenses?view=calendar` | V1A | Hecho |
-| 5 | Nuevo gasto fijo | Pago-recurrente (C); D-Pago-recurrente (E) | `/expenses/fixed/new` | V1A | Hecho |
-| 6 | Detalle de gasto fijo y «Ya lo pagué» | Pagar-luz, Pagar-luz-confirmar (C); D-Pagar-luz, D-Pagar-luz-confirmar (E) | `/expenses/fixed/:id` | V1A | Hecho |
+| 5 | Nuevo gasto recurrente | Pago-recurrente (C); D-Pago-recurrente (E) | `/expenses/recurring/new` | V1A | Hecho |
+| 6 | Detalle de gasto recurrente y «Ya lo pagué» | Pagar-luz, Pagar-luz-confirmar (C); D-Pagar-luz, D-Pagar-luz-confirmar (E) | `/expenses/recurring/:id` | V1A | Hecho |
 | 7 | Escanear | Escanear, Escanear-confirmar (C); D-Escanear (E) | `/scan` | V1B | Hecho |
 | 8 | Movimientos y detalle | Movimientos, Movimientos-detalle (C); D-Movimientos (E) | `/transactions`, `/transactions/:id` | V1A | Hecho |
 | 9 | Ingresos | Ingresos, Ingresos-vacio (C); D-Ingresos (E) | `/income` | V1A | Hecho |
@@ -421,7 +421,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 3. Revisar medio de pago y fecha (y cuotas si es crédito).
 4. **Guardar gasto** → aviso «Guardado en Personal» con Deshacer.
 
-### Pagar un gasto fijo
+### Pagar un gasto recurrente
 1. Abrir el gasto desde Inicio, Gastos o el Calendario.
 2. Tocar **Ir a pagar** (copia el código y abre el sitio oficial o la billetera).
 3. Pagar afuera.
@@ -470,8 +470,8 @@ Crear cuenta → Inicio, que la manda a Primeros pasos (3 pasos, salteables) →
 | Total | Definición |
 |---|---|
 | **Ingresos** | Ingresos cobrados en el mes, en Personal |
-| **Gastado** | Gastos puntuales del mes + gastos fijos ya pagados |
-| **Por pagar** | Gastos fijos del mes que todavía no se pagaron |
+| **Gastado** | Gastos del día a día del mes + gastos recurrentes ya pagados |
+| **Por pagar** | Gastos recurrentes del mes que todavía no se pagaron |
 | **Libre este mes** | Ingresos − Gastado − Por pagar |
 | **Por día** | Libre ÷ días que faltan hasta fin de mes (incluye hoy) |
 
@@ -484,16 +484,16 @@ Con presupuesto en lugar de ingresos (sin ingresos propios): Libre = presupuesto
 >
 > Si se elige A o B, hay que actualizar las cifras de ejemplo de las pantallas (Inicio, Gastos, Movimientos, Medios, Resumen). El cálculo se escribe como **una única función pura con pruebas** (apartado 14), para poder cambiarlo sin tocar las pantallas.
 
-### Gastos fijos y vencimientos
+### Gastos recurrentes y vencimientos
 
-13. Cada gasto fijo genera **un vencimiento por período**. Cuenta en el mes en que vence.
-14. Estados de un vencimiento: **pendiente**, **pagado** y **vencido** (pasó la fecha sin pagarse). Un débito automático tiene además **programado** y **debitado**.
+13. Cada gasto recurrente genera **un vencimiento por período**. Cuenta en el mes en que vence.
+14. Estados de un vencimiento: **pendiente**, **pagado** y **vencido** (pasó la fecha sin pagarse). Un débito automático tiene además **programado** y **debitado**, que confirma la persona: la app pregunta «¿Se debitó?» y no lo da por hecho.
 15. Si el mes no tiene el día elegido, el vencimiento va el último día del mes.
-16. Un gasto **variable** guarda el **último monto** (opcional). Cuando existan los vencimientos, el monto nuevo se completa con ese y se actualiza al tocar «Ya lo pagué». Hasta que se paga no cuenta como gastado.
-17. «Ya lo pagué» crea un gasto (fijo) con la fecha y el medio indicados y lo vincula al vencimiento. Excepto el resumen de tarjeta (regla 3), que no suma a Gastado.
+16. Un gasto cuyo monto cambia guarda el **último monto** (opcional). El monto nuevo se completa con ese y se actualiza al tocar «Ya lo pagué». Hasta que se paga no cuenta como gastado.
+17. «Ya lo pagué» crea un gasto con la fecha y el medio indicados y lo vincula al vencimiento. Excepto el resumen de tarjeta (regla 3), que no suma a Gastado.
 18. Deshacer un «Ya lo pagué» devuelve el vencimiento a pendiente y borra el gasto asociado.
-19. Un gasto fijo en dólares muestra el equivalente en pesos; el valor final lo trae el resumen de la tarjeta.
-20. Aumento de precio: un gasto fijo sube más del umbral (5 % por defecto) respecto del mes anterior.
+19. Un gasto recurrente en dólares muestra el equivalente en pesos; el valor final lo trae el resumen de la tarjeta.
+20. Aumento de precio: un gasto recurrente sube más del umbral (5 % por defecto) respecto del mes anterior.
 
 ### Monedas y cotización
 
@@ -641,7 +641,7 @@ monway/
 │  │  ├─ cuentas/              # usuario, perfil, preferencias, push
 │  │  ├─ espacios/             # hogares, miembros, invitaciones y permisos
 │  │  ├─ medios/               # medios de pago, tarjetas, categorías
-│  │  ├─ gastos/               # gastos, gastos fijos, vencimientos, cuotas, calendario
+│  │  ├─ gastos/               # gastos, gastos recurrentes, vencimientos, cuotas, calendario
 │  │  ├─ ingresos/             # ingresos, facturas, clientes, monotributo
 │  │  ├─ comprobantes/         # archivos, subida firmada, búsqueda
 │  │  ├─ cotizaciones/         # fx_rates y proveedores
@@ -705,19 +705,19 @@ Borrador listo para pasar a modelos de Django. Los nombres son lógicos: Django 
 | `payment_methods` | `user_id`, `kind` (`account`, `credit_card`, `wallet`, `cash`), `name`, `last4` (opcional), `closing_day`, `due_day`, `credit_limit` (opcional), `est_balance` (opcional), `archived_at` |
 | `categories` | `user_id` (null si es del sistema), `name`, `icon`, `color`, `parent_id`, `is_system`, `hidden` |
 
-### Gastos fijos y vencimientos
+### Gastos recurrentes y vencimientos
 
 | Tabla | Campos principales |
 |---|---|
-| `recurring_expenses` (gasto fijo) | `owner_id`, `household_id` (null si es de Personal), `name`, `category_id`, `amount_kind` (`fixed`, `variable`), `amount`, `currency`, `frequency` (`weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `fourmonthly`, `semiannual`, `annual`), `day_rule` (jsonb: día de la semana, del mes, o mes + día), `mode` (`manual`, `auto_debit`), `payment_method_id`, `notify_days_before`, `kind` (`regular`, `card_statement`, `monotributo_fee`), `card_id`, `active`, `customer_number`, `extra` (jsonb por tipo: alquiler, expensas…) |
-| `obligations` (vencimiento) | `recurring_id`, `period` (date), `due_date`, `amount` (null si es variable y falta), `currency`, `status` (`pending`, `paid`, `overdue`), `debit_status` (`scheduled`, `debited`, `not_debited`), `paid_at`, `paid_amount`, `paid_method_id`, `payment_code`, `expense_id` |
-| `price_history` | `recurring_id`, `period`, `amount` (para «Últimos 6 meses» y aumentos) |
+| `recurring_expenses` (gasto recurrente) | `owner_id`, `household_id` (null si es de Personal), `name`, `category_id`, `amount_kind` (`fixed`, `variable`), `amount`, `currency`, `frequency` (`weekly`, `biweekly`, `monthly`, `bimonthly`, `quarterly`, `fourmonthly`, `semiannual`, `annual`), `day_rule` (jsonb: día de la semana, del mes, o mes + día), `mode` (`manual`, `auto_debit`), `payment_method_id`, `notify_days_before`, `kind` (`regular`, `card_statement`, `monotributo_fee`), `card_id`, `active`, `customer_number`, `extra` (jsonb por tipo: alquiler, expensas…) |
+| `obligations` (vencimiento; no se creó: el pendiente se calcula y el pago es un `Expense` con `recurring_expense` y `due_on`) | `recurring_id`, `period` (date), `due_date`, `amount` (null si es variable y falta), `currency`, `status` (`pending`, `paid`, `overdue`), `debit_status` (`scheduled`, `debited`, `not_debited`), `paid_at`, `paid_amount`, `paid_method_id`, `payment_code`, `expense_id` |
+| `price_history` (hecho, como `RecurringExpenseAmount`) | `recurring_id`, `recorded_on`, `amount`, `currency` (para «Últimos 6 meses» y aumentos). Una fila por cambio, no por período |
 
 ### Gastos, ingresos y facturas
 
 | Tabla | Campos principales |
 |---|---|
-| `expenses` | `owner_id`, `household_id` (null = Personal), `paid_by`, `kind` (`daily`, `fixed`), `amount`, `currency`, `fx_rate`, `fx_source`, `amount_ars`, `category_id`, `payment_method_id`, `spent_on`, `merchant`, `note`, `installments_total`, `obligation_id`, `counts_as_expense` (falso para el pago del resumen), `client_id` (id generado en cliente, único) |
+| `expenses` | `owner_id`, `household_id` (null = Personal), `paid_by`, `kind` (`daily`, `recurring`), `is_one_off`, `amount`, `currency`, `fx_rate`, `fx_source`, `amount_ars`, `category_id`, `payment_method_id`, `spent_on`, `merchant`, `note`, `installments_total`, `obligation_id`, `counts_as_expense` (falso para el pago del resumen), `client_id` (id generado en cliente, único) |
 | `installment_plans` | `expense_id`, `total`, `current`, `amount`, `ends_on` (para «Cuotas en curso» y la imputación mensual) |
 | `income_sources` | `user_id`, `type` (`salary`, `pension`, `monotributo`, `rent`, `benefit`, `other`), `amount_kind` (`fixed`, `varies`), `avg_amount`, `currency`, `frequency` (+ `once`, `no_fixed_date`), `day_rule`, `account_id`, `aguinaldo` (bool) |
 | `incomes` | `user_id`, `source_id`, `description`, `amount`, `currency`, `received_on`, `account_id`, `status` (`expected`, `received`), `needs_confirmation`, `invoice_id` |
@@ -745,7 +745,7 @@ Son funciones de Python en `backend/calculos` que usan consultas agregadas de Po
 - `spending_by_category(space, month)` y `spending_by_method(space, month)`.
 - `statement_for_card(card_id)` → resumen a pagar, período en curso, estimado al cierre, cuotas y débitos automáticos de la tarjeta.
 - `monotributo_status(user_id)` → facturado en 12 meses, margen, porcentaje, próxima recategorización.
-- `generate_obligations(horizon_days)` → crea los vencimientos futuros de cada gasto fijo.
+- El próximo vencimiento de cada gasto recurrente se calcula al pedirlo (`recurrence.pending_due_on`), sin crear filas por adelantado.
 
 ---
 
@@ -773,12 +773,9 @@ Cada una es un comando de Django (`python manage.py <tarea>`) que el cron de Rai
 
 | Tarea | Cuándo | Qué hace |
 |---|---|---|
-| Generar vencimientos | Todos los días, 3:00 | Crea los vencimientos de los próximos 35 días de cada gasto fijo activo (aplica la regla del último día del mes) |
-| Marcar vencidos | Todos los días, 0:05 | Pasa a `overdue` lo pendiente con fecha anterior a hoy |
-| Débitos automáticos | Día del débito + 1 | Los marca «debitado» salvo que el usuario diga «No se debitó» |
 | Ingresos que se repiten | Día de cobro | Crea el ingreso con «pedir confirmación» |
 | Actualizar cotizaciones | Sin tarea: se buscan al pedirlas, como mucho cada hora | Guarda oficial y tarjeta (MEP, pendiente) |
-| Resumen de tarjeta | Al cierre | Actualiza el importe del gasto fijo «Resumen» |
+| Resumen de tarjeta | Al cierre | Actualiza el importe del gasto recurrente «Resumen» |
 | Limpiar archivos | Todos los días | Elimina de R2 los comprobantes borrados hace más del plazo y las subidas que quedaron en `pending` |
 | Avisos | Según configuración | Ver abajo |
 
@@ -787,7 +784,7 @@ Cada una es un comando de Django (`python manage.py <tarea>`) que el cron de Rai
 | Aviso | Cuándo |
 |---|---|
 | Vencimientos | 2 días antes (configurable) y el mismo día |
-| Aumentos de precio | Un gasto fijo sube más del umbral |
+| Aumentos de precio | Un gasto recurrente sube más del umbral |
 | Tope del monotributo | Al llegar al 80 % y al 100 % |
 | Actividad del Hogar | Invitación aceptada por aprobar, gastos nuevos, cambios |
 | Resumen semanal | Lunes 8:00 |
@@ -834,21 +831,22 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Medios de pago** (lista) y **Detalle de tarjeta** con datos reales de `statement_for_card` (puede quedar con los datos de compras que haya en ese momento).
 - **Listo cuando:** una persona nueva completa o saltea los pasos y llega a un Inicio vacío con «Completá tu configuración».
 
-### Hito 5 · Gastos puntuales (1–2 semanas) — **V1A**
-- Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). Las pestañas son **Fijos**, **Variables** y **Puntuales**, y Movimientos muestra solo lo que salió hasta que existan los cobros (Hito 7).
+### Hito 5 · Gastos del día a día (1–2 semanas) — **V1A**
+- Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). Las pestañas son **Día a día** y **Recurrentes**, y Movimientos muestra solo lo que salió hasta que existan los cobros (Hito 7).
 - `expenses`, `installment_plans`, moneda y cotización (`fx_rates`).
 - **Cargar gasto** (con hoja de categoría), cuotas, dólares, comprobante adjunto.
 - **Movimientos** con búsqueda, filtros, detalle, editar, eliminar con confirmación y **Pasar a Hogar**.
-- **Gastos · Puntuales**.
+- **Gastos · Día a día**.
 - Aviso «Guardado en <espacio>» con Deshacer, y cola sin conexión.
 - **Listo cuando:** se carga un gasto en Personal y en Hogar, se pasa de uno a otro, se deshace y se carga sin conexión.
 
-### Hito 6 · Gastos fijos y vencimientos (2 semanas) — **V1A**
-- `recurring_expenses`, `obligations`, `price_history`, generación de vencimientos y estados.
-- **Nuevo gasto fijo** (todas las frecuencias), **Gastos · Fijos** (con filtros y hoja), **Detalle del gasto fijo**, **Ya lo pagué** e **Ir a pagar**, débito automático.
+### Hito 6 · Gastos recurrentes y vencimientos (2 semanas) — **V1A**
+- Hecho: Recurrentes, historial de montos, estados, **Ya lo pagué** con deshacer y débitos confirmados a mano. Falta **Ir a pagar**, filtros, Calendario, comprobante y el gasto «Resumen» de cada tarjeta.
+- `recurring_expenses`, `price_history` y estados de cada vencimiento.
+- **Nuevo gasto recurrente** (todas las frecuencias), **Gastos · Recurrentes** (con filtros y hoja), **Detalle del gasto recurrente**, **Ya lo pagué** e **Ir a pagar**, débito automático.
 - **Gastos · Calendario** con la hoja o popover del día.
 - Gasto «Resumen <tarjeta>» automático por cada tarjeta.
-- **Listo cuando:** un gasto fijo mensual genera sus vencimientos, se paga, aparece como Pagado y se descuenta de Por pagar.
+- **Listo cuando:** un gasto recurrente mensual genera sus vencimientos, se paga, aparece como Pagado y se descuenta de Por pagar.
 
 ### Hito 7 · Ingresos y presupuesto (1 semana) — **V1A**
 - `income_sources`, `incomes`, ingresos que se repiten (con confirmación).
@@ -857,7 +855,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 
 ### Hito 8 · Inicio (1 semana) — **V1A**
 - `month_summary` (en `backend/calculos`) con pruebas (**decidir antes la fórmula**, apartado 17).
-- **Inicio** (celular y escritorio) en Personal y en Hogar, con «Para revisar», línea de tiempo, Gastos fijos por pagar y Gastos de hoy; variante sin ingresos; «Completá tu configuración».
+- **Inicio** (celular y escritorio) en Personal y en Hogar, con «Para revisar», línea de tiempo, Gastos recurrentes por pagar y Gastos de hoy; variante sin ingresos; «Completá tu configuración».
 - **Estados:** vacío, cargando, error, sin conexión.
 - **Listo cuando:** las cifras de Inicio coinciden con la suma de las pantallas de Gastos, Ingresos y Movimientos con datos de prueba.
 
@@ -913,7 +911,7 @@ Lectura de fotos y PDF con IA (botón **Foto con IA** ya previsto), Gmail para t
 - **Sin conexión:** un gasto cargado sin conexión se sube una sola vez.
 
 ### Pruebas de punta a punta (Playwright, en `frontend/e2e`)
-Crear cuenta y primeros pasos · cargar un gasto en cada espacio · pagar un gasto fijo · deshacer · invitar y aprobar · facturar y cobrar · exportar Excel.
+Crear cuenta y primeros pasos · cargar un gasto en cada espacio · pagar un gasto recurrente · deshacer · invitar y aprobar · facturar y cobrar · exportar Excel.
 
 ### Revisión contra el diseño
 Antes de dar por terminado cada hito, comparar cada pantalla con su tablero y revisar: márgenes de 20 px, tarjetas de 24 px, botones de 44 px o más, textos de 12 px o más, estados sin depender del color, y que las cifras coincidan entre pantallas.
@@ -937,7 +935,7 @@ La app **no**:
 | Riesgo | Cómo reducirlo |
 |---|---|
 | Alcance muy grande | Cerrar la V1 y no sumar funciones hasta usarla; cortar en V1A |
-| Cansarse de cargar a mano | Carga rápida, gastos fijos automáticos y QR |
+| Cansarse de cargar a mano | Carga rápida, gastos recurrentes automáticos y QR |
 | Cifras que no cierran entre pantallas | Un solo cálculo (`month_summary`) con pruebas, y revisión contra el diseño |
 | Doble conteo de la tarjeta | Decidir la fórmula de «Libre» antes de programar (apartado 7) |
 | Errores en lectura automática | Confirmación siempre |
@@ -975,7 +973,7 @@ La app **no**:
 - [x] Estilo oscuro en verde, negro y blanco: es el que se diseñó en las 87 pantallas.
 - [x] Quién la programa: la programás vos, paso a paso, con este plan.
 - [x] Dónde se elige el espacio: control global arriba (apartado 3).
-- [x] Cómo se llama la sección de pagos: **Gastos** (Fijos, Variables, Puntuales y Calendario).
+- [x] Cómo se llama la sección de pagos: **Gastos** (Día a día, Recurrentes y Calendario).
 - [x] Nombre de la app: **Monway**.
 - [x] Tipografía: Geist.
 - [x] Frontend: Vite + React + TypeScript, React Router, TanStack Query, Tailwind y shadcn/ui sobre Base UI; Capacitor después de la V1.
@@ -1016,15 +1014,15 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 
 | Tema | Antes (v1.1) | Ahora (v2.0) |
 |---|---|---|
-| Sección de pagos | «Pagos» (lista y calendario) | **Gastos**, con pestañas **Fijos**, **Variables** y **Puntuales** y vista **Calendario**; «Gasto fijo» y «Gastos fijos por pagar» |
-| Calendario | Dentro de Pagos | Vista propia dentro de Gastos, con filtro Todos · Fijos · Variables · Puntuales y hoja o popover del día |
+| Sección de pagos | «Pagos» (lista y calendario) | **Gastos**, con pestañas **Día a día** y **Recurrentes** y vista **Calendario**; «Gasto recurrente» y «Gastos recurrentes por pagar» |
+| Calendario | Dentro de Pagos | Vista propia dentro de Gastos, con filtro Todos · Día a día · Recurrentes y hoja o popover del día |
 | Selector Personal / Hogar | En cada formulario y filtro | **Control global** arriba (chip de espacio) y menú; los formularios no lo repiten y el aviso dice dónde se guardó |
 | Ajustes, Ayuda, Cerrar sesión | En «Más» y en la barra lateral | En el **menú del avatar** (Mi perfil, Ajustes, Ayuda, Cerrar sesión) |
 | Navegación celular | Inicio · Pagos · + · Ingresos · Más | Personal: Inicio · Gastos · + · Ingresos · Más. Hogar: Inicio · Gastos · + · Movimientos · Más |
 | Modo Hogar | Solo un selector | Espacio completo: Inicio propio y menús que ocultan lo que no aplica |
 | Detalles y formularios | Sin criterio definido | Hojas inferiores en celular; diálogo si es corto y panel lateral si es largo en escritorio; popover para el día del calendario |
 | Pagar un gasto | «Pagar» | **Ir a pagar** y **Ya lo pagué** (con diálogo de confirmación) |
-| Gastos fijos | Frecuencia mensual | 8 frecuencias, importe fijo o variable, dólares con equivalente, débito automático o manual |
+| Gastos recurrentes | Frecuencia mensual | 8 frecuencias, importe fijo o variable, dólares con equivalente, débito automático o manual |
 | Primeros pasos | «Medios de pago, pagos fijos, condición fiscal» | Flujo de 3 pasos con reglas de ingresos, presupuesto, salteos y pendientes |
 | Ingresos | Dos formas de cargar | Igual, más ingresos que se repiten con confirmación, aguinaldo y frecuencias |
 | Tarjetas | Cierre y vencimiento | Detalle con resumen a pagar, período en curso, cuotas y débitos automáticos; «Resumen» automático |
@@ -1055,11 +1053,11 @@ Fecha de referencia: **lunes 7 de diciembre de 2026**. Usuaria: Sofía Ramos. Si
 | Concepto | Valor |
 |---|---|
 | Ingresos cobrados | $1.800.000 (sueldo $1.100.000 + facturas C 141 $420.000 y C 142 $280.000) |
-| Gastado | $612.400 = gastos fijos pagados $516.000 (Alquiler $420.000 + Expensas $96.000) + día a día $96.400 |
-| Por pagar | $484.000 (6 gastos fijos) |
+| Gastado | $612.400 = gastos recurrentes pagados $516.000 (Alquiler $420.000 + Expensas $96.000) + día a día $96.400 |
+| Por pagar | $484.000 (6 gastos recurrentes) |
 | **Libre este mes** | **$703.600** (≈ $28.100 por día, 25 días hasta el 31) |
 
-**Gastos fijos por pagar:** Internet mié 9/12 $38.500 · Luz vie 11/12 $52.300 · Resumen Visa mar 15/12 $284.000 · Gimnasio vie 18/12 $32.000 (débito automático) · Seguro mar 22/12 $61.200 (débito automático) · Streaming sáb 26/12 $16.000 (débito automático). Esta semana: $90.800. Más adelante: $393.200.
+**Gastos recurrentes por pagar:** Internet mié 9/12 $38.500 · Luz vie 11/12 $52.300 · Resumen Visa mar 15/12 $284.000 · Gimnasio vie 18/12 $32.000 (débito automático) · Seguro mar 22/12 $61.200 (débito automático) · Streaming sáb 26/12 $16.000 (débito automático). Esta semana: $90.800. Más adelante: $393.200.
 
 **Día a día ($96.400):** hoy $38.400 (Supermercado $28.600, Café $4.800, Carga SUBE $5.000) · vie 4 Farmacia $12.300 · jue 3 Verdulería $8.900 · mié 2 Nafta $36.800.
 
