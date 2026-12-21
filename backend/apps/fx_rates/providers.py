@@ -12,7 +12,7 @@ from .models import RateSource
 
 TODAY_URL = 'https://dolarapi.com/v1/dolares/{source}'
 HISTORY_URL = 'https://api.argentinadatos.com/v1/cotizaciones/dolares/{source}'
-TIMEOUT_SECONDS = 15
+TIMEOUT_SECONDS = 5
 
 
 @dataclass(frozen=True)
@@ -35,10 +35,10 @@ def quote_of(source: RateSource, day: date, row: dict[str, Any]) -> Quote:
     return Quote(source=source, date=day, buy=Decimal(row['compra']), sell=Decimal(row['venta']))
 
 
-def todays_quote(source: RateSource) -> Quote:
+def todays_quotes(source: RateSource) -> list[Quote]:
     row = fetch_json(TODAY_URL.format(source=source.value))
     updated_at = datetime.fromisoformat(row['fechaActualizacion'])
-    return quote_of(source, timezone.localdate(updated_at), row)
+    return [quote_of(source, timezone.localdate(updated_at), row)]
 
 
 def past_quotes(source: RateSource, since: date) -> list[Quote]:

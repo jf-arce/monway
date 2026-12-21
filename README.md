@@ -67,7 +67,6 @@ cp .env.example .env   # completá SECRET_KEY; para Google, ver docs/auth.md
 uv sync
 uv run python manage.py migrate
 uv run python manage.py createsuperuser
-uv run python manage.py update_fx_rates   # opcional, cotizaciones del dólar
 uv run python manage.py runserver
 ```
 

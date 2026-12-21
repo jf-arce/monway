@@ -776,7 +776,7 @@ Cada una es un comando de Django (`python manage.py <tarea>`) que el cron de Rai
 | Marcar vencidos | Todos los días, 0:05 | Pasa a `overdue` lo pendiente con fecha anterior a hoy |
 | Débitos automáticos | Día del débito + 1 | Los marca «debitado» salvo que el usuario diga «No se debitó» |
 | Ingresos que se repiten | Día de cobro | Crea el ingreso con «pedir confirmación» |
-| Actualizar cotizaciones | Cada hora en horario bancario | Guarda oficial, MEP y tarjeta |
+| Actualizar cotizaciones | Sin tarea: se buscan al pedirlas, como mucho cada hora | Guarda oficial y tarjeta (MEP, pendiente) |
 | Resumen de tarjeta | Al cierre | Actualiza el importe del gasto fijo «Resumen» |
 | Limpiar archivos | Todos los días | Elimina de R2 los comprobantes borrados hace más del plazo y las subidas que quedaron en `pending` |
 | Avisos | Según configuración | Ver abajo |
