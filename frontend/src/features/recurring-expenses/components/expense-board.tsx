@@ -1,11 +1,13 @@
 import { Plus } from "lucide-react"
 import { Link } from "react-router"
+import { AddCard } from "@/components/add-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { AmountKind, RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
 import { ExpenseCard } from "@/features/recurring-expenses/components/expense-card"
 import { EXPENSE_KINDS, EXPENSES, SUGGESTIONS } from "@/features/recurring-expenses/constants"
 import { normalizeText } from "@/lib/normalize-text"
+import { scrollSideways } from "@/lib/scroll-sideways"
 
 type ExpenseBoardProps = {
   expenses: RecurringExpense[] | undefined
@@ -60,8 +62,13 @@ function ExpenseBoard({
         {shown.length === 0 ? text.none : EXPENSES.count(shown.length)}
       </p>
       {suggestions.length > 0 && (
-        <section aria-label={EXPENSES.suggestions} className="-mx-4 overflow-x-auto px-4 @md:mx-0 @md:overflow-visible @md:px-0">
-          <ul className="flex gap-2 @md:flex-wrap">
+        // La barra ocupa su lugar aunque no haga falta: así la grilla queda a la misma altura en las dos pestañas
+        <section
+          ref={scrollSideways}
+          aria-label={EXPENSES.suggestions}
+          className="-mx-4 overflow-x-scroll px-4 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] @md:mx-0 @md:px-0"
+        >
+          <ul className="flex gap-2 pb-3">
             {suggestions.map((suggestion) => (
               <li key={suggestion.name} className="shrink-0">
                 <Link
@@ -79,13 +86,7 @@ function ExpenseBoard({
       )}
       <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
         <li>
-          <Link
-            to={newPath}
-            className="flex h-full min-h-28 items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-sm font-medium outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring"
-          >
-            <Plus aria-hidden className="size-4" />
-            {text.add}
-          </Link>
+          <AddCard to={newPath} label={text.add} className="h-full" />
         </li>
         {shown.map((expense) => (
           <ExpenseCard

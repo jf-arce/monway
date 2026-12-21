@@ -1,4 +1,5 @@
-// Atajos para cargar lo más común: abren el diálogo con el nombre y la categoría puestos
+// Atajos para cargar lo más común: abren el diálogo con el nombre y la categoría puestos.
+// Es variable lo que cambia en casi cada pago; lo que sube cada tanto es fijo
 const SUGGESTIONS = [
   { name: "Alquiler", category: "vivienda", kind: "fixed" },
   { name: "Expensas", category: "vivienda", kind: "variable" },
@@ -12,6 +13,19 @@ const SUGGESTIONS = [
   { name: "Gimnasio", category: "salud", kind: "fixed" },
   { name: "Seguro del auto", category: "seguros", kind: "fixed" },
   { name: "Cuota del colegio", category: "educacion", kind: "fixed" },
+  { name: "Cable", category: "servicios", kind: "fixed" },
+  { name: "Cochera", category: "transporte", kind: "fixed" },
+  { name: "Cuota del auto", category: "transporte", kind: "fixed" },
+  { name: "Seguro del hogar", category: "seguros", kind: "fixed" },
+  { name: "Música", category: "suscripciones", kind: "fixed" },
+  { name: "Almacenamiento en la nube", category: "suscripciones", kind: "fixed" },
+  { name: "Club", category: "ocio", kind: "fixed" },
+  { name: "Préstamo", category: "otros", kind: "fixed" },
+  { name: "ABL", category: "impuestos", kind: "variable" },
+  { name: "Patente", category: "impuestos", kind: "fixed" },
+  { name: "Impuesto inmobiliario", category: "impuestos", kind: "fixed" },
+  { name: "Empleada doméstica", category: "otros", kind: "variable" },
+  { name: "Terapia", category: "salud", kind: "variable" },
 ] as const
 
 const EXPENSES = {

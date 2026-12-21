@@ -25,7 +25,7 @@ function ExpenseCard({ expense, to, categoryIcon, paymentMethodName }: ExpenseCa
       <Link
         to={to}
         aria-label={EXPENSES.edit(expense.name)}
-        className="flex h-full min-h-11 flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring"
+        className="flex h-full min-h-39 flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none transition-colors hover:bg-muted/50 focus-visible:border-ring"
       >
         <span className="flex items-start gap-3">
           <IconTile>
