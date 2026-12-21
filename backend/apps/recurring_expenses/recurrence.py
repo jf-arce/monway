@@ -54,6 +54,12 @@ def next_due_on(starts_on: date, frequency: Frequency, today: date) -> date:
     return due
 
 
+def pending_due_on(starts_on: date, frequency: Frequency, tracked_from: date, last_paid: date | None) -> date:
+    """El primer vencimiento sin pagar: el que sigue al último pagado. Puede ser anterior a hoy."""
+    first = tracked_from if last_paid is None else max(tracked_from, last_paid + timedelta(days=1))
+    return next_due_on(starts_on, frequency, first)
+
+
 def anchor_for_day(day: int, today: date) -> date:
     """Fecha con ese día exacto en el mes de `today`, o en el último mes anterior que lo tenga (un 31 en febrero
     vuelve a marzo del año anterior si hace falta). Sirve de `starts_on`: `next_due_on` ajusta los meses más cortos."""

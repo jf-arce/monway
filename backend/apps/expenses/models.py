@@ -99,14 +99,33 @@ class Expense(models.Model):
         max_length=NOTE_MAX_LENGTH,
         blank=True,
     )
+    # El pago de un gasto que se repite: cuál y qué vencimiento. Si ese gasto se borra, el pago queda.
+    recurring_expense = models.ForeignKey(
+        'recurring_expenses.RecurringExpense',
+        verbose_name='gasto recurrente',
+        on_delete=models.SET_NULL,
+        related_name='payments',
+        null=True,
+        blank=True,
+    )
+    due_on = models.DateField(
+        'vencimiento que paga',
+        null=True,
+        blank=True,
+    )
+    # Algo aislado, fuera de lo habitual: permite separarlo en los reportes.
+    is_one_off = models.BooleanField(
+        'puntual',
+        default=False,
+    )
     created_at = models.DateTimeField(
         'creado',
         auto_now_add=True,
     )
 
     class Meta:
-        verbose_name = 'gasto puntual'
-        verbose_name_plural = 'gastos puntuales'
+        verbose_name = 'gasto del día a día'
+        verbose_name_plural = 'gastos del día a día'
         ordering = ['-spent_on', '-created_at']
         indexes = [
             models.Index(fields=['owner', 'spent_on'], name='expense_owner_spent_on'),
@@ -116,6 +135,14 @@ class Expense(models.Model):
             models.UniqueConstraint(
                 fields=['owner', 'client_id'],
                 name='expense_client_id_unique_per_owner',
+            ),
+            models.UniqueConstraint(
+                fields=['recurring_expense', 'due_on'],
+                name='expense_due_paid_once',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(recurring_expense__isnull=True) | models.Q(due_on__isnull=False),
+                name='expense_recurring_payment_has_due_date',
             ),
             models.CheckConstraint(
                 condition=models.Q(amount_cents__gt=0),

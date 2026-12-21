@@ -40,6 +40,7 @@ from .models import (
     FxSource,
     InstallmentPlan,
 )
+from .recurring_payments import correct_amount, lock_recurring, revert_amount
 
 router = Router()
 
@@ -70,6 +71,7 @@ class Body(Schema):
     installments: Annotated[int, Field(ge=MIN_INSTALLMENTS, le=MAX_INSTALLMENTS)] | None = None
     # Solo en un hogar. Sin valor, el alta usa a quien carga y la edición deja a quien estaba.
     paid_by_id: UUID | None = None
+    is_one_off: bool = False
 
 
 class ArsExpenseIn(Body):
@@ -112,6 +114,9 @@ class ExpenseOut(Schema):
     payment_method: ExpenseMethodOut | None
     installments: int | None
     paid_by: PayerOut | None
+    is_one_off: bool
+    # Paga un gasto recurrente. Solo lo sabe quien lo cargó, porque esos gastos son de Personal.
+    is_recurring_payment: bool
     is_mine: bool
     can_edit: bool
 
@@ -158,6 +163,8 @@ def expense_out(expense: Expense, space: Space) -> ExpenseOut:
         ),
         installments=plan.count if plan else None,
         paid_by=payer_out(expense.paid_by) if expense.paid_by else None,
+        is_one_off=expense.is_one_off,
+        is_recurring_payment=is_mine and expense.recurring_expense_id is not None,
         is_mine=is_mine,
         can_edit=space.role is None or ROLE_RANK[space.role] >= ROLE_RANK[min_role_to_edit(is_mine)],
     )
@@ -259,6 +266,8 @@ def fields_of(
         'note': payload.note,
         'payment_method': method,
         'paid_by_id': payer_id,
+        # Lo que se repite siempre es habitual.
+        'is_one_off': payload.is_one_off and (expense is None or expense.recurring_expense_id is None),
     }
 
 
@@ -332,9 +341,14 @@ def update_expense(request: HttpRequest, expense_id: UUID, payload: ExpenseIn) -
     space = space_of(request)
     with transaction.atomic():
         expense = lock_expense(expense_id, space)
+        amount_before = (expense.amount_cents, expense.currency)
         for field, value in fields_of(payload, space, expense).items():
             setattr(expense, field, value)
         expense.save(force_update=True)
+        if (expense.amount_cents, expense.currency) != amount_before:
+            recurring = lock_recurring(expense)
+            if recurring is not None:
+                correct_amount(recurring, expense, amount_before[0])
         save_plan(expense, payload.installments)
     return expense_out(get_expense(expense.id, space), space)
 
@@ -343,5 +357,9 @@ def update_expense(request: HttpRequest, expense_id: UUID, payload: ExpenseIn) -
 def delete_expense(request: HttpRequest, expense_id: UUID) -> Status:
     space = space_of(request)
     with transaction.atomic():
-        lock_expense(expense_id, space).delete()
+        expense = lock_expense(expense_id, space)
+        recurring = lock_recurring(expense)
+        if recurring is not None:
+            revert_amount(recurring, expense)
+        expense.delete()
     return Status(204, None)

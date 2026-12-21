@@ -117,6 +117,8 @@ def test_saving_again_updates_the_same_expense(logged: Client, ana: User) -> Non
     assert expense.id == original.id
     assert expense.amount_cents == 4_000_000
     assert expense.starts_on == original.starts_on
+    # Las tres veces fueron el mismo día: queda el último importe.
+    assert [row.amount_cents for row in expense.amounts.all()] == [4_000_000]
 
 
 def test_changing_the_day_moves_the_expense(logged: Client, ana: User) -> None:

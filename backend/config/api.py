@@ -4,6 +4,7 @@ from ninja.operation import Operation
 from apps.categories.api import router as categories_router
 from apps.expenses.api import router as expenses_router
 from apps.expenses.move_api import router as move_expense_router
+from apps.expenses.payments_api import router as recurring_payments_router
 from apps.fx_rates.api import router as fx_rates_router
 from apps.households.api import household_router, households_router, space_router
 from apps.households.invite_links import router as invite_links_router
@@ -40,6 +41,7 @@ household_router.add_router("/expenses", expenses_router)
 space_router.add_router("/expenses", move_expense_router)
 space_router.add_router("/payment-methods", payment_methods_router)
 space_router.add_router("/recurring-expenses", recurring_expenses_router)
+space_router.add_router("/recurring-expenses", recurring_payments_router)
 space_router.add_router("/income-sources", income_sources_router)
 space_router.add_router("/tax-profile", tax_profile_router)
 api.add_router("/personal", space_router, auth=PersonalAuth(), url_name_prefix="personal_")

@@ -21,7 +21,7 @@ def expense(ana: User, visa: PaymentMethod) -> Expense:
     expense = Expense.objects.create(
         owner=ana, category=Category.objects.get(slug='supermercado'), payment_method=visa,
         amount_cents=2000, currency='USD', fx_rate='1450', fx_source='tarjeta', amount_ars_cents=2900000,
-        spent_on=date(2026, 12, 7),
+        spent_on=date(2026, 12, 7), is_one_off=True,
     )
     InstallmentPlan.objects.create(expense=expense, count=3, first_month=date(2026, 12, 1))
     return expense

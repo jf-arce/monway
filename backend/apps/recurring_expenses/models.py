@@ -1,12 +1,18 @@
 import uuid
+from datetime import date
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 from .recurrence import Frequency
 
 NAME_MAX_LENGTH = 60
+
+
+def current_day() -> date:
+    return timezone.localdate()
 
 
 class AmountKind(models.TextChoices):
@@ -37,6 +43,8 @@ class RecurringExpense(models.Model):
     currency = models.CharField('moneda', max_length=3, choices=Currency, default=Currency.ARS)
     frequency = models.CharField('frecuencia', max_length=10, choices=Frequency)
     starts_on = models.DateField('fecha del primer pago')
+    # Los pagos anteriores a este día no se reclaman: evita que un gasto con una fecha vieja aparezca vencido.
+    tracked_from = models.DateField('se controla desde', default=current_day)
     is_auto_debit = models.BooleanField('débito automático', default=False)
     payment_method = models.ForeignKey(
         'payment_methods.PaymentMethod', verbose_name='medio de pago', on_delete=models.RESTRICT,
@@ -45,8 +53,8 @@ class RecurringExpense(models.Model):
     created_at = models.DateTimeField('creado', auto_now_add=True)
 
     class Meta:
-        verbose_name = 'gasto'
-        verbose_name_plural = 'gastos'
+        verbose_name = 'gasto recurrente'
+        verbose_name_plural = 'gastos recurrentes'
         ordering = ['created_at']
         constraints = [
             models.CheckConstraint(
@@ -71,3 +79,38 @@ class RecurringExpense(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class RecurringExpenseAmount(models.Model):
+    """Un cambio de importe de un gasto que se repite: a mano (como mucho uno por día) o al pagarlo."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    expense = models.ForeignKey(
+        RecurringExpense, verbose_name='gasto', on_delete=models.CASCADE, related_name='amounts',
+    )
+    amount_cents = models.BigIntegerField('importe en centavos')
+    currency = models.CharField('moneda', max_length=3, choices=Currency)
+    recorded_on = models.DateField('fecha')
+    # El pago que trajo este importe. Vacío si se cambió a mano.
+    payment = models.OneToOneField(
+        'expenses.Expense', verbose_name='pago', on_delete=models.CASCADE,
+        related_name='recurring_amount', null=True, blank=True,
+    )
+    updated_at = models.DateTimeField('actualizado', auto_now=True)
+
+    class Meta:
+        verbose_name = 'importe anterior'
+        verbose_name_plural = 'historial de importes'
+        ordering = ['-recorded_on', '-updated_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['expense', 'recorded_on'], condition=models.Q(payment__isnull=True),
+                name='recurring_expense_amount_unique_per_day',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(amount_cents__gt=0), name='recurring_expense_amount_is_positive',
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f'{self.expense} ({self.recorded_on})'

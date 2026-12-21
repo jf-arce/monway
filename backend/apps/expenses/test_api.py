@@ -153,6 +153,15 @@ def test_editing_replaces_everything_including_the_plan(
     assert not InstallmentPlan.objects.exists()
 
 
+def test_an_expense_is_not_one_off_unless_it_says_so(logged: Client, payload: Payload) -> None:
+    created = post(logged, payload).json()
+    assert created['is_one_off'] is False
+
+    url = f'{PERSONAL}/{created["id"]}'
+    assert patch_expense(logged, url, payload | {'is_one_off': True}).json()['is_one_off'] is True
+    assert logged.get(url).json()['is_one_off'] is True
+
+
 def test_deletes_an_expense(logged: Client, payload: Payload) -> None:
     url = f'{PERSONAL}/{post(logged, payload).json()["id"]}'
 

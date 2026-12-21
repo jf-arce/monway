@@ -8,6 +8,7 @@ from pydantic import ConfigDict, Field
 
 from apps.categories.models import Category
 from apps.households.permissions import space_of
+from apps.recurring_expenses.amount_history import record_amount
 from apps.recurring_expenses.api import field_error
 from apps.recurring_expenses.models import AmountKind, Currency, RecurringExpense
 from apps.recurring_expenses.recurrence import Frequency, anchor_for_day
@@ -87,7 +88,7 @@ def sync_fee_expense(profile: TaxProfile, payload: TaxProfileIn, user: User) -> 
         return None
 
     if expense is None:
-        return RecurringExpense.objects.create(
+        expense = RecurringExpense.objects.create(
             owner=user,
             name=FEE_EXPENSE_NAME,
             category=Category.objects.get(slug=FEE_EXPENSE_CATEGORY),
@@ -97,9 +98,12 @@ def sync_fee_expense(profile: TaxProfile, payload: TaxProfileIn, user: User) -> 
             frequency=Frequency.MONTHLY,
             starts_on=anchor_for_day(profile.fee_due_day, timezone.localdate()),
         )
+        record_amount(expense, timezone.localdate())
+        return expense
 
     # El perfil manda sobre estos campos: si la persona los cambió desde Gastos, se restablecen.
     # El medio y el débito se respetan.
+    amount_before = (expense.amount_cents, expense.currency)
     expense.amount_kind = AmountKind.FIXED
     expense.amount_cents = profile.fee_cents
     expense.currency = Currency.ARS
@@ -107,7 +111,10 @@ def sync_fee_expense(profile: TaxProfile, payload: TaxProfileIn, user: User) -> 
     # Si el día no cambió se conserva la fecha original, que puede tener otro mes.
     if expense.starts_on.day != profile.fee_due_day:
         expense.starts_on = anchor_for_day(profile.fee_due_day, timezone.localdate())
-    expense.save(update_fields=['amount_kind', 'amount_cents', 'currency', 'frequency', 'starts_on'])
+        expense.tracked_from = timezone.localdate()
+    expense.save(update_fields=['amount_kind', 'amount_cents', 'currency', 'frequency', 'starts_on', 'tracked_from'])
+    if (expense.amount_cents, expense.currency) != amount_before:
+        record_amount(expense, timezone.localdate())
     return expense
 
 
