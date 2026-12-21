@@ -384,6 +384,15 @@ test("compara con el mes pasado y filtra por la categoría que subió", async ()
   expect(screen.getByRole("link", { name: /Coto/ })).toBeInTheDocument()
 })
 
+test("Inicio resume lo gastado y los últimos gastos", async () => {
+  setup({ path: "/personal/home", expenses: [expense("a", { note: "Coto" })] })
+
+  const recent = await screen.findByRole("region", { name: "Últimos gastos" })
+  expect(within(recent).getByRole("link", { name: /Coto/ })).toHaveAttribute("href", "/personal/expenses/a")
+  expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("Gastado este mes")
+  expect(screen.queryByRole("region", { name: "Próximos vencimientos" })).not.toBeInTheDocument()
+})
+
 test("las pestañas llevan de Recurrentes a Día a día", async () => {
   const { user, router } = setup({ path: "/personal/expenses/recurring" })
 

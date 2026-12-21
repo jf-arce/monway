@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Navigate } from "react-router"
 import { useFirstSteps } from "@/app/hooks/use-first-steps"
 import { useHideSetup } from "@/app/hooks/use-hide-setup"
+import { HomeOverview } from "@/app/pages/home-overview"
 import { Title } from "@/components/title"
 import { ONBOARDING_PATH, ONBOARDING_STEPS } from "@/config/paths"
 import { PendingSetupCard } from "@/features/onboarding/components/pending-setup-card"
@@ -10,8 +11,14 @@ import { useSpace } from "@/hooks/use-space"
 
 function HomePage() {
   const space = useSpace()
-  if (space.kind === "household") return <Title>Inicio</Title>
-  return <PersonalHome />
+  if (space.kind === "personal") return <PersonalHome />
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <Title>Inicio</Title>
+      <HomeOverview key={space.id} />
+    </div>
+  )
 }
 
 function PersonalHome() {
@@ -33,6 +40,7 @@ function PersonalHome() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <Title>Inicio</Title>
       {showSetup && <PendingSetupCard pending={pending} hiding={hide.isPending} onHide={() => hide.mutate()} />}
+      <HomeOverview />
     </div>
   )
 }

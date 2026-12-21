@@ -27,12 +27,15 @@ type ExpenseRowProps = {
   expense: MonthExpense
   category: CategoryOption | undefined
   to: To
-  renderActions: ExpenseListProps["renderActions"]
+  renderActions?: ExpenseListProps["renderActions"]
+  // Fuera de la lista por día, cada fila dice su fecha
+  showDate?: boolean
 }
 
-function ExpenseRow({ expense, category, to, renderActions }: ExpenseRowProps) {
+function ExpenseRow({ expense, category, to, renderActions, showDate }: ExpenseRowProps) {
   const title = expense.note || category?.name
   const details = [
+    showDate && dayLabel(expense.spent_on),
     expense.note !== "" && category?.name,
     expense.installment !== null &&
       expense.installments !== null &&
@@ -118,4 +121,4 @@ function ExpenseList({ expenses, categories, detailPath, renderActions, showDayT
   ))
 }
 
-export { ExpenseList }
+export { ExpenseList, ExpenseRow }

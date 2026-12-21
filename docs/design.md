@@ -93,7 +93,9 @@ Alta y edición van en `Overlay` con URL propia (`/new` y `/:incomeId`); elimina
 
 ## Inicio
 
-Por ahora solo la card **Completá tu configuración**, solo en Personal: una fila por paso pendiente (de 44 px, con acceso directo al paso) y **No mostrar más**. No aparece si no falta nada, si se ocultó, ni mientras cargan o fallan los datos, porque con todo pendiente se vería y después se achicaría.
+En una columna de 768 px, con los dos espacios. De arriba hacia abajo: **Completá tu configuración**, **Gastado este mes** con cómo venís (`month-figures.tsx`, sin gráfico), **Próximos vencimientos** (3, con lo vencido primero, solo en Personal) y **Últimos gastos** (5 del mes, con su fecha, sin las cuotas de compras anteriores). Lo que no tiene datos no se muestra; sin gastos ni vencimientos, un estado vacío. **Libre este mes** todavía no está.
+
+**Completá tu configuración** aparece solo en Personal: una fila por paso pendiente (de 44 px, con acceso directo al paso) y **No mostrar más**. No aparece si no falta nada, si se ocultó, ni mientras cargan o fallan los datos, porque con todo pendiente se vería y después se achicaría.
 
 ## Animaciones
 

@@ -108,6 +108,11 @@ const SUMMARY = {
   retry: "Reintentar",
 }
 
+const UPCOMING = {
+  title: "Próximos vencimientos",
+  all: "Ver recurrentes",
+}
+
 const AMOUNT_HISTORY = {
   title: "Historial de montos",
   showAll: "Ver todos",
@@ -130,4 +135,5 @@ export {
   EXPENSES,
   SUGGESTIONS,
   SUMMARY,
+  UPCOMING,
 }

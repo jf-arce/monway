@@ -93,6 +93,11 @@ const MONTH_SUMMARY = {
   clearFilter: "Ver todos",
 }
 
+const RECENT = {
+  title: "Últimos gastos",
+  all: "Ver todos",
+}
+
 const TRANSACTIONS = {
   title: "Movimientos",
   spent: "Salió",
@@ -178,6 +183,7 @@ export {
   MAX_INSTALLMENTS,
   MONTH_SUMMARY,
   MOVE_EXPENSE,
+  RECENT,
   RECURRING_PAYMENT,
   TRANSACTIONS,
   UNDO_TOAST_MS,

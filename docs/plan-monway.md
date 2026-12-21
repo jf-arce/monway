@@ -190,6 +190,8 @@ Estilo de texto: español rioplatense con voseo («Tocá», «Elegí», «Pagalo
 ## 4. Módulos
 
 ### 4.1 Inicio
+Por ahora Inicio tiene solo lo gastado en el mes contra el anterior, los próximos vencimientos y los últimos gastos. Lo que sigue es la idea completa.
+
 **Celular:** barra de espacio · fecha y título · campana de avisos · tarjeta **Libre este mes** (con «Unos $X por día hasta el 31» y barra de Ingresos / Gastado / Por pagar) · accesos rápidos (Escanear, Ingreso, Facturas, Resumen) · **Para revisar** (facturas vencidas, invitaciones por aprobar) · **Tu diciembre** (línea de tiempo del mes con los vencimientos) · **Gastos recurrentes por pagar** · Por cobrar y Monotributo · **Gastos de hoy**.
 **Escritorio:** lo mismo con accesos rápidos en fila (Escanear factura, Agregar ingreso, Nuevo gasto recurrente, Facturas, Buscar comprobante), indicadores, tabla de gastos recurrentes y gastos por categoría.
 **Modo Hogar:** tarjeta «Gastado entre todos» (con «Pusiste vos» y «Gastos compartidos»), invitaciones por aprobar, **Quién pagó** y **Gastos compartidos**. No muestra ingresos, recurrentes, facturas ni monotributo.
@@ -199,8 +201,8 @@ Estilo de texto: español rioplatense con voseo («Tocá», «Elegí», «Pagalo
 ### 4.2 Gastos
 Una sola sección con estas vistas:
 
-- **Recurrentes:** resumen (Pagados · Por pagar), filtros (Categoría, Forma de pago, Estado, orden), y grupos **Vencidos**, **Esta semana**, **Más adelante** y **Pagados**. Cada fila: ícono, nombre, fecha y categoría, monto y estado (En X días, Débito automático, Pagado). El botón **Pagar** aparece solo en los de pago manual.
-- **Día a día:** resumen del mes (Este mes · Hoy, y en escritorio promedio por día y lo que más sumó), filtros por categoría y medio, y la lista agrupada por día.
+- **Recurrentes:** resumen (Por pagar, Pagado, próximo vencimiento) y una sola grilla ordenada por fecha, con lo vencido primero y sin grupos, porque con pocos gastos cada uno dejaría lugares vacíos. Cada card: ícono, nombre, monto, estado (Vence en X días, ¿Se debitó?, Vencido), frecuencia, medio y **Ya lo pagué**. Los filtros quedan para más adelante.
+- **Día a día:** resumen del mes (Gastado, comparación con el mes pasado a esta altura, Hoy, gráfico acumulado y hasta 2 categorías que subieron) y la lista agrupada por día. El ranking completo de categorías va en Resumen y los meses anteriores, en Movimientos.
 - **Calendario:** una vista mensual con todos los gastos. Filtro **Todos · Día a día · Recurrentes**. Cada día muestra marcas (barra para recurrentes, punto para los del día a día) y su estado. Al tocar un día se abre su detalle (hoja o popover) con **Ya lo pagué**, **Ir a pagar** o **Cargar gasto**.
 
 Se cambia entre Lista y Calendario con un botón en el encabezado.
