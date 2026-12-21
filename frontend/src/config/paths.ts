@@ -20,21 +20,26 @@ const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${s
 
 const householdEditPath = (householdId: string) => `${spacePath(householdSpace(householdId), "members")}/edit`
 
+// Personal tiene además los gastos que se repiten en `/expenses`; un hogar solo tiene los del día a día
+const dailyExpensesPath = (space: Space) =>
+  space.kind === "personal" ? `${spacePath(space, "expenses")}/daily` : spacePath(space, "expenses")
+
 const PERSONAL_HOME = spacePath(PERSONAL, "home")
 
-// Crear un hogar se abre sobre la pantalla actual, así que va como parámetro y no como ruta
+// Crear un hogar y cargar un gasto se abren sobre la pantalla actual, así que van como parámetro y no como ruta
 const NEW_PARAM = "new"
-const NEW_HOUSEHOLD = "household"
 
-const isNewHousehold = (search: string) => new URLSearchParams(search).get(NEW_PARAM) === NEW_HOUSEHOLD
+type NewDialog = "household" | "expense"
 
-function withNewHousehold(search: string) {
+const isNew = (search: string, dialog: NewDialog) => new URLSearchParams(search).get(NEW_PARAM) === dialog
+
+function withNew(search: string, dialog: NewDialog) {
   const params = new URLSearchParams(search)
-  params.set(NEW_PARAM, NEW_HOUSEHOLD)
+  params.set(NEW_PARAM, dialog)
   return `?${params}`
 }
 
-function withoutNewHousehold(search: string) {
+function withoutNew(search: string) {
   const params = new URLSearchParams(search)
   params.delete(NEW_PARAM)
   return params.size > 0 ? `?${params}` : ""
@@ -85,17 +90,18 @@ export {
   PERSONAL_HOME,
   SECTIONS,
   SPACE_SECTIONS,
+  dailyExpensesPath,
   householdEditPath,
   householdSpace,
   invitePath,
-  isNewHousehold,
+  isNew,
   onboardingPath,
   paths,
   sectionOf,
   spacePath,
   spacePrefix,
   switchSpacePath,
-  withNewHousehold,
-  withoutNewHousehold,
+  withNew,
+  withoutNew,
 }
 export type { OnboardingStep, Section, Space }

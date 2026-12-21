@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react"
+import { Link, useLocation } from "react-router"
 import { NavMain } from "@/app/layouts/nav-main"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 import { SpaceMenu } from "@/app/layouts/space-menu"
@@ -16,10 +17,12 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { NAV_TEXT } from "@/config/navigation"
+import { withNew } from "@/config/paths"
 
 function AppSidebar() {
   const { open } = useSidebar()
   const canAddExpense = useCanAddExpense()
+  const { pathname, search } = useLocation()
 
   return (
     <Sidebar collapsible="icon">
@@ -36,6 +39,7 @@ function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   tooltip={NAV_TEXT.addExpense}
+                  render={<Link to={{ pathname, search: withNew(search, "expense") }} />}
                   className="justify-center bg-primary font-medium text-primary-foreground hover:bg-primary/80 hover:text-primary-foreground active:bg-primary/80 active:text-primary-foreground"
                 >
                   <Plus />

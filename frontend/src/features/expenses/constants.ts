@@ -1,0 +1,143 @@
+import type { FxSource } from "@/features/expenses/api/expenses"
+
+const EXPENSE_NOTE_MAX_LENGTH = 120
+const MAX_INSTALLMENTS = 60
+const CREDIT_CARD = "credit_card"
+
+// Alcanza para arrepentirse: el aviso común se va en 4 segundos
+const UNDO_TOAST_MS = 8000
+
+const FX_SOURCE_LABELS: Record<FxSource, string> = { oficial: "Oficial", tarjeta: "Tarjeta", manual: "Manual" }
+
+const installmentsLabel = (count: number, amount: string) => `${count} cuotas de ${amount}`
+
+const EXPENSE_FORM = {
+  newTitle: "Cargar gasto",
+  editTitle: "Editar gasto",
+  amount: "Monto",
+  amountInvalid: "Escribí un importe mayor que 0, por ejemplo 12.500 o 1.500,50.",
+  currency: "Moneda",
+  fxRate: "Cotización",
+  fxRateInvalid: "Escribí la cotización del dólar, por ejemplo 1.450.",
+  fxRateMissing: "No tenemos la cotización de ese día. Escribila a mano.",
+  fxRateHelp: (source: string, day?: string) => (day ? `${source}, del ${day}` : source),
+  inPesos: (amount: string) => `Son ${amount}`,
+  category: "Categoría",
+  categoryRequired: "Elegí una categoría.",
+  paidBy: "Quién pagó",
+  paymentMethod: "Medio de pago",
+  paymentMethodShared: "Los demás miembros del hogar lo van a ver.",
+  noPaymentMethod: "Sin medio de pago",
+  addPaymentMethod: "Agregar medio",
+  installments: "Cuotas",
+  installmentsInvalid: `Escribí un número del 1 al ${MAX_INSTALLMENTS}.`,
+  spentOn: "Fecha",
+  note: "Nota (opcional)",
+  notePlaceholder: "Verdulería",
+  noteTooLong: `Usá hasta ${EXPENSE_NOTE_MAX_LENGTH} caracteres.`,
+  noteFullNumber: "No escribas el número completo de una tarjeta.",
+  submitNew: "Guardar gasto",
+  submitEdit: "Guardar cambios",
+  cancel: "Cancelar",
+  savedIn: (space: string) => `Guardado en ${space}`,
+  undo: "Deshacer",
+  undone: "Gasto eliminado",
+  undoFailed: "No pudimos deshacerlo. Eliminá el gasto desde Movimientos.",
+  saved: "Cambios guardados",
+  loadFailed: "No pudimos cargar los datos del gasto.",
+  failed: "No pudimos guardar el gasto. Revisá los datos y probá de nuevo.",
+  forbidden: "No tenés permiso para cambiar este gasto.",
+  unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
+}
+
+const EXPENSE_LIST = {
+  loadFailed: "No pudimos cargar los gastos.",
+  retry: "Reintentar",
+  installmentsGroup: "Cuotas de compras anteriores",
+  installment: (number: number, count: number) => `Cuota ${number} de ${count}`,
+  paidBy: (name: string) => `Pagó ${name}`,
+  today: "Hoy",
+  yesterday: "Ayer",
+}
+
+const DAILY = {
+  repeating: "Se repiten",
+  daily: "Día a día",
+  views: "Vista de gastos",
+  thisMonth: "Este mes",
+  today: "Hoy",
+  emptyTitle: "Todavía no cargaste gastos este mes",
+  emptyDescription: "Los que cargues aparecen acá, agrupados por día.",
+}
+
+const TRANSACTIONS = {
+  title: "Movimientos",
+  spent: "Salió",
+  spentFiltered: "Salió (con filtros)",
+  previousMonth: "Mes anterior",
+  nextMonth: "Mes siguiente",
+  emptyTitle: "No hay movimientos en este mes",
+  noResults: "No hay movimientos que coincidan",
+  clearFilters: "Limpiar filtros",
+  results: (count: number) => (count === 1 ? "1 movimiento" : `${count} movimientos`),
+  searchLabel: "Buscar movimientos",
+  searchPlaceholder: "Buscar",
+  categoriesLabel: "Filtrar por categoría",
+  allCategories: "Todas las categorías",
+  manyCategories: (count: number) => `${count} categorías`,
+  methodsLabel: "Filtrar por medio de pago",
+  allMethods: "Todos los medios",
+  manyMethods: (count: number) => `${count} medios`,
+}
+
+const EXPENSE_DETAIL = {
+  title: "Detalle del gasto",
+  amount: "Monto",
+  inPesos: "En pesos",
+  fxRate: "Cotización",
+  category: "Categoría",
+  date: "Fecha",
+  paymentMethod: "Medio de pago",
+  installments: "Cuotas",
+  paidBy: "Pagó",
+  note: "Nota",
+  edit: "Editar gasto",
+  move: "Pasar a Hogar",
+  remove: "Eliminar",
+}
+
+const DELETE_EXPENSE = {
+  title: "Eliminar gasto",
+  description: (name: string, amount: string) => `Vas a eliminar "${name}" de ${amount}. Esta acción no se puede deshacer.`,
+  confirm: "Eliminar",
+  cancel: "Cancelar",
+  deleted: "Gasto eliminado",
+  failed: "No pudimos eliminar el gasto. Probá de nuevo.",
+}
+
+const MOVE_EXPENSE = {
+  title: "Pasar a Hogar",
+  household: "Hogar",
+  description: "Deja de contar en Personal y lo ven todos los miembros. No se puede volver atrás.",
+  methodWarning: (name: string) => `También van a ver el medio de pago: ${name}.`,
+  submit: (name: string) => `Pasar a ${name}`,
+  cancel: "Cancelar",
+  moved: (name: string) => `Ahora está en ${name}`,
+  failed: "No pudimos pasar el gasto. Probá de nuevo.",
+}
+
+export {
+  CREDIT_CARD,
+  DAILY,
+  DELETE_EXPENSE,
+  EXPENSE_DETAIL,
+  EXPENSE_FORM,
+  EXPENSE_LIST,
+  EXPENSE_NOTE_MAX_LENGTH,
+  FX_SOURCE_LABELS,
+  installmentsLabel,
+  MAX_INSTALLMENTS,
+  MOVE_EXPENSE,
+  TRANSACTIONS,
+  UNDO_TOAST_MS,
+}

@@ -1,7 +1,8 @@
 import { Plus } from "lucide-react"
-import { Link } from "react-router"
-import { Button } from "@/components/ui/button"
+import { Link, useLocation } from "react-router"
+import { buttonVariants } from "@/components/ui/button"
 import { NAV_TEXT, type NavItem } from "@/config/navigation"
+import { withNew } from "@/config/paths"
 import { useNavItems } from "@/hooks/use-nav-items"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 
@@ -22,6 +23,7 @@ function BottomNavLink({ path, label, icon: Icon, isActive }: NavItem) {
 function BottomNav() {
   const items = useNavItems("bottom")
   const canAddExpense = useCanAddExpense()
+  const { pathname, search } = useLocation()
   // El botón de cargar queda en el medio
   const middle = items.length / 2
 
@@ -32,9 +34,13 @@ function BottomNav() {
           <BottomNavLink key={item.path} {...item} />
         ))}
         {canAddExpense ? (
-          <Button size="icon" aria-label={NAV_TEXT.addExpense} className="justify-self-center rounded-full">
+          <Link
+            to={{ pathname, search: withNew(search, "expense") }}
+            aria-label={NAV_TEXT.addExpense}
+            className={buttonVariants({ size: "icon", className: "justify-self-center rounded-full" })}
+          >
             <Plus className="size-5" />
-          </Button>
+          </Link>
         ) : (
           <span />
         )}

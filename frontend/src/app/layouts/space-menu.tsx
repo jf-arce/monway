@@ -17,7 +17,7 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import { NAV_TEXT } from "@/config/navigation"
-import { PERSONAL, householdSpace, spacePath, switchSpacePath, withNewHousehold } from "@/config/paths"
+import { PERSONAL, householdSpace, spacePath, switchSpacePath, withNew } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { useLogout } from "@/features/auth/hooks/use-logout"
 import { householdsQuery } from "@/features/households/api/households"
@@ -134,7 +134,7 @@ function SpaceMenu({ variant }: { variant: "sidebar" | "bar" }) {
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
-        <DropdownMenuItem render={<Link to={{ pathname, search: withNewHousehold(search) }} />} className="min-h-(--input-button-height)">
+        <DropdownMenuItem render={<Link to={{ pathname, search: withNew(search, "household") }} />} className="min-h-(--input-button-height)">
           <Plus />
           {CREATE_HOUSEHOLD.title}
         </DropdownMenuItem>

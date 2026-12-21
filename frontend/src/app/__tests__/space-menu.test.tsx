@@ -147,7 +147,7 @@ test("con rol de solo lectura no aparece Cargar gasto", async () => {
   renderAt(`/households/${CAMPO}/home`)
 
   expect(await screen.findByRole("heading", { name: "Inicio" })).toBeInTheDocument()
-  expect(screen.queryByRole("button", { name: "Cargar gasto" })).not.toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Cargar gasto" })).not.toBeInTheDocument()
 })
 
 test("en celular, solo lectura tampoco ve el botón de cargar", async () => {
@@ -156,14 +156,14 @@ test("en celular, solo lectura tampoco ve el botón de cargar", async () => {
   renderAt(`/households/${CAMPO}/home`)
 
   expect(await screen.findByRole("navigation", { name: "Principal" })).toBeInTheDocument()
-  expect(screen.queryByRole("button", { name: "Cargar gasto" })).not.toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Cargar gasto" })).not.toBeInTheDocument()
 })
 
 test("el dueño sí ve Cargar gasto", async () => {
   setup()
   renderAt(`/households/${CASA}/home`)
 
-  expect(await screen.findByRole("button", { name: "Cargar gasto" })).toBeInTheDocument()
+  expect(await screen.findByRole("link", { name: "Cargar gasto" })).toBeInTheDocument()
 })
 
 test("la navegación de un hogar tiene Movimientos y no Ingresos", async () => {

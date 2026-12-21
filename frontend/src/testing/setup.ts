@@ -14,3 +14,6 @@ afterEach(() => {
   cleanup()
   setViewportWidth(DESKTOP_WIDTH)
 })
+
+// jsdom no la trae y Sonner la llama al tocar un aviso
+if (typeof window !== "undefined") Element.prototype.setPointerCapture ??= () => {}

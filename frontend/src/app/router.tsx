@@ -31,7 +31,7 @@ import { PaymentMethodsPage } from "@/app/pages/payment-methods"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
-import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, onboardingPath, paths, spacePath, withNewHousehold } from "@/config/paths"
+import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, onboardingPath, paths, spacePath, withNew } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { readNext } from "@/features/auth/utils/next-path"
 import { spaceQuery } from "@/features/households/api/households"
@@ -78,7 +78,7 @@ const inPersonal =
     redirect([spacePath(PERSONAL, section), params["*"]].filter(Boolean).join("/"))
 
 // Crear y Editar eran páginas: los enlaces viejos abren el diálogo
-const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNewHousehold("")}`)
+const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNew("", "household")}`)
 const toHouseholdEdit = ({ params }: LoaderFunctionArgs) => redirect(householdEditPath(params.householdId ?? ""))
 
 const routes: RouteObject[] = [

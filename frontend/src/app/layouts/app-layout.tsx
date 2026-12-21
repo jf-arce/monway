@@ -3,11 +3,13 @@ import { Outlet, useLocation } from "react-router"
 import { AppSidebar } from "@/app/layouts/app-sidebar"
 import { BottomNav } from "@/app/layouts/bottom-nav"
 import { MobileTopBar } from "@/app/layouts/mobile-top-bar"
+import { AddExpenseOverlay } from "@/app/pages/add-expense-overlay"
 import { NewHouseholdOverlay } from "@/app/pages/new-household-overlay"
 import { SIDEBAR_COOKIE_NAME, SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { isNewHousehold } from "@/config/paths"
+import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
+import { isNew } from "@/config/paths"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 // El sidebar escribe la cookie, pero no la lee
@@ -19,6 +21,7 @@ const ABOVE_BOTTOM_NAV = { bottom: "calc(5rem + env(safe-area-inset-bottom))" }
 function AppLayout() {
   const isMobile = useIsMobile()
   const { search } = useLocation()
+  const canAddExpense = useCanAddExpense()
   const toastOffset = isMobile ? ABOVE_BOTTOM_NAV : undefined
   const [defaultOpen] = useState(wasSidebarOpen)
 
@@ -35,7 +38,8 @@ function AppLayout() {
         </SidebarInset>
         {isMobile && <BottomNav />}
       </SidebarProvider>
-      {isNewHousehold(search) && <NewHouseholdOverlay />}
+      {isNew(search, "household") && <NewHouseholdOverlay />}
+      {canAddExpense && isNew(search, "expense") && <AddExpenseOverlay />}
       {/* Sonner usa `mobileOffset` hasta 600 px, pero la barra inferior llega hasta 1024 px: van los dos */}
       <Toaster richColors position="bottom-right" offset={toastOffset} mobileOffset={toastOffset} />
     </TooltipProvider>

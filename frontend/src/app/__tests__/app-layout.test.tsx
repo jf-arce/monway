@@ -72,7 +72,7 @@ test("en celular muestra la barra inferior y no el sidebar", async () => {
 
   renderHome()
 
-  expect(await screen.findByRole("button", { name: "Cargar gasto" })).toBeInTheDocument()
+  expect(await screen.findByRole("link", { name: "Cargar gasto" })).toBeInTheDocument()
   expect(screen.getByRole("navigation", { name: "Principal" })).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "Contraer menú" })).not.toBeInTheDocument()
 })

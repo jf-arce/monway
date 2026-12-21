@@ -25,7 +25,8 @@ type PaymentMethodSelectProps = {
   // Id del medio elegido, o vacío si no hay
   value: string
   onChange: (id: string) => void
-  onAdd: () => void
+  // Sin esto no ofrece agregar un medio
+  onAdd?: () => void
   noneLabel: string
   addLabel: string
 }
@@ -35,7 +36,7 @@ function PaymentMethodSelect({ id, methods, value, onChange, onAdd, noneLabel, a
   const items = [
     { value: NO_METHOD, label: noneLabel, icon: <Ban aria-hidden className="text-muted-foreground" /> },
     ...methods.map((option) => ({ value: option.id, label: option.name, icon: option.icon })),
-    { value: ADD_METHOD, label: addLabel, icon: <Plus aria-hidden className="text-muted-foreground" /> },
+    ...(onAdd ? [{ value: ADD_METHOD, label: addLabel, icon: <Plus aria-hidden className="text-muted-foreground" /> }] : []),
   ].map((item) => ({
     ...item,
     label: (
@@ -52,7 +53,7 @@ function PaymentMethodSelect({ id, methods, value, onChange, onAdd, noneLabel, a
       value={value}
       onValueChange={(next) => {
         if (next === null) return
-        if (next === ADD_METHOD) onAdd()
+        if (next === ADD_METHOD) onAdd?.()
         else onChange(next)
       }}
     >
