@@ -1,15 +1,14 @@
 import { useNavigate } from "react-router"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { dailyExpensesPath, PERSONAL, recurringExpensesPath } from "@/config/paths"
+import { PERSONAL, RECURRING_EXPENSES_PATH, spacePath } from "@/config/paths"
 import { DAILY } from "@/features/expenses/constants"
 
 const VIEWS = {
-  fixed: { path: recurringExpensesPath("fixed"), label: DAILY.fixed },
-  variable: { path: recurringExpensesPath("variable"), label: DAILY.variable },
-  daily: { path: dailyExpensesPath(PERSONAL), label: DAILY.daily },
+  daily: { path: spacePath(PERSONAL, "expenses"), label: DAILY.daily },
+  recurring: { path: RECURRING_EXPENSES_PATH, label: DAILY.recurring },
 }
 
-// Las tres vistas de Gastos en Personal. Cada una es una ruta
+// Las dos vistas de Gastos en Personal. Cada una es una ruta
 function ExpenseViews({ current }: { current: keyof typeof VIEWS }) {
   const navigate = useNavigate()
 
@@ -17,13 +16,12 @@ function ExpenseViews({ current }: { current: keyof typeof VIEWS }) {
     <Tabs
       value={current}
       onValueChange={(next: string) => {
-        if (next === "fixed" || next === "variable" || next === "daily") void navigate(VIEWS[next].path)
+        if (next === "daily" || next === "recurring") void navigate(VIEWS[next].path)
       }}
     >
       <TabsList aria-label={DAILY.views} className="w-full sm:w-80">
-        <TabsTrigger value="fixed">{VIEWS.fixed.label}</TabsTrigger>
-        <TabsTrigger value="variable">{VIEWS.variable.label}</TabsTrigger>
         <TabsTrigger value="daily">{VIEWS.daily.label}</TabsTrigger>
+        <TabsTrigger value="recurring">{VIEWS.recurring.label}</TabsTrigger>
       </TabsList>
     </Tabs>
   )

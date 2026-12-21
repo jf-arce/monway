@@ -30,6 +30,7 @@ const expenseSchema = z
       .trim()
       .max(EXPENSE_NOTE_MAX_LENGTH, EXPENSE_FORM.noteTooLong)
       .refine((text) => !FULL_NUMBER.test(text), EXPENSE_FORM.noteFullNumber),
+    is_one_off: z.boolean(),
   })
   .superRefine((values, context) => {
     if (values.currency === "USD" && !isPositiveAmount(values.fx_rate)) {
@@ -39,5 +40,5 @@ const expenseSchema = z
 
 type ExpenseValues = z.output<typeof expenseSchema>
 
-export { expenseSchema }
+export { expenseSchema, FULL_NUMBER }
 export type { ExpenseValues }

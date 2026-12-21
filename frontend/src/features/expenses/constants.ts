@@ -13,7 +13,7 @@ const installmentsLabel = (count: number, amount: string) => `${count} cuotas de
 
 const EXPENSE_FORM = {
   newTitle: "Cargar gasto",
-  newDailyTitle: "Cargar gasto puntual",
+  newDailyTitle: "Cargar gasto del día a día",
   editTitle: "Editar gasto",
   amount: "Monto",
   amountInvalid: "Escribí un importe mayor que 0, por ejemplo 12.500 o 1.500,50.",
@@ -37,6 +37,8 @@ const EXPENSE_FORM = {
   notePlaceholder: "Supermercado",
   noteTooLong: `Usá hasta ${EXPENSE_NOTE_MAX_LENGTH} caracteres.`,
   noteFullNumber: "No escribas el número completo de una tarjeta.",
+  oneOff: "Es un gasto puntual",
+  oneOffHelp: "Activá esto para compras aisladas o imprevistos fuera de tu rutina mensual.",
   submitNew: "Guardar gasto",
   submitEdit: "Guardar cambios",
   cancel: "Cancelar",
@@ -47,6 +49,7 @@ const EXPENSE_FORM = {
   saved: "Cambios guardados",
   loadFailed: "No pudimos cargar los datos del gasto.",
   failed: "No pudimos guardar el gasto. Revisá los datos y probá de nuevo.",
+  alreadyPaid: "Ese pago ya estaba marcado. Cerrá y fijate en Recurrentes.",
   forbidden: "No tenés permiso para cambiar este gasto.",
   unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
 }
@@ -62,9 +65,8 @@ const EXPENSE_LIST = {
 }
 
 const DAILY = {
-  fixed: "Fijos",
-  variable: "Variables",
-  daily: "Puntuales",
+  daily: "Día a día",
+  recurring: "Recurrentes",
   views: "Vista de gastos",
   thisMonth: "Este mes",
   today: "Hoy",
@@ -103,14 +105,30 @@ const EXPENSE_DETAIL = {
   installments: "Cuotas",
   paidBy: "Pagó",
   note: "Nota",
+  oneOff: "Gasto puntual",
+  recurring: "Gasto recurrente",
+  yes: "Sí",
   edit: "Editar gasto",
   move: "Pasar a Hogar",
   remove: "Eliminar",
 }
 
+const RECURRING_PAYMENT = {
+  title: "Ya lo pagué",
+  description: (name: string, due: string) => `${name}, vencimiento del ${due}.`,
+  submit: "Confirmar pago",
+  saved: (name: string) => `Pago de ${name} guardado`,
+  undo: "Deshacer",
+  undone: "El pago volvió a quedar pendiente",
+  undoFailed: "No pudimos deshacerlo. Eliminá el gasto desde Movimientos.",
+  debitFailed: "No pudimos guardar el pago. Probá con Otro monto.",
+  addedButNotPaid: "Lo agendamos, pero no pudimos marcarlo como pagado. Hacelo desde Recurrentes.",
+}
+
 const DELETE_EXPENSE = {
   title: "Eliminar gasto",
   description: (name: string, amount: string) => `Vas a eliminar "${name}" de ${amount}. Esta acción no se puede deshacer.`,
+  recurringPayment: "Si es el último pago de un gasto recurrente, vuelve a quedar pendiente.",
   confirm: "Eliminar",
   cancel: "Cancelar",
   deleted: "Gasto eliminado",
@@ -140,6 +158,7 @@ export {
   installmentsLabel,
   MAX_INSTALLMENTS,
   MOVE_EXPENSE,
+  RECURRING_PAYMENT,
   TRANSACTIONS,
   UNDO_TOAST_MS,
 }

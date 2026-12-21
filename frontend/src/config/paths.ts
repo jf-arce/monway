@@ -20,20 +20,16 @@ const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${s
 
 const householdEditPath = (householdId: string) => `${spacePath(householdSpace(householdId), "members")}/edit`
 
-// Los que se repiten son solo de Personal: los fijos en `/expenses` y los variables debajo
-const recurringExpensesPath = (kind: "fixed" | "variable") =>
-  kind === "fixed" ? spacePath(PERSONAL, "expenses") : `${spacePath(PERSONAL, "expenses")}/variable`
-
-const dailyExpensesPath = (space: Space) =>
-  space.kind === "personal" ? `${spacePath(space, "expenses")}/daily` : spacePath(space, "expenses")
+// Los que se repiten son solo de Personal. Los del día a día van en `/expenses` en los dos espacios
+const RECURRING_EXPENSES_PATH = `${spacePath(PERSONAL, "expenses")}/recurring`
 
 const PERSONAL_HOME = spacePath(PERSONAL, "home")
 
 // Crear un hogar y cargar un gasto se abren sobre la pantalla actual, así que van como parámetro y no como ruta
 const NEW_PARAM = "new"
 
-// `expense` es el +: en Personal pregunta el tipo y los otros tres abren su alta
-type NewDialog = "household" | "expense" | "fixed" | "variable" | "daily"
+// `expense` es el +: en Personal pregunta el tipo y los otros dos abren su alta
+type NewDialog = "household" | "expense" | "daily" | "recurring"
 
 const isNew = (search: string, dialog: NewDialog) => new URLSearchParams(search).get(NEW_PARAM) === dialog
 
@@ -92,16 +88,15 @@ export {
   ONBOARDING_STEPS,
   PERSONAL,
   PERSONAL_HOME,
+  RECURRING_EXPENSES_PATH,
   SECTIONS,
   SPACE_SECTIONS,
-  dailyExpensesPath,
   householdEditPath,
   householdSpace,
   invitePath,
   isNew,
   onboardingPath,
   paths,
-  recurringExpensesPath,
   sectionOf,
   spacePath,
   spacePrefix,

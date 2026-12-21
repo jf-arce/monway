@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Outlet, useLocation } from "react-router"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 import { AddCard } from "@/components/add-card"
-import { dailyExpensesPath, withNew } from "@/config/paths"
+import { spacePath, withNew } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { ExpenseList } from "@/features/expenses/components/expense-list"
@@ -36,7 +36,7 @@ function MonthContent() {
       <ExpenseList
         expenses={expenses}
         categories={categories.data}
-        detailPath={(expense) => `${dailyExpensesPath(space)}/${expense.id}`}
+        detailPath={(expense) => `${spacePath(space, "expenses")}/${expense.id}`}
       />
     </>
   )

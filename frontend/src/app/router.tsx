@@ -13,8 +13,9 @@ import { DailyExpensesPage } from "@/app/pages/daily-expenses"
 import { DailyExpenseOverlay } from "@/app/pages/daily-expense-overlay"
 import { EditDailyExpenseOverlay } from "@/app/pages/edit-daily-expense-overlay"
 import { EditRecurringExpenseOverlay } from "@/app/pages/edit-recurring-expense-overlay"
-import { ExpensesPage } from "@/app/pages/expenses"
 import { ExpensesLayout } from "@/app/pages/expenses-layout"
+import { PayRecurringExpenseOverlay } from "@/app/pages/pay-recurring-expense-overlay"
+import { RecurringExpensesPage } from "@/app/pages/recurring-expenses"
 import { NewRecurringExpenseOverlay } from "@/app/pages/new-recurring-expense-overlay"
 import { DeleteOverlay } from "@/app/pages/delete-overlay"
 import { EditHouseholdOverlay } from "@/app/pages/edit-household-overlay"
@@ -35,7 +36,7 @@ import { PaymentMethodsPage } from "@/app/pages/payment-methods"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransferOverlay } from "@/app/pages/transfer-overlay"
 import { TransactionsPage } from "@/app/pages/transactions"
-import { PERSONAL, PERSONAL_HOME, type Section, householdEditPath, householdSpace, onboardingPath, paths, recurringExpensesPath, spacePath, withNew } from "@/config/paths"
+import { PERSONAL, PERSONAL_HOME, RECURRING_EXPENSES_PATH, type Section, householdEditPath, householdSpace, onboardingPath, paths, spacePath, withNew } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { readNext } from "@/features/auth/utils/next-path"
 import { spaceQuery } from "@/features/households/api/households"
@@ -85,20 +86,11 @@ const inPersonal =
 const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNew("", "household")}`)
 const toHouseholdEdit = ({ params }: LoaderFunctionArgs) => redirect(householdEditPath(params.householdId ?? ""))
 
-// El detalle de un gasto puntual se abre igual desde Gastos y desde Movimientos
+// El detalle de un gasto del día a día se abre igual desde Gastos y desde Movimientos
 const dailyExpenseRoutes: RouteObject[] = [
   { path: ":expenseId", Component: DailyExpenseOverlay },
   { path: ":expenseId/edit", Component: EditDailyExpenseOverlay },
 ]
-
-const recurringExpenseRoute = (path: string, kind: "fixed" | "variable"): RouteObject => ({
-  path,
-  element: <ExpensesPage kind={kind} />,
-  children: [
-    { path: "new", element: <NewRecurringExpenseOverlay kind={kind} back={recurringExpensesPath(kind)} /> },
-    { path: ":expenseId", element: <EditRecurringExpenseOverlay kind={kind} /> },
-  ],
-})
 
 const routes: RouteObject[] = [
   {
@@ -117,9 +109,16 @@ const routes: RouteObject[] = [
               {
                 Component: ExpensesLayout,
                 children: [
-                  recurringExpenseRoute("expenses", "fixed"),
-                  recurringExpenseRoute("expenses/variable", "variable"),
-                  { path: "expenses/daily", Component: DailyExpensesPage, children: dailyExpenseRoutes },
+                  { path: "expenses", Component: DailyExpensesPage, children: dailyExpenseRoutes },
+                  {
+                    path: "expenses/recurring",
+                    Component: RecurringExpensesPage,
+                    children: [
+                      { path: "new", element: <NewRecurringExpenseOverlay back={RECURRING_EXPENSES_PATH} /> },
+                      { path: ":expenseId", element: <EditRecurringExpenseOverlay base={RECURRING_EXPENSES_PATH} /> },
+                      { path: ":expenseId/pay", Component: PayRecurringExpenseOverlay },
+                    ],
+                  },
                 ],
               },
               { path: "transactions", Component: TransactionsPage, children: dailyExpenseRoutes },

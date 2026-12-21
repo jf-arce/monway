@@ -31,6 +31,8 @@ const expense = (id: string, changes: Partial<Expense> = {}): Expense => ({
   category_id: SUPER,
   spent_on: "2026-12-07",
   note: "",
+  is_one_off: false,
+  is_recurring_payment: false,
   payment_method: null,
   installments: null,
   paid_by: null,
@@ -76,7 +78,7 @@ type Setup = {
   respond?: (verb: string) => Response | undefined
 }
 
-function setup({ path = "/personal/expenses/daily", expenses = [], households = [], rates = [], respond }: Setup = {}) {
+function setup({ path = "/personal/expenses", expenses = [], households = [], rates = [], respond }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   const calls: { method: string; url: string; body: unknown }[] = []
   const gets: string[] = []
@@ -153,8 +155,8 @@ test("carga un gasto sobre la pantalla en la que estaba y lo deshace desde el av
   const { user, calls, router } = setup({ path: "/personal/home" })
 
   await user.click(await screen.findByRole("link", { name: "Cargar gasto" }))
-  await user.click(await screen.findByRole("link", { name: /^Puntual/ }))
-  const dialog = await screen.findByRole("dialog", { name: "Cargar gasto puntual" })
+  await user.click(await screen.findByRole("link", { name: /^Gasto del día a día/ }))
+  const dialog = await screen.findByRole("dialog", { name: "Cargar gasto del día a día" })
   await user.type(within(dialog).getByLabelText("Monto"), "12500")
   await choose(user, "Categoría", "Supermercado")
   await user.click(within(dialog).getByRole("button", { name: "Guardar gasto" }))
@@ -163,7 +165,7 @@ test("carga un gasto sobre la pantalla en la que estaba y lo deshace desde el av
   expect(calls[0]).toMatchObject({
     method: "POST",
     url: "/api/personal/expenses",
-    body: { amount_cents: 1250000, currency: "ARS", category_id: SUPER, spent_on: "2026-12-07", installments: null, paid_by_id: null },
+    body: { amount_cents: 1250000, currency: "ARS", category_id: SUPER, spent_on: "2026-12-07", installments: null, paid_by_id: null, is_one_off: false },
   })
   await waitFor(() => expect(router.state.location.search).toBe(""))
   expect(router.state.location.pathname).toBe("/personal/home")
@@ -268,32 +270,29 @@ test("sin cotización de ese día la pide a mano", async () => {
 
 const MEMBER = [{ id: "casa", name: "Casa", role: "member" }]
 
-test("el + en Personal ofrece los tres tipos sobre la pantalla actual", async () => {
+test("el + en Personal ofrece los dos tipos sobre la pantalla actual", async () => {
   const { router } = setup({ path: "/personal/home?new=expense" })
 
   const dialog = await screen.findByRole("dialog", { name: "¿Qué gasto querés cargar?" })
-  for (const [label, kind] of [["Fijo", "fixed"], ["Variable", "variable"], ["Puntual", "daily"]]) {
+  for (const [label, kind] of [["Gasto del día a día", "daily"], ["Gasto recurrente", "recurring"]]) {
     expect(within(dialog).getByRole("link", { name: new RegExp(`^${label}`) })).toHaveAttribute("href", `/personal/home?new=${kind}`)
   }
   expect(router.state.location.pathname).toBe("/personal/home")
 })
 
-test.each([
-  ["Fijo", "Agregar gasto fijo"],
-  ["Variable", "Agregar gasto variable"],
-])("elegir %s abre su alta", async (label, title) => {
+test("elegir Gasto recurrente abre su alta", async () => {
   const { user, router } = setup({ path: "/personal/home?new=expense" })
 
-  await user.click(await screen.findByRole("link", { name: new RegExp(`^${label}`) }))
-  const dialog = await screen.findByRole("dialog", { name: title })
-  expect(within(dialog).queryByRole("tab")).not.toBeInTheDocument()
+  await user.click(await screen.findByRole("link", { name: /^Gasto recurrente/ }))
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto recurrente" })
+  expect(within(dialog).getByRole("switch", { name: "El monto cambia en cada pago" })).not.toBeChecked()
 
   await user.click(within(dialog).getByRole("button", { name: "Cancelar" }))
   await waitFor(() => expect(router.state.location.search).toBe(""))
   expect(router.state.location.pathname).toBe("/personal/home")
 })
 
-test("en un hogar el + va directo al gasto del día", async () => {
+test("en un hogar el + va directo al gasto del día a día", async () => {
   setup({ path: `${CASA}/home?new=expense`, households: MEMBER })
 
   expect(await screen.findByRole("dialog", { name: "Cargar gasto" })).toBeInTheDocument()
@@ -321,22 +320,21 @@ test("en un hogar se elige quién pagó, y si fue otra persona el gasto va sin m
 })
 
 test.each([
-  ["/personal/expenses", "Cargá los pagos que se repiten con un monto estable."],
-  ["/personal/expenses/variable", "Cargá los pagos que se repiten y cambian según el consumo."],
-  ["/personal/expenses/daily", "Cargá las compras y los pagos que no se repiten."],
-  [`${CASA}/expenses`, "Cargá las compras y los pagos que no se repiten."],
+  ["/personal/expenses/recurring", "Los servicios, alquileres y suscripciones que se repiten."],
+  ["/personal/expenses", "Las compras y los pagos que hiciste este mes."],
+  [`${CASA}/expenses`, "Las compras y los pagos que hiciste este mes."],
 ])("%s explica qué se carga ahí", async (path, hint) => {
   setup({ path, households: MEMBER })
 
   expect(await screen.findByText(hint)).toBeInTheDocument()
 })
 
-test("Puntuales tiene su botón, que abre el alta sin preguntar el tipo", async () => {
+test("Día a día tiene su botón, que abre el alta sin preguntar el tipo", async () => {
   const { user } = setup()
 
-  await user.click(await screen.findByRole("link", { name: "Cargar gasto puntual" }))
+  await user.click(await screen.findByRole("link", { name: "Cargar gasto del día a día" }))
 
-  expect(await screen.findByRole("dialog", { name: "Cargar gasto puntual" })).toBeInTheDocument()
+  expect(await screen.findByRole("dialog", { name: "Cargar gasto del día a día" })).toBeInTheDocument()
   expect(screen.queryByRole("dialog", { name: "¿Qué gasto querés cargar?" })).not.toBeInTheDocument()
 })
 
@@ -348,7 +346,7 @@ test("con solo lectura, la URL de cargar gasto no abre nada", async () => {
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
 })
 
-test("Puntuales muestra los totales, los días y las cuotas de compras anteriores", async () => {
+test("Día a día muestra los totales, los días y las cuotas de compras anteriores", async () => {
   setup({
     expenses: [
       expense("a", { note: "Coto" }),
@@ -357,20 +355,20 @@ test("Puntuales muestra los totales, los días y las cuotas de compras anteriore
   })
 
   const today = await screen.findByRole("region", { name: "Hoy" })
-  expect(within(today).getByRole("link", { name: /Coto/ })).toHaveAttribute("href", "/personal/expenses/daily/a")
+  expect(within(today).getByRole("link", { name: /Coto/ })).toHaveAttribute("href", "/personal/expenses/a")
   const installments = screen.getByRole("region", { name: "Cuotas de compras anteriores" })
   expect(within(installments).getByText("Cuota 4 de 12 · Visa")).toBeInTheDocument()
   expect(screen.getByText(text("$ 12.501"))).toBeInTheDocument()
 })
 
-test("las pestañas llevan de Fijos a Puntuales", async () => {
-  const { user, router } = setup({ path: "/personal/expenses" })
+test("las pestañas llevan de Recurrentes a Día a día", async () => {
+  const { user, router } = setup({ path: "/personal/expenses/recurring" })
 
   const tabs = await screen.findByRole("tablist", { name: "Vista de gastos" })
-  await user.click(screen.getByRole("tab", { name: "Puntuales" }))
+  await user.click(screen.getByRole("tab", { name: "Día a día" }))
 
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe("/personal/expenses/daily")
+  expect(router.state.location.pathname).toBe("/personal/expenses")
   // Las pestañas no se vuelven a montar: si lo hicieran, el indicador aparecería sin deslizarse
   expect(screen.getByRole("tablist", { name: "Vista de gastos" })).toBe(tabs)
 })
@@ -428,15 +426,51 @@ test("editar parte de lo guardado y respeta la cotización que tenía", async ()
   await waitFor(() => expect(router.state.location.pathname).toBe("/personal/transactions"))
 })
 
+test("un gasto puntual se marca al cargarlo", async () => {
+  const first = setup({ path: "/personal/home?new=daily" })
+  await first.user.type(await screen.findByLabelText("Monto"), "100")
+  await choose(first.user, "Categoría", "Salud")
+  await first.user.click(screen.getByRole("switch", { name: "Es un gasto puntual" }))
+  await first.user.click(screen.getByRole("button", { name: "Guardar gasto" }))
+  await waitFor(() => expect(first.calls[0]?.body).toMatchObject({ is_one_off: true }))
+})
+
+test("el detalle dice si es puntual y la edición lo trae marcado", async () => {
+  const { user, calls } = setup({ path: "/personal/expenses/a", expenses: [expense("a", { is_one_off: true })] })
+
+  expect(await screen.findByText("Gasto puntual")).toBeInTheDocument()
+  await user.click(screen.getByRole("link", { name: "Editar gasto" }))
+  const oneOff = await screen.findByRole("switch", { name: "Es un gasto puntual" })
+  expect(oneOff).toBeChecked()
+  await user.click(oneOff)
+  await user.click(screen.getByRole("button", { name: "Guardar cambios" }))
+
+  await waitFor(() => expect(calls[0]?.body).toMatchObject({ is_one_off: false }))
+})
+
+test("el pago de un gasto recurrente no se marca puntual y avisa qué pasa al eliminarlo", async () => {
+  const { user } = setup({ path: "/personal/expenses/a", expenses: [expense("a", { note: "Luz", is_recurring_payment: true })] })
+
+  expect(await screen.findByText("Gasto recurrente")).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Eliminar" }))
+  const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
+  expect(within(confirm).getByText(/vuelve a quedar pendiente/)).toBeInTheDocument()
+  await user.click(within(confirm).getByRole("button", { name: "Cancelar" }))
+
+  await user.click(await screen.findByRole("link", { name: "Editar gasto" }))
+  expect(await screen.findByLabelText("Nota (opcional)")).toHaveValue("Luz")
+  expect(screen.queryByRole("switch", { name: "Es un gasto puntual" })).not.toBeInTheDocument()
+})
+
 test("eliminar pide confirmación", async () => {
-  const { user, calls, router } = setup({ path: "/personal/expenses/daily/a", expenses: [expense("a", { note: "Coto" })] })
+  const { user, calls, router } = setup({ path: "/personal/expenses/a", expenses: [expense("a", { note: "Coto" })] })
 
   await user.click(await screen.findByRole("button", { name: "Eliminar" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
   expect(calls).toEqual([])
   await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
 
-  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses/daily"))
+  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses"))
   expect(calls).toMatchObject([{ method: "DELETE", url: "/api/personal/expenses/a" }])
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
 })

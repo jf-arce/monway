@@ -2,7 +2,7 @@ import { Outlet, useLocation } from "react-router"
 import { ExpenseViews } from "@/app/pages/expense-views"
 import { PageHeader } from "@/components/page-header"
 import { EXPENSE_VIEW_HINTS } from "@/config/expense-kinds"
-import { dailyExpensesPath, PERSONAL, recurringExpensesPath } from "@/config/paths"
+import { RECURRING_EXPENSES_PATH } from "@/config/paths"
 import { EXPENSES } from "@/features/recurring-expenses/constants"
 import { useSpace } from "@/hooks/use-space"
 
@@ -10,11 +10,7 @@ import { useSpace } from "@/hooks/use-space"
 function ExpensesLayout() {
   const space = useSpace()
   const { pathname } = useLocation()
-  const current = space.kind === "household" || pathname.startsWith(dailyExpensesPath(PERSONAL))
-    ? "daily"
-    : pathname.startsWith(recurringExpensesPath("variable"))
-      ? "variable"
-      : "fixed"
+  const current = pathname.startsWith(RECURRING_EXPENSES_PATH) ? "recurring" : "daily"
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">

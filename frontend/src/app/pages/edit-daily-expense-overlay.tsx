@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { Navigate } from "react-router"
 import { toast } from "sonner"
 import { useExpenseOptions } from "@/app/hooks/use-expense-options"
@@ -13,6 +13,7 @@ import { EXPENSE_FORM } from "@/features/expenses/constants"
 import { useExpenseActions } from "@/features/expenses/hooks/use-expense-actions"
 import { rateToText } from "@/features/expenses/utils/rates"
 import { toBody } from "@/features/expenses/utils/to-body"
+import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 import { useSpace } from "@/hooks/use-space"
 import { ApiError } from "@/lib/api-client"
@@ -24,6 +25,7 @@ function EditDailyExpenseOverlay() {
   const overlay = useRouteOverlay(base)
   const expense = useQuery(expenseQuery(space, expenseId))
   const options = useExpenseOptions(space)
+  const queryClient = useQueryClient()
   const { update } = useExpenseActions(space)
 
   if (expense.error instanceof ApiError && [404, 422].includes(expense.error.status)) return <Navigate to={base} replace />
@@ -75,10 +77,13 @@ function EditDailyExpenseOverlay() {
           installments: String(data.installments ?? 1),
           paid_by_id: payer?.id ?? "",
           note: data.note,
+          is_one_off: data.is_one_off,
         }}
+        canBeOneOff={!data.is_recurring_payment}
         submitLabel={EXPENSE_FORM.submitEdit}
         onSubmit={async (values) => {
           await update.mutateAsync({ id: data.id, body: toBody(values) })
+          if (data.is_recurring_payment) await queryClient.invalidateQueries({ queryKey: recurringExpensesQuery.queryKey })
           toast.success(EXPENSE_FORM.saved)
           overlay.close()
         }}

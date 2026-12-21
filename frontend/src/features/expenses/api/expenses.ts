@@ -7,6 +7,7 @@ type Expense = components["schemas"]["ExpenseOut"]
 type MonthExpense = components["schemas"]["MonthExpenseOut"]
 type ExpenseMonth = components["schemas"]["MonthOut"]
 type ExpenseBody = components["schemas"]["ArsExpenseIn"] | components["schemas"]["UsdExpenseIn"]
+type RecurringPaymentBody = components["schemas"]["ArsPaymentIn"] | components["schemas"]["UsdPaymentIn"]
 type FxRate = components["schemas"]["FxRateOut"]
 type FxSource = components["schemas"]["FxSource"]
 
@@ -33,6 +34,10 @@ const fxRatesQuery = (on: string) =>
 
 const createExpense = (space: Space, body: ExpenseBody) => apiPost<Expense>("expenses", body, space)
 
+// Crea el gasto y da por pagado ese vencimiento
+const payRecurringExpense = (id: string, body: RecurringPaymentBody) =>
+  apiPost<Expense>(`recurring-expenses/${id}/payments`, body, PERSONAL)
+
 const updateExpense = (space: Space, id: string, body: ExpenseBody) => apiPatch<Expense>(`expenses/${id}`, body, space)
 
 const deleteExpense = (space: Space, id: string) => apiDelete(`expenses/${id}`, space)
@@ -48,6 +53,7 @@ export {
   expenseQuery,
   fxRatesQuery,
   moveExpense,
+  payRecurringExpense,
   updateExpense,
 }
-export type { Expense, ExpenseBody, ExpenseMonth, FxRate, FxSource, MonthExpense }
+export type { Expense, ExpenseBody, ExpenseMonth, FxRate, FxSource, MonthExpense, RecurringPaymentBody }

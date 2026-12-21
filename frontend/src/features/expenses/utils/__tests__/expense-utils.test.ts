@@ -18,6 +18,8 @@ const expense = (id: string, changes: Partial<MonthExpense> = {}): MonthExpense 
   category_id: "super",
   spent_on: "2026-12-07",
   note: "",
+  is_one_off: false,
+  is_recurring_payment: false,
   payment_method: null,
   installments: null,
   paid_by: null,

@@ -1,5 +1,5 @@
 // Atajos para cargar lo más común: abren el diálogo con el nombre y la categoría puestos.
-// Es variable lo que cambia en casi cada pago; lo que sube cada tanto es fijo
+// `variable` abre con el switch del monto prendido: es lo que cambia en casi cada pago, no lo que sube cada tanto
 const SUGGESTIONS = [
   { name: "Alquiler", category: "vivienda", kind: "fixed" },
   { name: "Expensas", category: "vivienda", kind: "variable" },
@@ -31,41 +31,40 @@ const SUGGESTIONS = [
 const EXPENSES = {
   title: "Gastos",
   count: (count: number) => (count === 1 ? "1 gasto" : `${count} gastos`),
-  none: "Todavía no cargaste gastos",
-  add: "Agregar gasto",
+  none: "Todavía no cargaste gastos recurrentes",
+  add: "Agregar gasto recurrente",
   suggestions: "Sugerencias",
   suggestionAria: (name: string) => `Agregar ${name}`,
-  variableAmount: "Variable",
+  variableAmount: "Monto variable",
   lastAmount: (amount: string) => `Último: ${amount}`,
   nextDue: (date: string) => `Próximo pago: ${date}`,
+  wasDue: (date: string) => `Venció el ${date}`,
   noPaymentMethod: "Sin medio de pago",
   autoDebit: "Se debita solo",
+  paid: "Ya lo pagué",
+  debited: "Sí, se debitó",
+  otherAmount: "Otro monto",
+  // Hay un botón igual por card: el nombre los distingue para quien no las ve
+  actionAria: (action: string, name: string) => `${action}: ${name}`,
   edit: (name: string) => `Editar ${name}`,
   loadFailed: "No pudimos cargar tus gastos.",
   retry: "Reintentar",
 }
 
-// Lo que cambia según la pestaña: Fijos o Variables
-const EXPENSE_KINDS = {
-  fixed: { add: "Agregar gasto fijo", none: "Todavía no cargaste gastos fijos", namePlaceholder: "Alquiler" },
-  variable: { add: "Agregar gasto variable", none: "Todavía no cargaste gastos variables", namePlaceholder: "Luz" },
-}
-
 const EXPENSE_NAME_MAX_LENGTH = 60
 
 const EXPENSE_FORM = {
-  newTitle: "Agregar gasto",
+  newTitle: "Agregar gasto recurrente",
   editTitle: "Editar gasto",
   name: "Nombre",
+  namePlaceholder: "Alquiler",
   nameRequired: "Escribí el nombre.",
   nameTooLong: `Usá hasta ${EXPENSE_NAME_MAX_LENGTH} caracteres.`,
   category: "Categoría",
   categoryPlaceholder: "Elegí una categoría",
   categoryRequired: "Elegí una categoría.",
-  amountKind: "Monto",
-  fixed: "Fijo",
-  variable: "Variable",
-  amount: "Importe",
+  amount: "Monto",
+  variableAmount: "El monto cambia en cada pago",
   lastAmount: "Último monto (opcional)",
   amountInvalid: "Escribí un importe mayor que 0, por ejemplo 420.000 o 1.500,50.",
   currency: "Moneda",
@@ -78,6 +77,7 @@ const EXPENSE_FORM = {
   addPaymentMethod: "Agregar medio",
   addPaymentMethodTitle: "Agregar medio de pago",
   autoDebit: "Se debita solo",
+  alreadyPaid: "Ya lo pagué",
   submitNew: "Agregar",
   submitEdit: "Guardar cambios",
   cancel: "Cancelar",
@@ -86,6 +86,19 @@ const EXPENSE_FORM = {
   loadFailed: "No pudimos cargar los datos del gasto.",
   failed: "No pudimos guardar el gasto. Revisá los datos y probá de nuevo.",
   unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
+}
+
+const DUE_STATUS = {
+  overdue: "Vencido",
+  today: "Vence hoy",
+  debited: "¿Se debitó?",
+  soon: (days: number) => (days === 1 ? "Mañana" : `En ${days} días`),
+}
+
+const AMOUNT_HISTORY = {
+  title: "Historial de montos",
+  showAll: "Ver todos",
+  loadFailed: "No pudimos cargar el historial de montos.",
 }
 
 const DELETE_EXPENSE = {
@@ -99,9 +112,10 @@ const DELETE_EXPENSE = {
 }
 
 export {
+  AMOUNT_HISTORY,
+  DUE_STATUS,
   DELETE_EXPENSE,
   EXPENSE_FORM,
-  EXPENSE_KINDS,
   EXPENSE_NAME_MAX_LENGTH,
   EXPENSES,
   SUGGESTIONS,

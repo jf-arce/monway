@@ -3,16 +3,14 @@ import { Link } from "react-router"
 import { AddCard } from "@/components/add-card"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { AmountKind, RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
-import { ExpenseCard } from "@/features/recurring-expenses/components/expense-card"
-import { EXPENSE_KINDS, EXPENSES, SUGGESTIONS } from "@/features/recurring-expenses/constants"
+import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
+import { type CardPayment, ExpenseCard } from "@/features/recurring-expenses/components/expense-card"
+import { EXPENSES, SUGGESTIONS } from "@/features/recurring-expenses/constants"
 import { normalizeText } from "@/lib/normalize-text"
 import { scrollSideways } from "@/lib/scroll-sideways"
 
 type ExpenseBoardProps = {
   expenses: RecurringExpense[] | undefined
-  // Sin tipo muestra los dos, como en Primeros pasos
-  kind?: AmountKind
   isPending: boolean
   isError: boolean
   onRetry: () => void
@@ -22,11 +20,12 @@ type ExpenseBoardProps = {
   newPath: string
   suggestionPath: (suggestion: string) => string
   editPath: (expense: RecurringExpense) => string
+  // Sin esto las cards no se pueden marcar como pagadas
+  paymentOf?: (expense: RecurringExpense) => CardPayment
 }
 
 function ExpenseBoard({
   expenses,
-  kind,
   isPending,
   isError,
   onRetry,
@@ -35,6 +34,7 @@ function ExpenseBoard({
   newPath,
   suggestionPath,
   editPath,
+  paymentOf,
 }: ExpenseBoardProps) {
   if (isPending) return <Skeleton className="h-64 rounded-xl" aria-busy />
 
@@ -50,19 +50,17 @@ function ExpenseBoard({
   }
 
   const taken = new Set(expenses.map((expense) => normalizeText(expense.name)))
-  const suggestions = SUGGESTIONS.filter(
-    (suggestion) => (!kind || suggestion.kind === kind) && !taken.has(normalizeText(suggestion.name)),
-  )
-  const shown = kind ? expenses.filter((expense) => expense.amount_kind === kind) : expenses
-  const text = kind ? EXPENSE_KINDS[kind] : EXPENSES
+  const suggestions = SUGGESTIONS.filter((suggestion) => !taken.has(normalizeText(suggestion.name)))
+
+  // Lo que vence antes va primero, así lo vencido queda a la vista
+  const sorted = expenses.toSorted((a, b) => a.next_due_on.localeCompare(b.next_due_on))
 
   return (
     <div className="@container flex flex-col gap-4">
       <p className="text-sm text-muted-foreground tabular-nums">
-        {shown.length === 0 ? text.none : EXPENSES.count(shown.length)}
+        {expenses.length === 0 ? EXPENSES.none : EXPENSES.count(expenses.length)}
       </p>
       {suggestions.length > 0 && (
-        // La barra ocupa su lugar aunque no haga falta: así la grilla queda a la misma altura en las dos pestañas
         <section
           ref={scrollSideways}
           aria-label={EXPENSES.suggestions}
@@ -86,13 +84,14 @@ function ExpenseBoard({
       )}
       <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
         <li>
-          <AddCard to={newPath} label={text.add} className="h-full" />
+          <AddCard to={newPath} label={EXPENSES.add} className="h-full" />
         </li>
-        {shown.map((expense) => (
+        {sorted.map((expense) => (
           <ExpenseCard
             key={expense.id}
             expense={expense}
             to={editPath(expense)}
+            payment={paymentOf?.(expense)}
             categoryIcon={categoryIcons.get(expense.category_id)}
             paymentMethodName={expense.payment_method_id ? paymentMethodNames.get(expense.payment_method_id) : undefined}
           />

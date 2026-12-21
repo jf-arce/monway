@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowRightLeft, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Link, Navigate } from "react-router"
@@ -15,6 +15,7 @@ import { MovePanel } from "@/features/expenses/components/move-panel"
 import { DELETE_EXPENSE, EXPENSE_DETAIL, EXPENSE_FORM, MOVE_EXPENSE } from "@/features/expenses/constants"
 import { useExpenseActions } from "@/features/expenses/hooks/use-expense-actions"
 import { householdsQuery } from "@/features/households/api/households"
+import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 import { useSpace } from "@/hooks/use-space"
 import { ApiError } from "@/lib/api-client"
@@ -27,6 +28,7 @@ function DailyExpenseOverlay() {
   const expense = useQuery(expenseQuery(space, expenseId))
   const categories = useQuery(categoriesQuery)
   const households = useQuery({ ...householdsQuery, enabled: space.kind === "personal" })
+  const queryClient = useQueryClient()
   const { remove, move } = useExpenseActions(space)
   const [confirming, setConfirming] = useState(false)
   const [moving, setMoving] = useState(false)
@@ -75,11 +77,17 @@ function DailyExpenseOverlay() {
         open={confirming}
         onOpenChange={setConfirming}
         title={DELETE_EXPENSE.title}
-        description={DELETE_EXPENSE.description(data.note || (categoryName ?? ""), formatAmount(data.amount_cents, data.currency))}
+        description={[
+          DELETE_EXPENSE.description(data.note || (categoryName ?? ""), formatAmount(data.amount_cents, data.currency)),
+          data.is_recurring_payment && DELETE_EXPENSE.recurringPayment,
+        ]
+          .filter(Boolean)
+          .join(" ")}
         confirmLabel={DELETE_EXPENSE.confirm}
         cancelLabel={DELETE_EXPENSE.cancel}
         onConfirm={async () => {
           await remove.mutateAsync(data.id)
+          if (data.is_recurring_payment) await queryClient.invalidateQueries({ queryKey: recurringExpensesQuery.queryKey })
           toast.success(DELETE_EXPENSE.deleted)
           overlay.close()
         }}

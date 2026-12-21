@@ -286,6 +286,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/personal/recurring-expenses/{expense_id}/amounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Amounts */
+        get: operations["personal_apps_recurring_expenses_api_list_amounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/personal/recurring-expenses/{expense_id}": {
         parameters: {
             query?: never;
@@ -302,6 +319,23 @@ export interface paths {
         head?: never;
         /** Update Recurring Expense */
         patch: operations["personal_apps_recurring_expenses_api_update_recurring_expense"];
+        trace?: never;
+    };
+    "/api/personal/recurring-expenses/{expense_id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Recurring Expense */
+        post: operations["personal_apps_expenses_payments_api_pay_recurring_expense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/personal/income-sources": {
@@ -683,6 +717,10 @@ export interface components {
             /** Installments */
             installments: number | null;
             paid_by: components["schemas"]["PayerOut"] | null;
+            /** Is One Off */
+            is_one_off: boolean;
+            /** Is Recurring Payment */
+            is_recurring_payment: boolean;
             /** Is Mine */
             is_mine: boolean;
             /** Can Edit */
@@ -749,6 +787,10 @@ export interface components {
             /** Installments */
             installments: number | null;
             paid_by: components["schemas"]["PayerOut"] | null;
+            /** Is One Off */
+            is_one_off: boolean;
+            /** Is Recurring Payment */
+            is_recurring_payment: boolean;
             /** Is Mine */
             is_mine: boolean;
             /** Can Edit */
@@ -782,6 +824,11 @@ export interface components {
             /** Paid By Id */
             paid_by_id?: string | null;
             /**
+             * Is One Off
+             * @default false
+             */
+            is_one_off: boolean;
+            /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
@@ -814,6 +861,11 @@ export interface components {
             installments?: number | null;
             /** Paid By Id */
             paid_by_id?: string | null;
+            /**
+             * Is One Off
+             * @default false
+             */
+            is_one_off: boolean;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1049,6 +1101,111 @@ export interface components {
             amount_kind: "variable";
             /** Amount Cents */
             amount_cents?: number | null;
+        };
+        /** AmountOut */
+        AmountOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Recorded On
+             * Format: date
+             */
+            recorded_on: string;
+            /** Amount Cents */
+            amount_cents: number;
+            currency: components["schemas"]["Currency"];
+        };
+        /** ArsPaymentIn */
+        ArsPaymentIn: {
+            /** Client Id */
+            client_id?: string | null;
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Spent On
+             * Format: date
+             */
+            spent_on: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Payment Method Id */
+            payment_method_id?: string | null;
+            /** Installments */
+            installments?: number | null;
+            /** Paid By Id */
+            paid_by_id?: string | null;
+            /**
+             * Is One Off
+             * @default false
+             */
+            is_one_off: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            currency: "ARS";
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
+        };
+        /** UsdPaymentIn */
+        UsdPaymentIn: {
+            /** Client Id */
+            client_id?: string | null;
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Category Id
+             * Format: uuid
+             */
+            category_id: string;
+            /**
+             * Spent On
+             * Format: date
+             */
+            spent_on: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Payment Method Id */
+            payment_method_id?: string | null;
+            /** Installments */
+            installments?: number | null;
+            /** Paid By Id */
+            paid_by_id?: string | null;
+            /**
+             * Is One Off
+             * @default false
+             */
+            is_one_off: boolean;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            currency: "USD";
+            /** Fx Rate */
+            fx_rate: number | string;
+            fx_source: components["schemas"]["FxSource"];
+            /**
+             * Due On
+             * Format: date
+             */
+            due_on: string;
         };
         /**
          * IncomeAmountKind
@@ -1834,6 +1991,28 @@ export interface operations {
             };
         };
     };
+    personal_apps_recurring_expenses_api_list_amounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmountOut"][];
+                };
+            };
+        };
+    };
     personal_apps_recurring_expenses_api_delete_recurring_expense: {
         parameters: {
             query?: never;
@@ -1876,6 +2055,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurringExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_expenses_payments_api_pay_recurring_expense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArsPaymentIn"] | components["schemas"]["UsdPaymentIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOut"];
                 };
             };
         };

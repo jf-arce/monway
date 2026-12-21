@@ -38,6 +38,8 @@ function ExpenseDetail({ expense, categoryName }: { expense: Expense; categoryNa
       )}
       {expense.paid_by && <Row label={EXPENSE_DETAIL.paidBy}>{expense.paid_by.name}</Row>}
       {expense.note !== "" && <Row label={EXPENSE_DETAIL.note}>{expense.note}</Row>}
+      {expense.is_recurring_payment && <Row label={EXPENSE_DETAIL.recurring}>{EXPENSE_DETAIL.yes}</Row>}
+      {expense.is_one_off && <Row label={EXPENSE_DETAIL.oneOff}>{EXPENSE_DETAIL.yes}</Row>}
     </dl>
   )
 }

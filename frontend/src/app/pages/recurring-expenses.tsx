@@ -1,15 +1,14 @@
 import { Outlet } from "react-router"
 import { ExpensesContent } from "@/app/pages/expenses-content"
-import { recurringExpensesPath } from "@/config/paths"
-import type { AmountKind } from "@/features/recurring-expenses/api/recurring-expenses"
+import { RECURRING_EXPENSES_PATH } from "@/config/paths"
 
-function ExpensesPage({ kind }: { kind: AmountKind }) {
+function RecurringExpensesPage() {
   return (
     <>
-      <ExpensesContent kind={kind} base={recurringExpensesPath(kind)} />
+      <ExpensesContent base={RECURRING_EXPENSES_PATH} canPay />
       <Outlet />
     </>
   )
 }
 
-export { ExpensesPage }
+export { RecurringExpensesPage }

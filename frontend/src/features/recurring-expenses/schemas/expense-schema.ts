@@ -16,10 +16,12 @@ const expenseSchema = z
     // Vacío si no tiene medio
     payment_method_id: z.string(),
     is_auto_debit: z.boolean(),
+    // Solo en el alta, si el próximo pago es hoy
+    already_paid: z.boolean(),
   })
   .superRefine((values, context) => {
-    // En un variable es el último monto y puede quedar vacío
-    if (values.amount_kind === "variable" && values.amount.trim() === "") return
+    // En un variable es el último monto y puede quedar vacío, salvo que ya lo haya pagado
+    if (values.amount_kind === "variable" && !values.already_paid && values.amount.trim() === "") return
     const cents = parseAmount(values.amount)
     if (cents === null || cents <= 0) {
       context.addIssue({ code: "custom", path: ["amount"], message: EXPENSE_FORM.amountInvalid })

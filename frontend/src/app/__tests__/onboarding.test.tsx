@@ -175,11 +175,11 @@ test("el paso 2 muestra el tablero bajo Primeros pasos y pide al menos un gasto"
 
   expect(await screen.findByRole("heading", { name: "Tus gastos" })).toBeInTheDocument()
   expect(screen.getByText(/Empezá por los que se repiten/)).toBeInTheDocument()
-  expect(await screen.findByRole("link", { name: "Agregar gasto" })).toHaveAttribute("href", "/onboarding/expenses/new")
+  expect(await screen.findByRole("link", { name: "Agregar gasto recurrente" })).toHaveAttribute("href", "/onboarding/expenses/new")
   expect(screen.getByRole("button", { name: "Continuar" })).toBeDisabled()
 
   await user.click(screen.getByRole("link", { name: "Agregar Alquiler" }))
-  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto" })
+  const dialog = await screen.findByRole("dialog", { name: "Agregar gasto recurrente" })
   expect(within(dialog).getByLabelText("Nombre")).toHaveValue("Alquiler")
 
   await user.click(within(dialog).getByRole("button", { name: "Cancelar" }))

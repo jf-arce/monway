@@ -13,6 +13,7 @@ function toBody(values: ExpenseValues): ExpenseBody {
     installments: installments > 1 ? installments : null,
     paid_by_id: values.paid_by_id || null,
     note: values.note,
+    is_one_off: values.is_one_off,
   }
   if (values.currency === "ARS") return { ...common, currency: "ARS" }
   return { ...common, currency: "USD", fx_rate: (parseAmount(values.fx_rate) ?? 0) / 100, fx_source: values.fx_source }

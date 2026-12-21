@@ -9,9 +9,10 @@ import { MoneyInput } from "@/components/money-input"
 import { OverlayFooter } from "@/components/overlay"
 import { type MethodOption, PaymentMethodSelect, type RenderAddMethod } from "@/components/payment-method-select"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
+import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
 import { fxRatesQuery } from "@/features/expenses/api/expenses"
 import {
   CREDIT_CARD,
@@ -42,6 +43,10 @@ type ExpenseFormProps = {
   // El medio es de esta persona: si pagó otra, el gasto va sin medio
   methodPayerId?: string
   initialValues?: Partial<ExpenseValues>
+  // El pago de un gasto que se repite ya sabe su categoría y su nota, y siempre es habitual
+  isRecurringPayment?: boolean
+  // Editar un pago así deja cambiar todo menos eso
+  canBeOneOff?: boolean
   submitLabel?: string
   onSubmit: (values: ExpenseValues) => Promise<void>
   onCancel: () => void
@@ -49,6 +54,7 @@ type ExpenseFormProps = {
 
 function submitError(error: unknown) {
   if (error instanceof ApiError && error.status === 422) return EXPENSE_FORM.failed
+  if (error instanceof ApiError && error.status === 409) return EXPENSE_FORM.alreadyPaid
   if (error instanceof ApiError && error.status === 403) return EXPENSE_FORM.forbidden
   return EXPENSE_FORM.unexpected
 }
@@ -60,6 +66,8 @@ function ExpenseForm({
   payers,
   methodPayerId = "",
   initialValues,
+  isRecurringPayment = false,
+  canBeOneOff = !isRecurringPayment,
   submitLabel = EXPENSE_FORM.submitNew,
   onSubmit,
   onCancel,
@@ -84,13 +92,15 @@ function ExpenseForm({
       installments: ONE_PAYMENT,
       paid_by_id: "",
       note: "",
+      is_one_off: false,
       ...initialValues,
     },
   })
-  const [amount, currency, fxRate, fxSource, categoryId, spentOn, methodId, installments, paidById] = useWatch({
+  const [amount, currency, fxRate, fxSource, categoryId, spentOn, methodId, installments, paidById, isOneOff] = useWatch({
     control,
     name: [
       "amount", "currency", "fx_rate", "fx_source", "category_id", "spent_on", "payment_method_id", "installments", "paid_by_id",
+      "is_one_off",
     ],
   })
   // La cotización sale sugerida hasta que la persona la escribe; la de un gasto ya guardado se respeta
@@ -203,18 +213,20 @@ function ExpenseForm({
           </Field>
         )}
 
-        <Field>
-          <FieldLabel htmlFor="daily-category">{EXPENSE_FORM.category}</FieldLabel>
-          <CategoryPicker
-            id="daily-category"
-            categories={categories}
-            value={categoryId}
-            onChange={(next) => setValue("category_id", next, { shouldValidate: true })}
-            invalid={!!errors.category_id}
-            describedBy={errors.category_id ? "daily-category-error" : undefined}
-          />
-          <FieldError id="daily-category-error" errors={[errors.category_id]} />
-        </Field>
+        {!isRecurringPayment && (
+          <Field>
+            <FieldLabel htmlFor="daily-category">{EXPENSE_FORM.category}</FieldLabel>
+            <CategoryPicker
+              id="daily-category"
+              categories={categories}
+              value={categoryId}
+              onChange={(next) => setValue("category_id", next, { shouldValidate: true })}
+              invalid={!!errors.category_id}
+              describedBy={errors.category_id ? "daily-category-error" : undefined}
+            />
+            <FieldError id="daily-category-error" errors={[errors.category_id]} />
+          </Field>
+        )}
 
         {payers && (
           <Field>
@@ -258,7 +270,7 @@ function ExpenseForm({
           </Field>
         )}
 
-        {method?.kind === CREDIT_CARD && (
+        {method?.kind === CREDIT_CARD && !isRecurringPayment && (
           <Field>
             <FieldLabel htmlFor="daily-installments">{EXPENSE_FORM.installments}</FieldLabel>
             <Input
@@ -296,18 +308,35 @@ function ExpenseForm({
           />
         </Field>
 
-        <Field>
-          <FieldLabel htmlFor="daily-note">{EXPENSE_FORM.note}</FieldLabel>
-          <Input
-            id="daily-note"
-            autoComplete="off"
-            maxLength={EXPENSE_NOTE_MAX_LENGTH}
-            placeholder={EXPENSE_FORM.notePlaceholder}
-            {...describe("note", "daily-note")}
-            {...register("note")}
-          />
-          <FieldError id="daily-note-error" errors={[errors.note]} />
-        </Field>
+        {!isRecurringPayment && (
+          <Field>
+            <FieldLabel htmlFor="daily-note">{EXPENSE_FORM.note}</FieldLabel>
+            <Input
+              id="daily-note"
+              autoComplete="off"
+              maxLength={EXPENSE_NOTE_MAX_LENGTH}
+              placeholder={EXPENSE_FORM.notePlaceholder}
+              {...describe("note", "daily-note")}
+              {...register("note")}
+            />
+            <FieldError id="daily-note-error" errors={[errors.note]} />
+          </Field>
+        )}
+
+        {canBeOneOff && (
+          <Field orientation="horizontal">
+            <Switch
+              id="daily-one-off"
+              checked={isOneOff}
+              onCheckedChange={(next) => setValue("is_one_off", next)}
+              aria-describedby="daily-one-off-help"
+            />
+            <FieldContent>
+              <FieldLabel htmlFor="daily-one-off">{EXPENSE_FORM.oneOff}</FieldLabel>
+              <FieldDescription id="daily-one-off-help">{EXPENSE_FORM.oneOffHelp}</FieldDescription>
+            </FieldContent>
+          </Field>
+        )}
 
         <FieldError errors={[errors.root]} />
         <OverlayFooter>

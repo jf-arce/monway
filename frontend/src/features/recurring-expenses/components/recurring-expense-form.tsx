@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod"
+import { format } from "date-fns"
 import { type ReactNode, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { CategoryIcon } from "@/components/category-icon"
@@ -12,8 +13,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { EXPENSE_FORM, EXPENSE_KINDS, EXPENSE_NAME_MAX_LENGTH } from "@/features/recurring-expenses/constants"
+import { EXPENSE_FORM, EXPENSE_NAME_MAX_LENGTH } from "@/features/recurring-expenses/constants"
 import { expenseSchema, type ExpenseValues } from "@/features/recurring-expenses/schemas/expense-schema"
 import { ApiError } from "@/lib/api-client"
 import { FREQUENCIES, FREQUENCY_LABELS } from "@/lib/frequency"
@@ -28,6 +28,7 @@ const EMPTY_VALUES: ExpenseValues = {
   starts_on: "",
   payment_method_id: "",
   is_auto_debit: false,
+  already_paid: false,
 }
 
 type CategoryOption = { id: string; name: string; icon: string }
@@ -41,14 +42,18 @@ type RecurringExpenseFormProps = {
   onCancel: () => void
   initialValues?: Partial<ExpenseValues>
   submitLabel?: string
-  // El alta desde una pestaña ya sabe el tipo y no lo pregunta
-  askKind?: boolean
+  // Solo en el alta: si el próximo pago es hoy, permite darlo por hecho
+  canMarkPaid?: boolean
+  // Solo en la edición
+  history?: ReactNode
   extraAction?: ReactNode
 }
 
 const FREQUENCY_ITEMS = FREQUENCIES.map((value) => ({ value, label: FREQUENCY_LABELS[value] }))
 
 const CASH = "cash"
+
+const isToday = (day: string) => day === format(new Date(), "yyyy-MM-dd")
 
 function RecurringExpenseForm({
   categories,
@@ -58,7 +63,8 @@ function RecurringExpenseForm({
   onCancel,
   initialValues,
   submitLabel = EXPENSE_FORM.submitNew,
-  askKind = true,
+  canMarkPaid = false,
+  history,
   extraAction,
 }: RecurringExpenseFormProps) {
   const {
@@ -69,9 +75,9 @@ function RecurringExpenseForm({
     control,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(expenseSchema), defaultValues: { ...EMPTY_VALUES, ...initialValues } })
-  const [amountKind, amount, currency, frequency, startsOn, categoryId, methodId, autoDebit] = useWatch({
+  const [amountKind, amount, currency, frequency, startsOn, categoryId, methodId, autoDebit, alreadyPaid] = useWatch({
     control,
-    name: ["amount_kind", "amount", "currency", "frequency", "starts_on", "category_id", "payment_method_id", "is_auto_debit"],
+    name: ["amount_kind", "amount", "currency", "frequency", "starts_on", "category_id", "payment_method_id", "is_auto_debit", "already_paid"],
   })
   const [adding, setAdding] = useState(false)
   const method = methods.find((candidate) => candidate.id === methodId)
@@ -98,7 +104,7 @@ function RecurringExpenseForm({
             id="expense-name"
             autoComplete="off"
             maxLength={EXPENSE_NAME_MAX_LENGTH}
-            placeholder={EXPENSE_KINDS[amountKind].namePlaceholder}
+            placeholder={EXPENSE_FORM.namePlaceholder}
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? "expense-name-error" : undefined}
             {...register("name")}
@@ -134,28 +140,11 @@ function RecurringExpenseForm({
           <FieldError id="expense-category-error" errors={[errors.category_id]} />
         </Field>
 
-        {askKind && (
-          <Field>
-            <FieldLabel id="expense-amount-kind">{EXPENSE_FORM.amountKind}</FieldLabel>
-            <Tabs
-              value={amountKind}
-              onValueChange={(next) => {
-                if (next === "fixed" || next === "variable") setValue("amount_kind", next, { shouldValidate: !!errors.amount })
-              }}
-            >
-              <TabsList aria-labelledby="expense-amount-kind" className="w-full">
-                <TabsTrigger value="fixed">{EXPENSE_FORM.fixed}</TabsTrigger>
-                <TabsTrigger value="variable">{EXPENSE_FORM.variable}</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </Field>
-        )}
-
         <div className="grid grid-cols-[1fr_auto] items-start gap-3">
           <Field>
             <FieldLabel htmlFor="expense-amount">
-                {amountKind === "fixed" ? EXPENSE_FORM.amount : EXPENSE_FORM.lastAmount}
-              </FieldLabel>
+              {amountKind === "fixed" || alreadyPaid ? EXPENSE_FORM.amount : EXPENSE_FORM.lastAmount}
+            </FieldLabel>
             <MoneyInput
               id="expense-amount"
               currency={currency}
@@ -171,6 +160,17 @@ function RecurringExpenseForm({
             <CurrencySelect id="expense-currency" value={currency} onChange={(next) => setValue("currency", next)} />
           </Field>
         </div>
+
+        <Field orientation="horizontal">
+          <Switch
+            id="expense-variable-amount"
+            checked={amountKind === "variable"}
+            onCheckedChange={(next) =>
+              setValue("amount_kind", next ? "variable" : "fixed", { shouldValidate: !!errors.amount })
+            }
+          />
+          <FieldLabel htmlFor="expense-variable-amount">{EXPENSE_FORM.variableAmount}</FieldLabel>
+        </Field>
 
         <Field>
           <FieldLabel htmlFor="expense-frequency">{EXPENSE_FORM.frequency}</FieldLabel>
@@ -201,12 +201,26 @@ function RecurringExpenseForm({
             id="expense-starts-on"
             value={startsOn}
             placeholder={EXPENSE_FORM.startsOnPlaceholder}
-            onChange={(next) => setValue("starts_on", next, { shouldValidate: true })}
+            onChange={(next) => {
+              setValue("starts_on", next, { shouldValidate: true })
+              if (!isToday(next)) setValue("already_paid", false)
+            }}
             invalid={!!errors.starts_on}
             describedBy={errors.starts_on ? "expense-starts-on-error" : undefined}
           />
           <FieldError id="expense-starts-on-error" errors={[errors.starts_on]} />
         </Field>
+
+        {canMarkPaid && isToday(startsOn) && (
+          <Field orientation="horizontal">
+            <Switch
+              id="expense-already-paid"
+              checked={alreadyPaid}
+              onCheckedChange={(next) => setValue("already_paid", next, { shouldValidate: !!errors.amount })}
+            />
+            <FieldLabel htmlFor="expense-already-paid">{EXPENSE_FORM.alreadyPaid}</FieldLabel>
+          </Field>
+        )}
 
         <Field>
           <FieldLabel htmlFor="expense-method">{EXPENSE_FORM.paymentMethod}</FieldLabel>
@@ -235,6 +249,8 @@ function RecurringExpenseForm({
             <FieldLabel htmlFor="expense-auto-debit">{EXPENSE_FORM.autoDebit}</FieldLabel>
           </Field>
         )}
+
+        {history}
 
         <FieldError errors={[errors.root]} />
         <OverlayFooter>
