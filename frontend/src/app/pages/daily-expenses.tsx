@@ -1,16 +1,15 @@
 import { useQuery } from "@tanstack/react-query"
-import { Outlet } from "react-router"
-import { ExpenseViews } from "@/app/pages/expense-views"
-import { PageHeader } from "@/components/page-header"
-import { dailyExpensesPath } from "@/config/paths"
+import { Outlet, useLocation } from "react-router"
+import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
+import { AddCard } from "@/components/add-card"
+import { dailyExpensesPath, withNew } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { ExpenseList } from "@/features/expenses/components/expense-list"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
 import { MonthTotals } from "@/features/expenses/components/month-totals"
-import { DAILY } from "@/features/expenses/constants"
+import { DAILY, EXPENSE_FORM } from "@/features/expenses/constants"
 import { isoMonth } from "@/features/expenses/utils/months"
-import { EXPENSES } from "@/features/recurring-expenses/constants"
 import { useSpace } from "@/hooks/use-space"
 
 function MonthContent() {
@@ -45,15 +44,20 @@ function MonthContent() {
 
 function DailyExpensesPage() {
   const space = useSpace()
+  const { pathname, search } = useLocation()
+  const canAddExpense = useCanAddExpense()
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <PageHeader className="mb-2" title={EXPENSES.title} />
-      {/* Los gastos que se repiten todavía son solo de Personal: en un hogar no hay entre qué elegir */}
-      {space.kind === "personal" && <ExpenseViews current="daily" />}
+    <>
+      {canAddExpense && (
+        <AddCard
+          to={{ pathname, search: withNew(search, "daily") }}
+          label={space.kind === "personal" ? EXPENSE_FORM.newDailyTitle : EXPENSE_FORM.newTitle}
+        />
+      )}
       <MonthContent />
       <Outlet />
-    </div>
+    </>
   )
 }
 

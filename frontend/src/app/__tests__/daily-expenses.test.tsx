@@ -320,10 +320,31 @@ test("en un hogar se elige quién pagó, y si fue otra persona el gasto va sin m
   })
 })
 
+test.each([
+  ["/personal/expenses", "Cargá los pagos que se repiten con un monto estable."],
+  ["/personal/expenses/variable", "Cargá los pagos que se repiten y cambian según el consumo."],
+  ["/personal/expenses/daily", "Cargá los gastos del día a día, los que no se repiten u ocasionales."],
+  [`${CASA}/expenses`, "Cargá los gastos del día a día, los que no se repiten u ocasionales."],
+])("%s explica qué se carga ahí", async (path, hint) => {
+  setup({ path, households: MEMBER })
+
+  expect(await screen.findByText(hint)).toBeInTheDocument()
+})
+
+test("Diarios tiene su botón, que abre el alta sin preguntar el tipo", async () => {
+  const { user } = setup()
+
+  await user.click(await screen.findByRole("link", { name: "Cargar gasto diario" }))
+
+  expect(await screen.findByRole("dialog", { name: "Cargar gasto diario" })).toBeInTheDocument()
+  expect(screen.queryByRole("dialog", { name: "¿Qué gasto querés cargar?" })).not.toBeInTheDocument()
+})
+
 test("con solo lectura, la URL de cargar gasto no abre nada", async () => {
   setup({ path: `${CASA}/expenses?new=expense`, households: [{ id: "casa", name: "Casa", role: "viewer" }] })
 
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole("link", { name: "Cargar gasto" })).not.toBeInTheDocument())
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
 })
 
@@ -345,10 +366,13 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
 test("las pestañas llevan de Fijos a Diarios", async () => {
   const { user, router } = setup({ path: "/personal/expenses" })
 
-  await user.click(await screen.findByRole("tab", { name: "Diarios" }))
+  const tabs = await screen.findByRole("tablist", { name: "Vista de gastos" })
+  await user.click(screen.getByRole("tab", { name: "Diarios" }))
 
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
   expect(router.state.location.pathname).toBe("/personal/expenses/daily")
+  // Las pestañas no se vuelven a montar: si lo hicieran, el indicador aparecería sin deslizarse
+  expect(screen.getByRole("tablist", { name: "Vista de gastos" })).toBe(tabs)
 })
 
 test("Movimientos busca, filtra y limpia", async () => {
