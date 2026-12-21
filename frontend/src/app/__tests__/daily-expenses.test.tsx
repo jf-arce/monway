@@ -153,7 +153,8 @@ test("carga un gasto sobre la pantalla en la que estaba y lo deshace desde el av
   const { user, calls, router } = setup({ path: "/personal/home" })
 
   await user.click(await screen.findByRole("link", { name: "Cargar gasto" }))
-  const dialog = await screen.findByRole("dialog", { name: "Cargar gasto" })
+  await user.click(await screen.findByRole("link", { name: /^Diario/ }))
+  const dialog = await screen.findByRole("dialog", { name: "Cargar gasto diario" })
   await user.type(within(dialog).getByLabelText("Monto"), "12500")
   await choose(user, "Categoría", "Supermercado")
   await user.click(within(dialog).getByRole("button", { name: "Guardar gasto" }))
@@ -174,7 +175,7 @@ test("carga un gasto sobre la pantalla en la que estaba y lo deshace desde el av
 })
 
 test("sin monto ni categoría no guarda y marca los dos", async () => {
-  const { user, calls } = setup({ path: "/personal/home?new=expense" })
+  const { user, calls } = setup({ path: "/personal/home?new=daily" })
 
   await user.click(await screen.findByRole("button", { name: "Guardar gasto" }))
 
@@ -186,7 +187,7 @@ test("sin monto ni categoría no guarda y marca los dos", async () => {
 test("si guardar falla, el diálogo queda abierto y reintentar manda el mismo identificador", async () => {
   let fails = true
   const { user, calls } = setup({
-    path: "/personal/home?new=expense",
+    path: "/personal/home?new=daily",
     respond: () => (fails ? new Response("{}", { status: 500 }) : undefined),
   })
   await user.type(await screen.findByLabelText("Monto"), "100")
@@ -203,7 +204,7 @@ test("si guardar falla, el diálogo queda abierto y reintentar manda el mismo id
 })
 
 test("las cuotas aparecen solo con tarjeta de crédito", async () => {
-  const { user, calls } = setup({ path: "/personal/home?new=expense" })
+  const { user, calls } = setup({ path: "/personal/home?new=daily" })
   await user.type(await screen.findByLabelText("Monto"), "540000")
   await choose(user, "Categoría", "Salud")
   expect(screen.queryByLabelText("Cuotas")).not.toBeInTheDocument()
@@ -223,7 +224,7 @@ const RATES = [
 ]
 
 test("en dólares sugiere la cotización según el medio y se puede corregir", async () => {
-  const { user, calls } = setup({ path: "/personal/home?new=expense", rates: RATES })
+  const { user, calls } = setup({ path: "/personal/home?new=daily", rates: RATES })
   await user.type(await screen.findByLabelText("Monto"), "20")
   await choose(user, "Categoría", "Salud")
   await choose(user, "Moneda", "Dólares")
@@ -243,7 +244,7 @@ test("en dólares sugiere la cotización según el medio y se puede corregir", a
 })
 
 test("guarda la cotización sugerida con su fuente", async () => {
-  const first = setup({ path: "/personal/home?new=expense", rates: RATES })
+  const first = setup({ path: "/personal/home?new=daily", rates: RATES })
   await first.user.type(await screen.findByLabelText("Monto"), "20")
   await choose(first.user, "Categoría", "Salud")
   await choose(first.user, "Moneda", "Dólares")
@@ -253,7 +254,7 @@ test("guarda la cotización sugerida con su fuente", async () => {
 })
 
 test("sin cotización de ese día la pide a mano", async () => {
-  const { user, calls } = setup({ path: "/personal/home?new=expense" })
+  const { user, calls } = setup({ path: "/personal/home?new=daily" })
   await user.type(await screen.findByLabelText("Monto"), "20")
   await choose(user, "Categoría", "Salud")
   await choose(user, "Moneda", "Dólares")
@@ -266,6 +267,38 @@ test("sin cotización de ese día la pide a mano", async () => {
 })
 
 const MEMBER = [{ id: "casa", name: "Casa", role: "member" }]
+
+test("el + en Personal ofrece los tres tipos sobre la pantalla actual", async () => {
+  const { router } = setup({ path: "/personal/home?new=expense" })
+
+  const dialog = await screen.findByRole("dialog", { name: "¿Qué gasto querés cargar?" })
+  for (const [label, kind] of [["Fijo", "fixed"], ["Variable", "variable"], ["Diario", "daily"]]) {
+    expect(within(dialog).getByRole("link", { name: new RegExp(`^${label}`) })).toHaveAttribute("href", `/personal/home?new=${kind}`)
+  }
+  expect(router.state.location.pathname).toBe("/personal/home")
+})
+
+test.each([
+  ["Fijo", "Agregar gasto fijo"],
+  ["Variable", "Agregar gasto variable"],
+])("elegir %s abre su alta", async (label, title) => {
+  const { user, router } = setup({ path: "/personal/home?new=expense" })
+
+  await user.click(await screen.findByRole("link", { name: new RegExp(`^${label}`) }))
+  const dialog = await screen.findByRole("dialog", { name: title })
+  expect(within(dialog).queryByRole("tab")).not.toBeInTheDocument()
+
+  await user.click(within(dialog).getByRole("button", { name: "Cancelar" }))
+  await waitFor(() => expect(router.state.location.search).toBe(""))
+  expect(router.state.location.pathname).toBe("/personal/home")
+})
+
+test("en un hogar el + va directo al gasto del día", async () => {
+  setup({ path: `${CASA}/home?new=expense`, households: MEMBER })
+
+  expect(await screen.findByRole("dialog", { name: "Cargar gasto" })).toBeInTheDocument()
+  expect(screen.queryByRole("dialog", { name: "¿Qué gasto querés cargar?" })).not.toBeInTheDocument()
+})
 
 test("en un hogar se elige quién pagó, y si fue otra persona el gasto va sin medio", async () => {
   const { user, calls } = setup({ path: `${CASA}/home?new=expense`, households: MEMBER })

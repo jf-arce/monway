@@ -32,7 +32,8 @@ const PERSONAL_HOME = spacePath(PERSONAL, "home")
 // Crear un hogar y cargar un gasto se abren sobre la pantalla actual, así que van como parámetro y no como ruta
 const NEW_PARAM = "new"
 
-type NewDialog = "household" | "expense"
+// `expense` es el +: en Personal pregunta el tipo y los otros tres abren su alta
+type NewDialog = "household" | "expense" | "fixed" | "variable" | "daily"
 
 const isNew = (search: string, dialog: NewDialog) => new URLSearchParams(search).get(NEW_PARAM) === dialog
 

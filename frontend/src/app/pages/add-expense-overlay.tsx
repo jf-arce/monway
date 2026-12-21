@@ -19,7 +19,7 @@ import { useSpace } from "@/hooks/use-space"
 // `randomUUID` no existe si se entra por http desde otro equipo, por ejemplo al probar en el celular
 const newClientId = () => ("randomUUID" in crypto ? crypto.randomUUID() : undefined)
 
-// Se abre con `?new=expense` sobre cualquier pantalla y carga en el espacio activo
+// Se abre sobre cualquier pantalla y carga en el espacio activo
 function AddExpenseOverlay() {
   const space = useSpace()
   const { pathname, search } = useLocation()
@@ -30,10 +30,12 @@ function AddExpenseOverlay() {
   // El mismo en cada intento: reintentar un guardado que sí había llegado no lo repite
   const [clientId] = useState(newClientId)
 
+  const title = space.kind === "personal" ? EXPENSE_FORM.newDailyTitle : EXPENSE_FORM.newTitle
+
   if (options.isError || spaceInfo.isError) {
     return (
       <ExpenseLoadError
-        title={EXPENSE_FORM.newTitle}
+        title={title}
         overlay={overlay}
         onRetry={() => void Promise.all([options.refetch(), spaceInfo.refetch()])}
       />
@@ -53,7 +55,7 @@ function AddExpenseOverlay() {
   }
 
   return (
-    <Overlay {...overlay.props} title={EXPENSE_FORM.newTitle}>
+    <Overlay {...overlay.props} title={title}>
       <ExpenseForm
         categories={options.categories}
         methods={toMethodOptions(options.methods)}
