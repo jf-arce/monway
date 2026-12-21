@@ -150,7 +150,7 @@ export interface paths {
         };
         /**
          * List Fx Rates
-         * @description La última cotización de cada fuente hasta ese día.
+         * @description La última cotización de cada fuente hasta ese día. Si falta, la busca en el momento.
          */
         get: operations["apps_fx_rates_api_list_fx_rates"];
         put?: never;
@@ -1047,6 +1047,8 @@ export interface components {
              * @enum {string}
              */
             amount_kind: "variable";
+            /** Amount Cents */
+            amount_cents?: number | null;
         };
         /**
          * IncomeAmountKind

@@ -123,6 +123,30 @@ def test_edits_and_deletes_an_expense(
     assert not RecurringExpense.objects.filter(id=expense.id).exists()
 
 
+def test_a_variable_expense_keeps_its_last_amount(logged: Client, payload: dict[str, object]) -> None:
+    created = post(logged, payload | {'amount_cents': 1850000})
+
+    assert created.status_code == 201
+    assert (created.json()['amount_kind'], created.json()['amount_cents']) == ('variable', 1850000)
+    assert post(logged, payload | {'amount_cents': None}).json()['amount_cents'] is None
+
+
+def test_switches_between_fixed_and_variable(
+    logged: Client, payload: dict[str, object], expense: RecurringExpense
+) -> None:
+    url = f'{URL}/{expense.id}'
+
+    for fields in (
+        {'amount_kind': 'variable', 'amount_cents': 1200},
+        {'amount_kind': 'fixed', 'amount_cents': 1500},
+        {'amount_kind': 'variable'},
+    ):
+        response = logged.patch(url, payload | fields, content_type='application/json')
+        assert response.status_code == 200
+        expense.refresh_from_db()
+        assert (expense.amount_kind, expense.amount_cents) == (fields['amount_kind'], fields.get('amount_cents'))
+
+
 def test_someone_elses_or_unknown_id_is_404(
     logged: Client, payload: dict[str, object], expense: RecurringExpense
 ) -> None:
@@ -149,7 +173,9 @@ def test_there_is_no_route_under_a_household(logged: Client, ana: User) -> None:
     {'amount_kind': 'fixed', 'amount_cents': -1},
     {'amount_kind': 'fixed', 'amount_cents': 1.5},
     {'amount_kind': 'fixed', 'amount_cents': 10**14 + 1},
-    {'amount_cents': 1200},
+    {'amount_cents': 0},
+    {'amount_cents': -1},
+    {'amount_cents': 1.5},
     {'extra_field': True},
     {'frequency': 'daily'},
     {'currency': 'EUR'},

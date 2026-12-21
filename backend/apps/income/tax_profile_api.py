@@ -98,8 +98,8 @@ def sync_fee_expense(profile: TaxProfile, payload: TaxProfileIn, user: User) -> 
             starts_on=anchor_for_day(profile.fee_due_day, timezone.localdate()),
         )
 
-    # El perfil manda sobre estos campos: si la persona los cambió desde Gastos, se restablecen
-    # (un importe con `variable` rompería la restricción de la base). El medio y el débito se respetan.
+    # El perfil manda sobre estos campos: si la persona los cambió desde Gastos, se restablecen.
+    # El medio y el débito se respetan.
     expense.amount_kind = AmountKind.FIXED
     expense.amount_cents = profile.fee_cents
     expense.currency = Currency.ARS

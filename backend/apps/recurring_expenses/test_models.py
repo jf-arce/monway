@@ -25,7 +25,8 @@ def category() -> Category:
 
 
 @pytest.mark.parametrize('fields', [
-    {'amount_kind': 'variable', 'amount_cents': 1200},
+    {'amount_kind': 'variable', 'amount_cents': 0},
+    {'amount_kind': 'variable', 'amount_cents': -1},
     {'amount_kind': 'fixed', 'amount_cents': None},
     {'amount_kind': 'fixed', 'amount_cents': 0},
     {'amount_kind': 'fixed', 'amount_cents': -1},

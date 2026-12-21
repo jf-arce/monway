@@ -32,6 +32,7 @@ class RecurringExpense(models.Model):
     name = models.CharField('nombre', max_length=NAME_MAX_LENGTH)
     category = models.ForeignKey('categories.Category', verbose_name='categoría', on_delete=models.PROTECT)
     amount_kind = models.CharField('tipo de importe', max_length=8, choices=AmountKind)
+    # En un variable es el último monto y puede faltar
     amount_cents = models.BigIntegerField('importe en centavos', null=True, blank=True)
     currency = models.CharField('moneda', max_length=3, choices=Currency, default=Currency.ARS)
     frequency = models.CharField('frecuencia', max_length=10, choices=Frequency)
@@ -50,7 +51,8 @@ class RecurringExpense(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(amount_kind='fixed', amount_cents__isnull=False, amount_cents__gt=0)
-                | models.Q(amount_kind='variable', amount_cents__isnull=True),
+                | models.Q(amount_kind='variable')
+                & (models.Q(amount_cents__isnull=True) | models.Q(amount_cents__gt=0)),
                 name='recurring_expense_amount_matches_kind',
             ),
             models.CheckConstraint(

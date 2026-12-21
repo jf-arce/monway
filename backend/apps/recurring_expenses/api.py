@@ -43,13 +43,17 @@ class Body(Schema):
     payment_method_id: UUID | None = None
 
 
+Cents = Annotated[int, Field(strict=True, gt=0, le=10**14)]
+
+
 class FixedIn(Body):
     amount_kind: Literal['fixed']
-    amount_cents: Annotated[int, Field(strict=True, gt=0, le=10**14)]
+    amount_cents: Cents
 
 
 class VariableIn(Body):
     amount_kind: Literal['variable']
+    amount_cents: Cents | None = None
 
 
 RecurringExpenseIn = Annotated[FixedIn | VariableIn, Field(discriminator='amount_kind')]
@@ -106,7 +110,7 @@ def fields_of(payload: FixedIn | VariableIn, space: Space) -> dict[str, str | in
         'name': payload.name,
         'category_id': payload.category_id,
         'amount_kind': payload.amount_kind,
-        'amount_cents': payload.amount_cents if isinstance(payload, FixedIn) else None,
+        'amount_cents': payload.amount_cents,
         'currency': payload.currency,
         'frequency': payload.frequency,
         'starts_on': payload.starts_on,
