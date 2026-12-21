@@ -7,6 +7,7 @@ from ninja import Router, Schema, Status
 from ninja.errors import HttpError
 from pydantic import UUID4, AfterValidator, ConfigDict, Field, StringConstraints
 
+from apps.expenses.models import Expense
 from apps.households.permissions import scoped_queryset, space_of
 from apps.income.models import IncomeSource
 from apps.recurring_expenses.models import RecurringExpense
@@ -169,7 +170,7 @@ def delete_payment_method(request: HttpRequest, method_id: UUID4) -> Status:
         with transaction.atomic():
             method.delete()
     except RestrictedError as error:
-        expenses = sum(isinstance(obj, RecurringExpense) for obj in error.restricted_objects)
+        expenses = sum(isinstance(obj, (RecurringExpense, Expense)) for obj in error.restricted_objects)
         incomes = sum(isinstance(obj, IncomeSource) for obj in error.restricted_objects)
         parts = []
         if expenses:

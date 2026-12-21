@@ -2,6 +2,7 @@ from ninja import NinjaAPI
 from ninja.operation import Operation
 
 from apps.categories.api import router as categories_router
+from apps.expenses.api import router as expenses_router
 from apps.households.api import household_router, households_router, space_router
 from apps.households.invite_links import router as invite_links_router
 from apps.households.permissions import HouseholdAuth, PersonalAuth
@@ -30,6 +31,8 @@ api.add_router("/invites", invite_links_router)
 api.add_router("/categories", categories_router)
 
 # Lo que existe en los dos espacios se registra en `space_router` (Personal) y en `household_router` (hogar).
+space_router.add_router("/expenses", expenses_router)
+household_router.add_router("/expenses", expenses_router)
 # Ingresos y medios de pago existen solo en Personal: cuelgan de `space_router` y no de `household_router`.
 space_router.add_router("/payment-methods", payment_methods_router)
 space_router.add_router("/recurring-expenses", recurring_expenses_router)

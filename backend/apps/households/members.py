@@ -22,6 +22,8 @@ router = Router()
 
 class MemberOut(Schema):
     id: UUID4
+    # Para elegir quién pagó un gasto, que apunta al usuario y no a la membresía.
+    user_id: UUID4
     name: str
     email: str
     avatar_url: str | None
@@ -42,6 +44,7 @@ def member_out(
     pending = member.status == MemberStatus.PENDING
     return MemberOut(
         id=member.id,
+        user_id=user.id,
         name=f'{user.first_name} {user.last_name}'.strip(),
         email=user.email,
         avatar_url=google_avatar_url(user, google_accounts.get(user.id, [])),
