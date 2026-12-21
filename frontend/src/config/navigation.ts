@@ -19,7 +19,7 @@ export const NAV_ENTRIES: Record<Space["kind"], readonly NavEntry[]> = {
 
 // En el sidebar entran las secciones que el celular agrupa en Más
 export const SIDEBAR_ENTRIES: Record<Space["kind"], readonly NavEntry[]> = {
-  personal: [HOME, EXPENSES, INCOME, PAYMENT_METHODS],
+  personal: [HOME, EXPENSES, INCOME, TRANSACTIONS, PAYMENT_METHODS],
   household: [HOME, EXPENSES, TRANSACTIONS, HOUSEHOLD],
 }
 

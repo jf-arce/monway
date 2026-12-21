@@ -6,9 +6,10 @@ import { useSpace } from "@/hooks/use-space"
 function useNavItems(variant: "sidebar" | "bottom"): NavItem[] {
   const space = useSpace()
   const section = sectionOf(useLocation().pathname)
-  // En la barra inferior, Hogar y Medios de pago no tienen lugar propio: se llega desde Más
-  const current = variant === "bottom" && (section === "members" || section === "payment-methods") ? "more" : section
   const entries = variant === "sidebar" ? SIDEBAR_ENTRIES : NAV_ENTRIES
+  // Lo que no tiene lugar propio en la barra inferior se abre desde Más
+  const hasOwnPlace = entries[space.kind].some((entry) => entry.section === section)
+  const current = section && variant === "bottom" && !hasOwnPlace ? "more" : section
 
   return entries[space.kind].map((entry) => ({
     ...entry,

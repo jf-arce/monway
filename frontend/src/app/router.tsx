@@ -9,6 +9,9 @@ import { OnboardingIncomePage } from "@/app/pages/onboarding-income"
 import { OnboardingPaymentMethodsPage } from "@/app/pages/onboarding-payment-methods"
 import { OnboardingWelcomePage } from "@/app/pages/onboarding-welcome"
 import { AuthPage } from "@/app/pages/auth"
+import { DailyExpensesPage } from "@/app/pages/daily-expenses"
+import { DailyExpenseOverlay } from "@/app/pages/daily-expense-overlay"
+import { EditDailyExpenseOverlay } from "@/app/pages/edit-daily-expense-overlay"
 import { EditExpenseOverlay } from "@/app/pages/edit-expense-overlay"
 import { ExpensesPage } from "@/app/pages/expenses"
 import { NewExpenseOverlay } from "@/app/pages/new-expense-overlay"
@@ -81,6 +84,12 @@ const inPersonal =
 const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNew("", "household")}`)
 const toHouseholdEdit = ({ params }: LoaderFunctionArgs) => redirect(householdEditPath(params.householdId ?? ""))
 
+// El detalle de un gasto del día a día se abre igual desde Gastos y desde Movimientos
+const dailyExpenseRoutes: RouteObject[] = [
+  { path: ":expenseId", Component: DailyExpenseOverlay },
+  { path: ":expenseId/edit", Component: EditDailyExpenseOverlay },
+]
+
 const routes: RouteObject[] = [
   {
     ErrorBoundary: RouteErrorPage,
@@ -103,7 +112,8 @@ const routes: RouteObject[] = [
                   { path: ":expenseId", Component: EditExpenseOverlay },
                 ],
               },
-              { path: "transactions", Component: TransactionsPage },
+              { path: "expenses/daily", Component: DailyExpensesPage, children: dailyExpenseRoutes },
+              { path: "transactions", Component: TransactionsPage, children: dailyExpenseRoutes },
               {
                 path: "income",
                 Component: IncomePage,
@@ -132,8 +142,8 @@ const routes: RouteObject[] = [
             children: [
               { index: true, loader: toSpaceHome },
               { path: "home", Component: HomePage },
-              { path: "expenses", Component: ExpensesPage },
-              { path: "transactions", Component: TransactionsPage },
+              { path: "expenses", Component: DailyExpensesPage, children: dailyExpenseRoutes },
+              { path: "transactions", Component: TransactionsPage, children: dailyExpenseRoutes },
               { path: "income/*", loader: inPersonal("income") },
               { path: "payment-methods/*", loader: inPersonal("payment-methods") },
               { path: "more", Component: MorePage },
