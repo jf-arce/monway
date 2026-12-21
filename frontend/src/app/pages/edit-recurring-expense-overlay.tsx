@@ -1,20 +1,16 @@
 import { useQuery } from "@tanstack/react-query"
-import { Trash2 } from "lucide-react"
-import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
 import { toMethodOptions } from "@/app/pages/method-options"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
-import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Overlay } from "@/components/overlay"
-import { Button } from "@/components/ui/button"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { AmountHistory } from "@/features/recurring-expenses/components/amount-history"
 import { RecurringExpenseForm } from "@/features/recurring-expenses/components/recurring-expense-form"
-import { DELETE_EXPENSE, EXPENSE_FORM } from "@/features/recurring-expenses/constants"
+import { EXPENSE_FORM } from "@/features/recurring-expenses/constants"
 import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
 import { toBody } from "@/features/recurring-expenses/utils/to-body"
 import { amountToText } from "@/lib/money"
@@ -27,8 +23,7 @@ function EditRecurringExpenseOverlay({ base }: { base: string }) {
   const expenses = useQuery(recurringExpensesQuery)
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
-  const { update, remove } = useRecurringExpenseActions()
-  const [confirming, setConfirming] = useState(false)
+  const { update } = useRecurringExpenseActions()
 
   if (expenses.isError || categories.isError || methods.isError) {
     return (
@@ -73,32 +68,6 @@ function EditRecurringExpenseOverlay({ base }: { base: string }) {
         }}
         onCancel={overlay.close}
         history={<AmountHistory expenseId={expense.id} />}
-        extraAction={
-          <Button
-            type="button"
-            variant="destructive"
-            size="lg"
-            className="lg:mr-auto"
-            onClick={() => setConfirming(true)}
-          >
-            <Trash2 aria-hidden />
-            {DELETE_EXPENSE.action}
-          </Button>
-        }
-      />
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={DELETE_EXPENSE.title}
-        description={DELETE_EXPENSE.description(expense.name)}
-        confirmLabel={DELETE_EXPENSE.confirm}
-        cancelLabel={DELETE_EXPENSE.cancel}
-        onConfirm={async () => {
-          await remove.mutateAsync(expense.id)
-          toast.success(DELETE_EXPENSE.deleted)
-          overlay.close()
-        }}
-        errorMessage={() => DELETE_EXPENSE.failed}
       />
     </Overlay>
   )

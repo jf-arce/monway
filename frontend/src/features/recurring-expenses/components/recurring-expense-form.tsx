@@ -46,7 +46,6 @@ type RecurringExpenseFormProps = {
   canMarkPaid?: boolean
   // Solo en la edición
   history?: ReactNode
-  extraAction?: ReactNode
 }
 
 const FREQUENCY_ITEMS = FREQUENCIES.map((value) => ({ value, label: FREQUENCY_LABELS[value] }))
@@ -65,7 +64,6 @@ function RecurringExpenseForm({
   submitLabel = EXPENSE_FORM.submitNew,
   canMarkPaid = false,
   history,
-  extraAction,
 }: RecurringExpenseFormProps) {
   const {
     register,
@@ -260,7 +258,6 @@ function RecurringExpenseForm({
           <Button type="button" variant="outline" size="lg" onClick={onCancel}>
             {EXPENSE_FORM.cancel}
           </Button>
-          {extraAction}
         </OverlayFooter>
       </form>
       {/* Fuera del `<form>`: un submit del alta subiría por el árbol de React hasta este formulario */}

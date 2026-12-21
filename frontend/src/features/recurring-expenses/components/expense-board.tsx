@@ -20,6 +20,9 @@ type ExpenseBoardProps = {
   newPath: string
   suggestionPath: (suggestion: string) => string
   editPath: (expense: RecurringExpense) => string
+  onDelete: (expense: RecurringExpense) => Promise<void>
+  // Primeros pasos la mantiene aunque ya haya gastos: no tiene otro botón para sumar
+  keepAddCard: boolean
   // Sin esto las cards no se pueden marcar como pagadas
   paymentOf?: (expense: RecurringExpense) => CardPayment
 }
@@ -34,6 +37,8 @@ function ExpenseBoard({
   newPath,
   suggestionPath,
   editPath,
+  onDelete,
+  keepAddCard,
   paymentOf,
 }: ExpenseBoardProps) {
   if (isPending) return <Skeleton className="h-64 rounded-xl" aria-busy />
@@ -83,14 +88,17 @@ function ExpenseBoard({
         </section>
       )}
       <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
-        <li>
-          <AddCard to={newPath} label={EXPENSES.add} className="h-full" />
-        </li>
+        {(keepAddCard || expenses.length === 0) && (
+          <li>
+            <AddCard to={newPath} label={EXPENSES.add} className="h-full" />
+          </li>
+        )}
         {sorted.map((expense) => (
           <ExpenseCard
             key={expense.id}
             expense={expense}
-            to={editPath(expense)}
+            editTo={editPath(expense)}
+            onDelete={onDelete}
             payment={paymentOf?.(expense)}
             categoryIcon={categoryIcons.get(expense.category_id)}
             paymentMethodName={expense.payment_method_id ? paymentMethodNames.get(expense.payment_method_id) : undefined}

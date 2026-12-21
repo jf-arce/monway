@@ -1,8 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { ArrowRightLeft, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Link, Navigate } from "react-router"
 import { toast } from "sonner"
+import { useDeleteExpense } from "@/app/hooks/use-delete-expense"
 import { useExpenseRoute } from "@/app/hooks/use-expense-route"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { ConfirmDialog } from "@/components/confirm-dialog"
@@ -15,11 +16,9 @@ import { MovePanel } from "@/features/expenses/components/move-panel"
 import { DELETE_EXPENSE, EXPENSE_DETAIL, EXPENSE_FORM, MOVE_EXPENSE } from "@/features/expenses/constants"
 import { useExpenseActions } from "@/features/expenses/hooks/use-expense-actions"
 import { householdsQuery } from "@/features/households/api/households"
-import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 import { useSpace } from "@/hooks/use-space"
 import { ApiError } from "@/lib/api-client"
-import { formatAmount } from "@/lib/money"
 
 function DailyExpenseOverlay() {
   const space = useSpace()
@@ -28,8 +27,8 @@ function DailyExpenseOverlay() {
   const expense = useQuery(expenseQuery(space, expenseId))
   const categories = useQuery(categoriesQuery)
   const households = useQuery({ ...householdsQuery, enabled: space.kind === "personal" })
-  const queryClient = useQueryClient()
-  const { remove, move } = useExpenseActions(space)
+  const { move } = useExpenseActions(space)
+  const { removal } = useDeleteExpense(space)
   const [confirming, setConfirming] = useState(false)
   const [moving, setMoving] = useState(false)
 
@@ -49,6 +48,7 @@ function DailyExpenseOverlay() {
 
   const { data } = expense
   const categoryName = categories.data.find((category) => category.id === data.category_id)?.name
+  const { title, description, error, onConfirm } = removal(data, categoryName, overlay.close)
   const [first, ...rest] =
     space.kind === "personal" ? (households.data ?? []).filter((household) => household.role !== "viewer") : []
 
@@ -76,22 +76,12 @@ function DailyExpenseOverlay() {
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        title={DELETE_EXPENSE.title}
-        description={[
-          DELETE_EXPENSE.description(data.note || (categoryName ?? ""), formatAmount(data.amount_cents, data.currency)),
-          data.is_recurring_payment && DELETE_EXPENSE.recurringPayment,
-        ]
-          .filter(Boolean)
-          .join(" ")}
+        title={title}
+        description={description}
         confirmLabel={DELETE_EXPENSE.confirm}
         cancelLabel={DELETE_EXPENSE.cancel}
-        onConfirm={async () => {
-          await remove.mutateAsync(data.id)
-          if (data.is_recurring_payment) await queryClient.invalidateQueries({ queryKey: recurringExpensesQuery.queryKey })
-          toast.success(DELETE_EXPENSE.deleted)
-          overlay.close()
-        }}
-        errorMessage={() => DELETE_EXPENSE.failed}
+        onConfirm={onConfirm}
+        errorMessage={() => error}
       />
       {first && (
         <Overlay open={moving} onOpenChange={setMoving} title={MOVE_EXPENSE.title}>

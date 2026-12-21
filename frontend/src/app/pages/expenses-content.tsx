@@ -6,6 +6,8 @@ import { RECURRING_PAYMENT } from "@/features/expenses/constants"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { ExpenseBoard } from "@/features/recurring-expenses/components/expense-board"
+import { DELETE_EXPENSE } from "@/features/recurring-expenses/constants"
+import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
 
 // El tablero que usan Gastos y el paso 2 de Primeros pasos; `base` es la ruta de cada una
 function ExpensesContent({ base, canPay = false }: { base: string; canPay?: boolean }) {
@@ -13,6 +15,7 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
   const { payAsUsual } = useRecurringPayment()
+  const { remove } = useRecurringExpenseActions()
 
   const categoryIcons = new Map(categories.data?.map((category) => [category.id, category.icon]))
   const paymentMethodNames = new Map(methods.data?.map((method) => [method.id, method.name]))
@@ -28,6 +31,11 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
       newPath={`${base}/new`}
       suggestionPath={(name) => `${base}/new?${new URLSearchParams({ suggestion: name })}`}
       editPath={(expense) => `${base}/${expense.id}`}
+      keepAddCard={!canPay}
+      onDelete={async (expense) => {
+        await remove.mutateAsync(expense.id)
+        toast.success(DELETE_EXPENSE.deleted)
+      }}
       paymentOf={
         canPay
           ? (expense) => ({

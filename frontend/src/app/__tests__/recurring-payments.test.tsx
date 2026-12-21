@@ -131,8 +131,8 @@ test("lo vencido se ve como vencido y va primero", async () => {
   expect(await screen.findByText("Vencido")).toBeInTheDocument()
   expect(screen.getByText(/Venció el 10 dic/)).toBeInTheDocument()
   expect(screen.getByText("En 3 días")).toBeInTheDocument()
-  const names = screen.getAllByRole("link", { name: /^Editar/ }).map((link) => link.getAttribute("aria-label"))
-  expect(names).toEqual(["Editar Luz", "Editar Gas"])
+  const names = screen.getAllByRole("button", { name: /^Opciones de/ }).map((button) => button.getAttribute("aria-label"))
+  expect(names).toEqual(["Opciones de Luz", "Opciones de Gas"])
 })
 
 test("un débito de monto fijo se confirma con un toque, con la fecha en que se debitó", async () => {

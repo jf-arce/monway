@@ -475,6 +475,27 @@ test("eliminar pide confirmación", async () => {
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
 })
 
+test("el menú de la fila edita y elimina sin entrar al detalle", async () => {
+  const { user, calls, router } = setup({ expenses: [expense("a", { note: "Coto" })] })
+
+  await user.click(await screen.findByRole("button", { name: "Opciones de Coto" }))
+  expect(await screen.findByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/personal/expenses/a/edit")
+  await user.click(screen.getByRole("menuitem", { name: "Eliminar" }))
+  const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
+  await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
+
+  await waitFor(() => expect(calls).toMatchObject([{ method: "DELETE", url: "/api/personal/expenses/a" }]))
+  expect(router.state.location.pathname).toBe("/personal/expenses")
+})
+
+test("en un hogar, las filas que no se pueden cambiar no tienen menú", async () => {
+  const others = expense("a", { note: "Coto", is_mine: false, can_edit: false })
+  setup({ path: `${CASA}/expenses`, expenses: [others], households: MEMBER })
+
+  expect(await screen.findByRole("link", { name: /Coto/ })).toBeInTheDocument()
+  expect(screen.queryByRole("button", { name: "Opciones de Coto" })).not.toBeInTheDocument()
+})
+
 test("Pasar a Hogar ofrece solo los hogares donde puede cargar y avisa que se ve el medio", async () => {
   const { user, calls } = setup({
     path: "/personal/transactions/a",

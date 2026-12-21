@@ -46,7 +46,6 @@ const EXPENSES = {
   otherAmount: "Otro monto",
   // Hay un botón igual por card: el nombre los distingue para quien no las ve
   actionAria: (action: string, name: string) => `${action}: ${name}`,
-  edit: (name: string) => `Editar ${name}`,
   loadFailed: "No pudimos cargar tus gastos.",
   retry: "Reintentar",
 }
@@ -102,11 +101,8 @@ const AMOUNT_HISTORY = {
 }
 
 const DELETE_EXPENSE = {
-  action: "Eliminar",
   title: "Eliminar gasto",
   description: (name: string) => `Vas a eliminar "${name}". Esta acción no se puede deshacer.`,
-  confirm: "Eliminar",
-  cancel: "Cancelar",
   deleted: "Gasto eliminado",
   failed: "No pudimos eliminar el gasto. Probá de nuevo.",
 }

@@ -109,14 +109,13 @@ test("Recurrentes muestra cada gasto con su monto, frecuencia, próximo pago y m
   })
 
   expect(await screen.findByText("2 gastos")).toBeInTheDocument()
-  const rent = screen.getByRole("link", { name: "Editar Alquiler" })
-  expect(rent).toHaveAttribute("href", "/personal/expenses/recurring/1")
+  const rent = screen.getByRole("listitem", { name: "Alquiler" })
   expect(within(rent).getByText("$ 420.000")).toBeInTheDocument()
   expect(within(rent).getByText("Mensual · Próximo pago: 5 ene 2027")).toBeInTheDocument()
   expect(within(rent).getByText("Cuenta sueldo")).toBeInTheDocument()
   expect(within(rent).getByText("Se debita solo")).toBeInTheDocument()
 
-  expect(within(screen.getByRole("link", { name: "Editar Hosting" })).getByText("US$ 15")).toBeInTheDocument()
+  expect(within(screen.getByRole("listitem", { name: "Hosting" })).getByText("US$ 15")).toBeInTheDocument()
 })
 
 test("si el monto cambia muestra el último, o Monto variable si no hay", async () => {
@@ -129,13 +128,12 @@ test("si el monto cambia muestra el último, o Monto variable si no hay", async 
   })
 
   expect(await screen.findByText("2 gastos")).toBeInTheDocument()
-  const light = screen.getByRole("link", { name: "Editar Luz" })
-  expect(light).toHaveAttribute("href", "/personal/expenses/recurring/2")
+  const light = screen.getByRole("listitem", { name: "Luz" })
   expect(within(light).getByText("Monto variable")).toBeInTheDocument()
   expect(within(light).getByText("Bimestral · Próximo pago: 20 dic")).toBeInTheDocument()
   expect(within(light).getByText("Sin medio de pago")).toBeInTheDocument()
   expect(within(light).queryByText("Se debita solo")).not.toBeInTheDocument()
-  expect(within(screen.getByRole("link", { name: "Editar Gas" })).getByText("Último: $ 18.500")).toBeInTheDocument()
+  expect(within(screen.getByRole("listitem", { name: "Gas" })).getByText("Último: $ 18.500")).toBeInTheDocument()
 })
 
 test("las sugerencias ya agregadas desaparecen, sin importar tildes ni mayúsculas", async () => {
@@ -147,12 +145,16 @@ test("las sugerencias ya agregadas desaparecen, sin importar tildes ni mayúscul
   expect(screen.getByRole("link", { name: "Agregar Internet" })).toBeInTheDocument()
 })
 
-test("la card para agregar va primera", async () => {
+test("con gastos, agregar pasa de la card punteada a un botón, y cada card tiene su menú", async () => {
+  const user = userEvent.setup()
   setup({ expenses: [expense("1", "Alquiler")] })
 
   await screen.findByText("1 gasto")
-  const items = screen.getAllByRole("link", { name: /Agregar gasto recurrente|Editar Alquiler/ })
-  expect(items[0]).toHaveAccessibleName("Agregar gasto recurrente")
+  expect(screen.getAllByRole("link", { name: "Agregar gasto recurrente" })).toHaveLength(1)
+  expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole("button", { name: "Opciones de Alquiler" }))
+  expect(await screen.findByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/personal/expenses/recurring/1")
 })
 
 test("si falla la carga ofrece reintentar", async () => {

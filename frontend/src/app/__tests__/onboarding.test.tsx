@@ -190,7 +190,9 @@ test("con un gasto cargado se puede continuar al paso 3", async () => {
   const user = userEvent.setup()
   const { router } = setup("/onboarding/expenses", { expenses: [{ id: "e1", name: "Alquiler" }] })
 
-  expect(await screen.findByRole("link", { name: "Editar Alquiler" })).toHaveAttribute("href", "/onboarding/expenses/e1")
+  await user.click(await screen.findByRole("button", { name: "Opciones de Alquiler" }))
+  expect(await screen.findByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/onboarding/expenses/e1")
+  await user.keyboard("{Escape}")
   await user.click(screen.getByRole("button", { name: "Continuar" }))
   expect(router.state.location.pathname).toBe("/onboarding/income")
 })

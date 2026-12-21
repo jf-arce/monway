@@ -1,4 +1,6 @@
+import { cn } from "cn"
 import { ChevronRight } from "lucide-react"
+import type { ReactNode } from "react"
 import { Link, type To } from "react-router"
 import { CARD_ROWS, CardRow, CardSection } from "@/components/card-section"
 import type { CategoryOption } from "@/components/category-picker"
@@ -15,11 +17,18 @@ type ExpenseListProps = {
   expenses: readonly MonthExpense[]
   categories: readonly CategoryOption[]
   detailPath: (expense: MonthExpense) => To
+  // El menú de cada fila. Puede venir vacío en las que no se pueden cambiar. Sin esto la fila lleva una flecha
+  renderActions?: (expense: MonthExpense) => ReactNode
 }
 
-type ExpenseRowProps = { expense: MonthExpense; category: CategoryOption | undefined; to: To }
+type ExpenseRowProps = {
+  expense: MonthExpense
+  category: CategoryOption | undefined
+  to: To
+  renderActions: ExpenseListProps["renderActions"]
+}
 
-function ExpenseRow({ expense, category, to }: ExpenseRowProps) {
+function ExpenseRow({ expense, category, to, renderActions }: ExpenseRowProps) {
   const title = expense.note || category?.name
   const details = [
     expense.note !== "" && category?.name,
@@ -33,7 +42,12 @@ function ExpenseRow({ expense, category, to }: ExpenseRowProps) {
   return (
     <li>
       <CardRow>
-        <Item render={<Link to={to} />} className="flex-nowrap">
+        {/* El menú va encima del enlace y no adentro: un botón no puede ir dentro de otro control */}
+        <div className="relative">
+        <Item
+          render={<Link to={to} />}
+          className={cn("flex-nowrap [a]:hover:border-primary/40 [a]:hover:bg-primary/10", renderActions && "pr-14")}
+        >
           <ItemMedia>
             <IconTile>
               <CategoryIcon name={category?.icon} />
@@ -52,16 +66,18 @@ function ExpenseRow({ expense, category, to }: ExpenseRowProps) {
                 <p className="text-xs text-muted-foreground">{formatAmount(expense.month_ars_cents)}</p>
               )}
             </div>
-            <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+            {!renderActions && <ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
           </ItemActions>
         </Item>
+          <div className="absolute inset-y-0 right-1 flex items-center">{renderActions?.(expense)}</div>
+        </div>
       </CardRow>
     </li>
   )
 }
 
 // Agrupados por día. Las cuotas de compras de otros meses van al final, porque no tienen un día en este
-function ExpenseList({ expenses, categories, detailPath }: ExpenseListProps) {
+function ExpenseList({ expenses, categories, detailPath, renderActions }: ExpenseListProps) {
   const { days, installments } = groupByDay(expenses)
   const groups = [
     ...days.map((group) => ({ id: group.day, title: dayLabel(group.day), expenses: group.expenses })),
@@ -80,6 +96,7 @@ function ExpenseList({ expenses, categories, detailPath }: ExpenseListProps) {
             expense={expense}
             category={byId.get(expense.category_id)}
             to={detailPath(expense)}
+            renderActions={renderActions}
           />
         ))}
       </ul>

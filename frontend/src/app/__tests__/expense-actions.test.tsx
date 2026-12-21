@@ -122,6 +122,11 @@ async function pickDate(user: ReturnType<typeof userEvent.setup>, day: RegExp) {
   await user.click(await screen.findByRole("button", { name: day }))
 }
 
+async function openEdit(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole("button", { name: `Opciones de ${name}` }))
+  await user.click(await screen.findByRole("menuitem", { name: "Editar" }))
+}
+
 test("una sugerencia de monto variable abre el diálogo con el nombre, la categoría y el switch puestos", async () => {
   const user = userEvent.setup()
   setup({ path: "/personal/expenses/recurring" })
@@ -187,7 +192,7 @@ test("al prender el switch del monto se conserva como último monto", async () =
   const user = userEvent.setup()
   const { calls, router } = setup({ expenses: [rent] })
 
-  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
+  await openEdit(user, "Alquiler")
   const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
   await user.click(within(dialog).getByRole("switch", { name: "El monto cambia en cada pago" }))
   expect(within(dialog).getByLabelText("Último monto (opcional)")).toHaveValue("420.000")
@@ -297,7 +302,7 @@ test("edita un gasto y conserva la fecha original si no la cambia", async () => 
   const user = userEvent.setup()
   const { calls } = setup({ expenses: [rent] })
 
-  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
+  await openEdit(user, "Alquiler")
   const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
   expect(within(dialog).getByLabelText("Nombre")).toHaveValue("Alquiler")
   expect(within(dialog).getByLabelText("Monto")).toHaveValue("420.000")
@@ -345,13 +350,12 @@ test("un historial largo muestra los últimos y ofrece ver todos", async () => {
   expect(within(history).getAllByRole("listitem")).toHaveLength(8)
 })
 
-test("elimina un gasto después de confirmar", async () => {
+test("elimina un gasto desde el menú de la card, después de confirmar", async () => {
   const user = userEvent.setup()
   const { calls } = setup({ expenses: [rent] })
 
-  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
-  const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
-  await user.click(within(dialog).getByRole("button", { name: "Eliminar" }))
+  await user.click(await screen.findByRole("button", { name: "Opciones de Alquiler" }))
+  await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
   expect(calls).toHaveLength(0)
   await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
@@ -383,7 +387,7 @@ test("al cambiar la frecuencia se envía el próximo pago que se vio", async () 
   const user = userEvent.setup()
   const { calls } = setup({ expenses: [rent] })
 
-  await user.click(await screen.findByRole("link", { name: "Editar Alquiler" }))
+  await openEdit(user, "Alquiler")
   const dialog = await screen.findByRole("dialog", { name: "Editar gasto" })
   await user.click(within(dialog).getByRole("combobox", { name: /^Frecuencia/ }))
   await user.click(await screen.findByRole("option", { name: "Semanal" }))
