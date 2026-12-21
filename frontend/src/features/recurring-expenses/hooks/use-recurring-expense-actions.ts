@@ -7,7 +7,7 @@ import {
   updateRecurringExpense,
 } from "@/features/recurring-expenses/api/recurring-expenses"
 
-function useExpenseActions() {
+function useRecurringExpenseActions() {
   const queryClient = useQueryClient()
   const refresh = () => queryClient.invalidateQueries({ queryKey: recurringExpensesQuery.queryKey })
 
@@ -21,4 +21,4 @@ function useExpenseActions() {
   }
 }
 
-export { useExpenseActions }
+export { useRecurringExpenseActions }

@@ -32,7 +32,7 @@ const EMPTY_VALUES: ExpenseValues = {
 
 type CategoryOption = { id: string; name: string; icon: string }
 
-type ExpenseFormProps = {
+type RecurringExpenseFormProps = {
   categories: readonly CategoryOption[]
   methods: readonly MethodOption[]
   // El alta de un medio se abre encima de este diálogo, sin salir de él: así no se pierde lo escrito
@@ -48,7 +48,7 @@ const FREQUENCY_ITEMS = FREQUENCIES.map((value) => ({ value, label: FREQUENCY_LA
 
 const CASH = "cash"
 
-function ExpenseForm({
+function RecurringExpenseForm({
   categories,
   methods,
   renderAddMethod,
@@ -57,7 +57,7 @@ function ExpenseForm({
   initialValues,
   submitLabel = EXPENSE_FORM.submitNew,
   extraAction,
-}: ExpenseFormProps) {
+}: RecurringExpenseFormProps) {
   const {
     register,
     handleSubmit,
@@ -257,5 +257,5 @@ function ExpenseForm({
   )
 }
 
-export { ExpenseForm }
+export { RecurringExpenseForm }
 export type { CategoryOption }

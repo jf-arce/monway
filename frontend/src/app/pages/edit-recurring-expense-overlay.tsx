@@ -13,22 +13,22 @@ import { PERSONAL, spacePath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
-import { ExpenseForm } from "@/features/recurring-expenses/components/expense-form"
+import { RecurringExpenseForm } from "@/features/recurring-expenses/components/recurring-expense-form"
 import { DELETE_EXPENSE, EXPENSE_FORM } from "@/features/recurring-expenses/constants"
-import { useExpenseActions } from "@/features/recurring-expenses/hooks/use-expense-actions"
+import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
 import { toBody } from "@/features/recurring-expenses/utils/to-body"
 import { amountToText } from "@/lib/money"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 
 const DEFAULT_BASE = spacePath(PERSONAL, "expenses")
 
-function EditExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
+function EditRecurringExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
   const { expenseId } = useParams()
   const overlay = useRouteOverlay(base)
   const expenses = useQuery(recurringExpensesQuery)
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
-  const { update, remove } = useExpenseActions()
+  const { update, remove } = useRecurringExpenseActions()
   const [confirming, setConfirming] = useState(false)
 
   if (expenses.isError || categories.isError || methods.isError) {
@@ -46,7 +46,7 @@ function EditExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
 
   return (
     <Overlay {...overlay.props} title={EXPENSE_FORM.editTitle}>
-      <ExpenseForm
+      <RecurringExpenseForm
         categories={categories.data}
         methods={toMethodOptions(methods.data)}
         renderAddMethod={(slot) => <AddPaymentMethodDialog {...slot} />}
@@ -104,4 +104,4 @@ function EditExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
   )
 }
 
-export { EditExpenseOverlay }
+export { EditRecurringExpenseOverlay }

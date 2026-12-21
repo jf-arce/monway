@@ -8,9 +8,9 @@ import { Overlay } from "@/components/overlay"
 import { PERSONAL, spacePath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
-import { ExpenseForm } from "@/features/recurring-expenses/components/expense-form"
+import { RecurringExpenseForm } from "@/features/recurring-expenses/components/recurring-expense-form"
 import { EXPENSE_FORM } from "@/features/recurring-expenses/constants"
-import { useExpenseActions } from "@/features/recurring-expenses/hooks/use-expense-actions"
+import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
 import { suggestionValues } from "@/features/recurring-expenses/utils/suggestion-values"
 import { toBody } from "@/features/recurring-expenses/utils/to-body"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
@@ -18,12 +18,12 @@ import { useRouteOverlay } from "@/hooks/use-route-overlay"
 const DEFAULT_BASE = spacePath(PERSONAL, "expenses")
 
 // `base` es la pantalla debajo del diálogo: Gastos o el paso 2 de Primeros pasos
-function NewExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
+function NewRecurringExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
   const overlay = useRouteOverlay(base)
   const [params] = useSearchParams()
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
-  const { create } = useExpenseActions()
+  const { create } = useRecurringExpenseActions()
 
   if (categories.isError || methods.isError) {
     return (
@@ -39,7 +39,7 @@ function NewExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
 
   return (
     <Overlay {...overlay.props} title={EXPENSE_FORM.newTitle}>
-      <ExpenseForm
+      <RecurringExpenseForm
         categories={categories.data}
         methods={toMethodOptions(methods.data)}
         renderAddMethod={(slot) => <AddPaymentMethodDialog {...slot} />}
@@ -55,4 +55,4 @@ function NewExpenseOverlay({ base = DEFAULT_BASE }: { base?: string }) {
   )
 }
 
-export { NewExpenseOverlay }
+export { NewRecurringExpenseOverlay }

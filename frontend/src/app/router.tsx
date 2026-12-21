@@ -12,9 +12,9 @@ import { AuthPage } from "@/app/pages/auth"
 import { DailyExpensesPage } from "@/app/pages/daily-expenses"
 import { DailyExpenseOverlay } from "@/app/pages/daily-expense-overlay"
 import { EditDailyExpenseOverlay } from "@/app/pages/edit-daily-expense-overlay"
-import { EditExpenseOverlay } from "@/app/pages/edit-expense-overlay"
+import { EditRecurringExpenseOverlay } from "@/app/pages/edit-recurring-expense-overlay"
 import { ExpensesPage } from "@/app/pages/expenses"
-import { NewExpenseOverlay } from "@/app/pages/new-expense-overlay"
+import { NewRecurringExpenseOverlay } from "@/app/pages/new-recurring-expense-overlay"
 import { DeleteOverlay } from "@/app/pages/delete-overlay"
 import { EditHouseholdOverlay } from "@/app/pages/edit-household-overlay"
 import { HomePage } from "@/app/pages/home"
@@ -108,8 +108,8 @@ const routes: RouteObject[] = [
                 path: "expenses",
                 Component: ExpensesPage,
                 children: [
-                  { path: "new", Component: NewExpenseOverlay },
-                  { path: ":expenseId", Component: EditExpenseOverlay },
+                  { path: "new", Component: NewRecurringExpenseOverlay },
+                  { path: ":expenseId", Component: EditRecurringExpenseOverlay },
                 ],
               },
               { path: "expenses/daily", Component: DailyExpensesPage, children: dailyExpenseRoutes },
@@ -179,8 +179,8 @@ const routes: RouteObject[] = [
             path: "expenses",
             Component: OnboardingExpensesPage,
             children: [
-              { path: "new", element: <NewExpenseOverlay base={onboardingPath("expenses")} /> },
-              { path: ":expenseId", element: <EditExpenseOverlay base={onboardingPath("expenses")} /> },
+              { path: "new", element: <NewRecurringExpenseOverlay base={onboardingPath("expenses")} /> },
+              { path: ":expenseId", element: <EditRecurringExpenseOverlay base={onboardingPath("expenses")} /> },
             ],
           },
           {
