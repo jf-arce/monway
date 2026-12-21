@@ -73,12 +73,13 @@ afterEach(() => {
 type Setup = {
   path?: string
   expenses?: Expense[]
+  previous?: Expense[]
   households?: { id: string; name: string; role: string }[]
   rates?: unknown[]
   respond?: (verb: string) => Response | undefined
 }
 
-function setup({ path = "/personal/expenses", expenses = [], households = [], rates = [], respond }: Setup = {}) {
+function setup({ path = "/personal/expenses", expenses = [], previous, households = [], rates = [], respond }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   const calls: { method: string; url: string; body: unknown }[] = []
   const gets: string[] = []
@@ -120,6 +121,9 @@ function setup({ path = "/personal/expenses", expenses = [], households = [], ra
     }
     gets.push(url)
     if (url.includes("/fx-rates?")) return Response.json(rates)
+    if (previous && url.includes("/expenses?month=2026-11")) {
+      return Response.json({ expenses: previous, total_ars_cents: 0, today_ars_cents: null })
+    }
     if (url.includes("/expenses?month=")) {
       return Response.json({
         expenses: current,
@@ -359,7 +363,25 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
   expect(within(today).getByRole("link", { name: /Coto/ })).toHaveAttribute("href", "/personal/expenses/a")
   const installments = screen.getByRole("region", { name: "Cuotas de compras anteriores" })
   expect(within(installments).getByText("Cuota 4 de 12 · Visa")).toBeInTheDocument()
-  expect(screen.getByText(text("$ 12.501"))).toBeInTheDocument()
+  const summary = screen.getByRole("region", { name: "Resumen del mes" })
+  expect(within(summary).getByText(text("$ 12.501"), { selector: "dd" })).toBeInTheDocument()
+  expect(screen.getByRole("link", { name: "Ver meses anteriores" })).toHaveAttribute("href", "/personal/transactions?month=2026-11")
+})
+
+test("compara con el mes pasado y filtra por la categoría que subió", async () => {
+  const { user } = setup({
+    expenses: [expense("a", { note: "Coto" }), expense("f", { note: "Farmacia", category_id: HEALTH })],
+    previous: [expense("p", { spent_on: "2026-11-03" })],
+  })
+
+  const summary = await screen.findByRole("region", { name: "Resumen del mes" })
+  expect(summary).toHaveTextContent(/más que el mes pasado a esta altura/)
+  await user.click(within(summary).getByRole("button", { name: /^Salud: .* más$/ }))
+
+  expect(screen.getByRole("link", { name: /Farmacia/ })).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: /Coto/ })).not.toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Ver todos" }))
+  expect(screen.getByRole("link", { name: /Coto/ })).toBeInTheDocument()
 })
 
 test("las pestañas llevan de Recurrentes a Día a día", async () => {

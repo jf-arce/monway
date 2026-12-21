@@ -21,7 +21,7 @@ Un solo repositorio con `frontend/`, `backend/` y `docs/`. Un cambio que toca la
 
 ## Stack
 
-**Frontend:** PWA con Vite, React, TypeScript, React Router (modo Data: `createBrowserRouter`), TanStack Query, Zustand para estado global del cliente, Tailwind v4 y shadcn/ui sobre Base UI. Formularios con react-hook-form y Zod, fechas con date-fns, sin conexión con `vite-plugin-pwa` y Dexie. Pruebas con Vitest y Playwright. Después de la V1 se empaqueta con Capacitor.
+**Frontend:** PWA con Vite, React, TypeScript, React Router (modo Data: `createBrowserRouter`), TanStack Query, Zustand para estado global del cliente, Tailwind v4 y shadcn/ui sobre Base UI, gráficos con Recharts. Formularios con react-hook-form y Zod, fechas con date-fns, sin conexión con `vite-plugin-pwa` y Dexie. Pruebas con Vitest y Playwright. Después de la V1 se empaqueta con Capacitor.
 
 **Backend:** Python 3.15 con uv, Django con Django Ninja y django-allauth (headless), configuración con django-environ. Pruebas con pytest, lint con Ruff y tipos con mypy y django-stubs.
 

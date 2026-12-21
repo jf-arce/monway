@@ -68,10 +68,29 @@ const DAILY = {
   daily: "Día a día",
   recurring: "Recurrentes",
   views: "Vista de gastos",
-  thisMonth: "Este mes",
-  today: "Hoy",
+  previousMonths: "Ver meses anteriores",
   emptyTitle: "Todavía no cargaste gastos este mes",
   emptyDescription: "Los que cargues aparecen acá, agrupados por día.",
+}
+
+const MONTH_SUMMARY = {
+  title: "Resumen del mes",
+  spent: "Gastado este mes",
+  today: "Hoy",
+  more: (amount: string) => `${amount} más que el mes pasado a esta altura`,
+  less: (amount: string) => `${amount} menos que el mes pasado a esta altura`,
+  same: "Igual que el mes pasado a esta altura",
+  chart: "Gastado acumulado por día",
+  chartNote: "Sin gastos puntuales ni recurrentes",
+  chartNoteCompared: "Mes pasado en gris. Sin gastos puntuales ni recurrentes",
+  thisMonth: "Este mes",
+  lastMonth: "Mes pasado",
+  day: (day: number) => `Día ${day}`,
+  noData: "Sin datos",
+  changes: "Qué cambió",
+  rise: (category: string, amount: string) => `${category}: ${amount} más`,
+  filtering: (category: string) => `Mostrando solo ${category}`,
+  clearFilter: "Ver todos",
 }
 
 const TRANSACTIONS = {
@@ -157,6 +176,7 @@ export {
   FX_SOURCE_LABELS,
   installmentsLabel,
   MAX_INSTALLMENTS,
+  MONTH_SUMMARY,
   MOVE_EXPENSE,
   RECURRING_PAYMENT,
   TRANSACTIONS,

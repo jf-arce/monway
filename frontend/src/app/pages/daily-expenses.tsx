@@ -1,17 +1,20 @@
 import { useQuery } from "@tanstack/react-query"
-import { Outlet, useLocation } from "react-router"
+import { useState } from "react"
+import { Link, Outlet, useLocation } from "react-router"
 import { useDeleteExpense } from "@/app/hooks/use-delete-expense"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 import { ActionsMenu } from "@/components/actions-menu"
 import { AddCard } from "@/components/add-card"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { spacePath, withNew } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { ExpenseList } from "@/features/expenses/components/expense-list"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
-import { MonthTotals } from "@/features/expenses/components/month-totals"
-import { DAILY, EXPENSE_FORM } from "@/features/expenses/constants"
-import { isoMonth } from "@/features/expenses/utils/months"
+import { MonthSummary } from "@/features/expenses/components/month-summary"
+import { DAILY, EXPENSE_FORM, MONTH_SUMMARY } from "@/features/expenses/constants"
+import { monthPace } from "@/features/expenses/utils/month-pace"
+import { isoMonth, shiftMonth } from "@/features/expenses/utils/months"
 import { useSpace } from "@/hooks/use-space"
 
 function MonthContent() {
@@ -19,15 +22,27 @@ function MonthContent() {
   const { pathname, search } = useLocation()
   const canAddExpense = useCanAddExpense()
   const { removal } = useDeleteExpense(space)
-  const month = useQuery(expenseMonthQuery(space, isoMonth(new Date())))
+  const currentMonth = isoMonth(new Date())
+  const month = useQuery(expenseMonthQuery(space, currentMonth))
+  // Solo para comparar: si falla, el resumen va sin comparación
+  const previous = useQuery(expenseMonthQuery(space, shiftMonth(currentMonth, -1)))
+  const [selected, setSelected] = useState<string | null>(null)
   const categories = useQuery(categoriesQuery)
 
-  if (month.isPending || categories.isPending) return <ListLoading />
+  if (month.isPending || previous.isPending || categories.isPending) return <ListLoading />
   if (!month.data || !categories.data) {
     return <ListError onRetry={() => void Promise.all([month.refetch(), categories.refetch()])} />
   }
 
   const { expenses, total_ars_cents: total, today_ars_cents: today } = month.data
+  const previousMonths = (
+    <Link
+      to={{ pathname: spacePath(space, "transactions"), search: `?month=${shiftMonth(currentMonth, -1)}` }}
+      className={buttonVariants({ variant: "ghost", className: "self-center" })}
+    >
+      {DAILY.previousMonths}
+    </Link>
+  )
   if (expenses.length === 0) {
     return (
       <>
@@ -38,21 +53,39 @@ function MonthContent() {
           />
         )}
         <ListEmpty title={DAILY.emptyTitle} description={DAILY.emptyDescription} />
+        {previousMonths}
       </>
     )
   }
   const categoryNames = new Map(categories.data.map(({ id, name }) => [id, name]))
+  const pace = monthPace(expenses, previous.data?.expenses ?? [])
+  const rises = pace.rises.map((rise) => ({ ...rise, name: categoryNames.get(rise.categoryId) ?? "" }))
+  // Si la categoría deja de figurar, por ejemplo al borrar su último gasto, el filtro se va solo
+  const filter = rises.find((rise) => rise.categoryId === selected)
+  const visible = filter ? expenses.filter((expense) => expense.category_id === filter.categoryId) : expenses
 
   return (
     <>
-      <MonthTotals
-        totals={[
-          { label: DAILY.thisMonth, cents: total },
-          { label: DAILY.today, cents: today ?? 0 },
-        ]}
+      <MonthSummary
+        totalCents={total}
+        todayCents={today ?? 0}
+        difference={pace.difference}
+        series={pace.series}
+        rises={rises}
+        selected={selected}
+        onSelect={setSelected}
       />
+      {filter && (
+        <p role="status" className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          {MONTH_SUMMARY.filtering(filter.name)}
+          <Button variant="outline" onClick={() => setSelected(null)}>
+            {MONTH_SUMMARY.clearFilter}
+          </Button>
+        </p>
+      )}
       <ExpenseList
-        expenses={expenses}
+        expenses={visible}
+        showDayTotals
         categories={categories.data}
         detailPath={(expense) => `${spacePath(space, "expenses")}/${expense.id}`}
         renderActions={(expense) => {
@@ -67,14 +100,17 @@ function MonthContent() {
           )
         }}
       />
+      {previousMonths}
     </>
   )
 }
 
 function DailyExpensesPage() {
+  const space = useSpace()
+
   return (
     <>
-      <MonthContent />
+      <MonthContent key={spacePath(space, "expenses")} />
       <Outlet />
     </>
   )

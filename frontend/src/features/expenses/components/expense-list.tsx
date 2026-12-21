@@ -19,6 +19,8 @@ type ExpenseListProps = {
   detailPath: (expense: MonthExpense) => To
   // El menú de cada fila. Puede venir vacío en las que no se pueden cambiar. Sin esto la fila lleva una flecha
   renderActions?: (expense: MonthExpense) => ReactNode
+  // El total de cada día junto a su título
+  showDayTotals?: boolean
 }
 
 type ExpenseRowProps = {
@@ -77,7 +79,7 @@ function ExpenseRow({ expense, category, to, renderActions }: ExpenseRowProps) {
 }
 
 // Agrupados por día. Las cuotas de compras de otros meses van al final, porque no tienen un día en este
-function ExpenseList({ expenses, categories, detailPath, renderActions }: ExpenseListProps) {
+function ExpenseList({ expenses, categories, detailPath, renderActions, showDayTotals }: ExpenseListProps) {
   const { days, installments } = groupByDay(expenses)
   const groups = [
     ...days.map((group) => ({ id: group.day, title: dayLabel(group.day), expenses: group.expenses })),
@@ -88,7 +90,19 @@ function ExpenseList({ expenses, categories, detailPath, renderActions }: Expens
   const byId = new Map(categories.map((category) => [category.id, category]))
 
   return groups.map((group) => (
-    <CardSection key={group.id} compact id={`expenses-${group.id}`} title={group.title}>
+    <CardSection
+      key={group.id}
+      compact
+      id={`expenses-${group.id}`}
+      title={group.title}
+      action={
+        showDayTotals && (
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {formatAmount(group.expenses.reduce((total, expense) => total + expense.month_ars_cents, 0))}
+          </span>
+        )
+      }
+    >
       <ul className={CARD_ROWS}>
         {group.expenses.map((expense) => (
           <ExpenseRow
