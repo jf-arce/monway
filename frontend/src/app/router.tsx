@@ -10,7 +10,6 @@ import { OnboardingPaymentMethodsPage } from "@/app/pages/onboarding-payment-met
 import { OnboardingWelcomePage } from "@/app/pages/onboarding-welcome"
 import { AuthPage } from "@/app/pages/auth"
 import { DailyExpensesPage } from "@/app/pages/daily-expenses"
-import { DailyExpenseOverlay } from "@/app/pages/daily-expense-overlay"
 import { EditDailyExpenseOverlay } from "@/app/pages/edit-daily-expense-overlay"
 import { EditRecurringExpenseOverlay } from "@/app/pages/edit-recurring-expense-overlay"
 import { ExpensesLayout } from "@/app/pages/expenses-layout"
@@ -86,9 +85,8 @@ const inPersonal =
 const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNew("", "household")}`)
 const toHouseholdEdit = ({ params }: LoaderFunctionArgs) => redirect(householdEditPath(params.householdId ?? ""))
 
-// El detalle de un gasto del día a día se abre igual desde Gastos y desde Movimientos
+// Un gasto del día a día se edita igual desde Gastos y desde Movimientos
 const dailyExpenseRoutes: RouteObject[] = [
-  { path: ":expenseId", Component: DailyExpenseOverlay },
   { path: ":expenseId/edit", Component: EditDailyExpenseOverlay },
 ]
 

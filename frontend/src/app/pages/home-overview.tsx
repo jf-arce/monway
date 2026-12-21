@@ -1,14 +1,11 @@
 import { useQuery } from "@tanstack/react-query"
-import { Link } from "react-router"
-import { CARD_ROWS, CardSection } from "@/components/card-section"
-import { buttonVariants } from "@/components/ui/button"
 import { RECURRING_EXPENSES_PATH, spacePath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
-import { ExpenseRow } from "@/features/expenses/components/expense-list"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
 import { MonthStats } from "@/features/expenses/components/month-stats"
-import { DAILY, MONTH_SUMMARY, RECENT } from "@/features/expenses/constants"
+import { RecentExpenses } from "@/features/expenses/components/recent-expenses"
+import { DAILY, MONTH_SUMMARY } from "@/features/expenses/constants"
 import { monthPace } from "@/features/expenses/utils/month-pace"
 import { isoDay, isoMonth, shiftMonth } from "@/features/expenses/utils/months"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
@@ -42,7 +39,6 @@ function HomeOverview() {
     return <ListEmpty title={DAILY.emptyTitle} description={DAILY.emptyDescription} />
   }
 
-  const byId = new Map(categories.data.map((category) => [category.id, category]))
   // Las cuotas de compras anteriores no son algo que se haya cargado hace poco
   const recent = expenses.filter((expense) => (expense.installment ?? 1) === 1).slice(0, RECENT_SHOWN)
 
@@ -67,27 +63,7 @@ function HomeOverview() {
         />
       )}
       {recent.length > 0 && (
-        <CardSection
-          id="recent-expenses"
-          title={RECENT.title}
-          action={
-            <Link to={spacePath(space, "expenses")} className={buttonVariants({ variant: "ghost" })}>
-              {RECENT.all}
-            </Link>
-          }
-        >
-          <ul className={CARD_ROWS}>
-            {recent.map((expense) => (
-              <ExpenseRow
-                key={expense.id}
-                expense={expense}
-                category={byId.get(expense.category_id)}
-                to={`${spacePath(space, "expenses")}/${expense.id}`}
-                showDate
-              />
-            ))}
-          </ul>
-        </CardSection>
+        <RecentExpenses expenses={recent} categories={categories.data} allPath={spacePath(space, "expenses")} />
       )}
       </div>
     </>

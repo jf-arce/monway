@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router"
-import { useDeleteExpense } from "@/app/hooks/use-delete-expense"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
-import { RowActions } from "@/components/actions-menu"
+import { ExpenseRowActions } from "@/app/pages/expense-row-actions"
 import { AddCard } from "@/components/add-card"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { spacePath, withNew } from "@/config/paths"
@@ -21,7 +20,6 @@ function MonthContent() {
   const space = useSpace()
   const { pathname, search } = useLocation()
   const canAddExpense = useCanAddExpense()
-  const { removal } = useDeleteExpense(space)
   const currentMonth = isoMonth(new Date())
   const month = useQuery(expenseMonthQuery(space, currentMonth))
   // Solo para comparar: si falla, el resumen va sin comparación
@@ -87,18 +85,13 @@ function MonthContent() {
       <ExpenseTable
         expenses={visible}
         categories={categories.data}
-        detailPath={(expense) => `${spacePath(space, "expenses")}/${expense.id}`}
-        renderActions={(expense) => {
-          if (!expense.can_edit) return null
-          const categoryName = categoryNames.get(expense.category_id)
-          return (
-            <RowActions
-              name={expense.note || (categoryName ?? "")}
-              editTo={`${spacePath(space, "expenses")}/${expense.id}/edit`}
-              removal={removal(expense, categoryName)}
-            />
-          )
-        }}
+        renderActions={(expense) => (
+          <ExpenseRowActions
+            expense={expense}
+            categoryName={categoryNames.get(expense.category_id)}
+            editTo={`${spacePath(space, "expenses")}/${expense.id}/edit`}
+          />
+        )}
       />
       {previousMonths}
     </>

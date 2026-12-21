@@ -361,7 +361,7 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
   })
 
   const today = await screen.findByRole("rowgroup", { name: "Hoy" })
-  expect(within(today).getByRole("link", { name: "Coto" })).toHaveAttribute("href", "/personal/expenses/a")
+  expect(within(today).getByText("Coto")).toBeInTheDocument()
   const installments = screen.getByRole("rowgroup", { name: "Cuotas de compras anteriores" })
   expect(within(installments).getByRole("row", { name: /Cuota 4 de 12.*Visa/ })).toBeInTheDocument()
   const summary = screen.getByRole("region", { name: "Resumen del mes" })
@@ -379,17 +379,17 @@ test("compara con el mes pasado y filtra por la categoría que subió", async ()
   expect(summary).toHaveTextContent(/más.*que el mes pasado a esta altura/)
   await user.click(within(summary).getByRole("button", { name: /^Salud: .* más$/ }))
 
-  expect(screen.getByRole("link", { name: "Farmacia" })).toBeInTheDocument()
-  expect(screen.queryByRole("link", { name: "Coto" })).not.toBeInTheDocument()
+  expect(screen.getByText("Farmacia")).toBeInTheDocument()
+  expect(screen.queryByText("Coto")).not.toBeInTheDocument()
   await user.click(screen.getByRole("button", { name: "Ver todos" }))
-  expect(screen.getByRole("link", { name: "Coto" })).toBeInTheDocument()
+  expect(screen.getByText("Coto")).toBeInTheDocument()
 })
 
 test("Inicio resume lo gastado y los últimos gastos", async () => {
   setup({ path: "/personal/home", expenses: [expense("a", { note: "Coto" })] })
 
   const recent = await screen.findByRole("region", { name: "Últimos gastos" })
-  expect(within(recent).getByRole("link", { name: /Coto/ })).toHaveAttribute("href", "/personal/expenses/a")
+  expect(within(recent).getByText("Coto")).toBeInTheDocument()
   expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("Gastado este mes")
   expect(screen.queryByRole("region", { name: "Próximos vencimientos" })).not.toBeInTheDocument()
 })
@@ -411,25 +411,25 @@ test("Movimientos busca, filtra y limpia", async () => {
     path: "/personal/transactions",
     expenses: [expense("a", { note: "Coto", payment_method: visa }), expense("b", { category_id: HEALTH, note: "Farmacia" })],
   })
-  expect(await screen.findByRole("link", { name: /Coto/ })).toBeInTheDocument()
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
 
   await choose(user, "Filtrar por categoría", "Salud")
   await user.keyboard("{Escape}")
-  expect(screen.queryByRole("link", { name: /Coto/ })).not.toBeInTheDocument()
+  expect(screen.queryByText("Coto")).not.toBeInTheDocument()
   expect(screen.getByText("Salió (con filtros)")).toBeInTheDocument()
 
   await user.type(screen.getByRole("searchbox", { name: "Buscar movimientos" }), "coto")
   await user.click(await screen.findByRole("button", { name: "Limpiar filtros" }))
-  expect(await screen.findByRole("link", { name: /Coto/ })).toBeInTheDocument()
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
 })
 
-test("Movimientos cambia de mes, no pasa del actual y el detalle vuelve al mismo", async () => {
+test("Movimientos cambia de mes, no pasa del actual y editar vuelve al mismo", async () => {
   const { user, router, gets } = setup({ path: "/personal/transactions", expenses: [expense("a", { note: "Coto" })] })
   expect(await screen.findByRole("button", { name: "Mes siguiente" })).toBeDisabled()
 
   await user.click(screen.getByRole("button", { name: "Mes anterior" }))
   await waitFor(() => expect(gets).toContain("/api/personal/expenses?month=2026-11"))
-  await user.click(await screen.findByRole("link", { name: /Coto/ }))
+  await user.click(await screen.findByRole("link", { name: "Editar Coto" }))
   await user.click(await screen.findByRole("button", { name: "Cerrar" }))
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/personal/transactions"))
@@ -440,9 +440,8 @@ test("editar parte de lo guardado y respeta la cotización que tenía", async ()
   const usd = expense("a", {
     currency: "USD", amount_cents: 2000, fx_rate: "1300.0000", fx_source: "oficial", amount_ars_cents: 2600000, note: "Libro",
   })
-  const { user, calls, router } = setup({ path: "/personal/transactions/a", expenses: [usd], rates: RATES })
+  const { user, calls, router } = setup({ path: "/personal/transactions/a/edit", expenses: [usd], rates: RATES })
 
-  await user.click(await screen.findByRole("link", { name: "Editar gasto" }))
   const note = await screen.findByLabelText("Nota (opcional)")
   expect(screen.getByLabelText("Cotización")).toHaveValue("1.300")
   await user.clear(note)
@@ -468,11 +467,11 @@ test("un gasto puntual se marca al cargarlo", async () => {
   await waitFor(() => expect(first.calls[0]?.body).toMatchObject({ is_one_off: true }))
 })
 
-test("el detalle dice si es puntual y la edición lo trae marcado", async () => {
-  const { user, calls } = setup({ path: "/personal/expenses/a", expenses: [expense("a", { is_one_off: true })] })
+test("la tabla marca los puntuales y la edición lo trae marcado", async () => {
+  const { user, calls } = setup({ expenses: [expense("a", { is_one_off: true })] })
 
-  expect(await screen.findByText("Gasto puntual")).toBeInTheDocument()
-  await user.click(screen.getByRole("link", { name: "Editar gasto" }))
+  expect(await screen.findByText("Puntual")).toBeInTheDocument()
+  await user.click(screen.getByRole("link", { name: "Editar Supermercado" }))
   const oneOff = await screen.findByRole("switch", { name: "Es un gasto puntual" })
   expect(oneOff).toBeChecked()
   await user.click(oneOff)
@@ -482,42 +481,51 @@ test("el detalle dice si es puntual y la edición lo trae marcado", async () => 
 })
 
 test("el pago de un gasto recurrente no se marca puntual y avisa qué pasa al eliminarlo", async () => {
-  const { user } = setup({ path: "/personal/expenses/a", expenses: [expense("a", { note: "Luz", is_recurring_payment: true })] })
+  const { user } = setup({ expenses: [expense("a", { note: "Luz", is_recurring_payment: true })] })
 
-  expect(await screen.findByText("Gasto recurrente")).toBeInTheDocument()
-  await user.click(screen.getByRole("button", { name: "Eliminar" }))
+  expect(await screen.findByText("Recurrente")).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Eliminar Luz" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
   expect(within(confirm).getByText(/vuelve a quedar pendiente/)).toBeInTheDocument()
   await user.click(within(confirm).getByRole("button", { name: "Cancelar" }))
 
-  await user.click(await screen.findByRole("link", { name: "Editar gasto" }))
+  await user.click(await screen.findByRole("link", { name: "Editar Luz" }))
   expect(await screen.findByLabelText("Nota (opcional)")).toHaveValue("Luz")
   expect(screen.queryByRole("switch", { name: "Es un gasto puntual" })).not.toBeInTheDocument()
 })
 
-test("eliminar pide confirmación", async () => {
-  const { user, calls, router } = setup({ path: "/personal/expenses/a", expenses: [expense("a", { note: "Coto" })] })
+test("la tabla muestra la cotización, las cuotas y el medio", async () => {
+  const usd = expense("a", {
+    currency: "USD", amount_cents: 6000, amount_ars_cents: 7800000, fx_rate: "1300.0000", fx_source: "oficial",
+    note: "Curso", payment_method: visa, installments: 3, installment: 2, month_cents: 2000, month_ars_cents: 2600000,
+    spent_on: "2026-11-05",
+  })
+  setup({ expenses: [usd] })
 
-  await user.click(await screen.findByRole("button", { name: "Eliminar" }))
+  const row = (await screen.findByText("Curso")).closest("tr")
+  expect(row).toHaveTextContent("Cuota 2 de 3")
+  expect(row).toHaveTextContent("Total US$ 60")
+  expect(row).toHaveTextContent("Compra del")
+  expect(row).toHaveTextContent("a $ 1.300")
+  expect(row).toHaveTextContent("Visa")
+})
+
+test("eliminar pide confirmación", async () => {
+  const { user, calls } = setup({ expenses: [expense("a", { note: "Coto" })] })
+
+  await user.click(await screen.findByRole("button", { name: "Eliminar Coto" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
   expect(calls).toEqual([])
   await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
 
-  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses"))
-  expect(calls).toMatchObject([{ method: "DELETE", url: "/api/personal/expenses/a" }])
+  await waitFor(() => expect(calls).toMatchObject([{ method: "DELETE", url: "/api/personal/expenses/a" }]))
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
 })
 
-test("el menú de la fila edita y elimina sin entrar al detalle", async () => {
-  const { user, calls, router } = setup({ expenses: [expense("a", { note: "Coto" })] })
+test("la fila edita sin pasar por otra pantalla", async () => {
+  setup({ expenses: [expense("a", { note: "Coto" })] })
 
   expect(await screen.findByRole("link", { name: "Editar Coto" })).toHaveAttribute("href", "/personal/expenses/a/edit")
-  await user.click(screen.getByRole("button", { name: "Eliminar Coto" }))
-  const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
-  await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
-
-  await waitFor(() => expect(calls).toMatchObject([{ method: "DELETE", url: "/api/personal/expenses/a" }]))
-  expect(router.state.location.pathname).toBe("/personal/expenses")
 })
 
 test("en celular las acciones de la fila van en un menú", async () => {
@@ -533,13 +541,13 @@ test("en un hogar, las filas que no se pueden cambiar no tienen menú", async ()
   const others = expense("a", { note: "Coto", is_mine: false, can_edit: false })
   setup({ path: `${CASA}/expenses`, expenses: [others], households: MEMBER })
 
-  expect(await screen.findByRole("link", { name: /Coto/ })).toBeInTheDocument()
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
   expect(screen.queryByRole("button", { name: "Eliminar Coto" })).not.toBeInTheDocument()
 })
 
 test("Pasar a Hogar ofrece solo los hogares donde puede cargar y avisa que se ve el medio", async () => {
   const { user, calls } = setup({
-    path: "/personal/transactions/a",
+    path: "/personal/transactions",
     expenses: [expense("a", { payment_method: visa })],
     households: [
       { id: "tios", name: "Tíos", role: "viewer" },
@@ -548,7 +556,7 @@ test("Pasar a Hogar ofrece solo los hogares donde puede cargar y avisa que se ve
     ],
   })
 
-  await user.click(await screen.findByRole("button", { name: "Pasar a Hogar" }))
+  await user.click(await screen.findByRole("button", { name: "Pasar a Hogar: Supermercado" }))
   const dialog = await screen.findByRole("dialog", { name: "Pasar a Hogar" })
   expect(within(dialog).getByText("También van a ver el medio de pago: Visa.")).toBeInTheDocument()
   await user.click(within(dialog).getByRole("combobox", { name: "Hogar" }))
@@ -560,21 +568,18 @@ test("Pasar a Hogar ofrece solo los hogares donde puede cargar y avisa que se ve
   expect(calls).toMatchObject([{ url: "/api/personal/expenses/a/move", body: { household_id: "quinta" } }])
 })
 
-test("en un hogar, un gasto que no se puede editar solo se mira", async () => {
+test("en un hogar, un gasto que no se puede editar solo se mira en la tabla", async () => {
   const others = expense("a", { is_mine: false, can_edit: false, paid_by: { id: "martin", name: "Martín Gil" }, payment_method: visa })
   const { router } = setup({ path: `${CASA}/transactions/a/edit`, expenses: [others], households: MEMBER })
 
   await waitFor(() => expect(router.state.location.pathname).toBe(`${CASA}/transactions`))
-  await router.navigate(`${CASA}/transactions/a`)
-
-  const dialog = await screen.findByRole("dialog", { name: "Detalle del gasto" })
-  expect(within(dialog).getByText("Martín Gil")).toBeInTheDocument()
-  expect(within(dialog).queryByRole("button", { name: "Eliminar" })).not.toBeInTheDocument()
-  expect(within(dialog).queryByRole("link", { name: "Editar gasto" })).not.toBeInTheDocument()
+  expect(await screen.findByText("Pagó Martín Gil")).toBeInTheDocument()
+  expect(screen.queryByRole("button", { name: /^Eliminar/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: /^Editar/ })).not.toBeInTheDocument()
 })
 
 test("un gasto que ya no existe vuelve a la lista", async () => {
-  const { router } = setup({ path: "/personal/transactions/borrado" })
+  const { router } = setup({ path: "/personal/transactions/borrado/edit" })
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/personal/transactions"))
 })

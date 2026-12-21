@@ -1,11 +1,11 @@
-import { Ellipsis, Pencil, Trash2 } from "lucide-react"
+import { Ellipsis, type LucideIcon, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Link, type To } from "react-router"
 import { ConfirmDialog } from "@/components/confirm-dialog"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ACTIONS } from "@/config/actions"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useIsCompact } from "@/hooks/use-mobile"
 
 type ActionsMenuProps = {
   // De qué es el menú, para quien no ve la pantalla
@@ -13,6 +13,8 @@ type ActionsMenuProps = {
   editTo: To
   removal: { title: string; description: string; error: string; onConfirm: () => Promise<void> }
   className?: string
+  // Una acción propia de esa pantalla, entre Editar y Eliminar
+  extra?: { label: string; icon: LucideIcon; onSelect: () => void }
 }
 
 type RemovalDialogProps = {
@@ -37,7 +39,7 @@ function RemovalDialog({ removal, open, onOpenChange }: RemovalDialogProps) {
 }
 
 // El menú "⋯" de una fila o una card, con Editar y Eliminar
-function ActionsMenu({ name, editTo, removal, className }: ActionsMenuProps) {
+function ActionsMenu({ name, editTo, removal, className, extra }: ActionsMenuProps) {
   const [confirming, setConfirming] = useState(false)
 
   return (
@@ -54,6 +56,12 @@ function ActionsMenu({ name, editTo, removal, className }: ActionsMenuProps) {
             <Pencil />
             {ACTIONS.edit}
           </DropdownMenuItem>
+          {extra && (
+            <DropdownMenuItem onClick={extra.onSelect}>
+              <extra.icon />
+              {extra.label}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
             <Trash2 />
             {ACTIONS.remove}
@@ -65,21 +73,33 @@ function ActionsMenu({ name, editTo, removal, className }: ActionsMenuProps) {
   )
 }
 
-// En escritorio las dos acciones a la vista; en celular no entran con 44 px cada una y van en el menú
+// Las acciones a la vista; en celular no entran con 44 px cada una y van en el menú
 function RowActions(props: ActionsMenuProps) {
-  const isMobile = useIsMobile()
+  const isCompact = useIsCompact()
   const [confirming, setConfirming] = useState(false)
-  const { name, editTo, removal } = props
-  if (isMobile) return <ActionsMenu {...props} />
+  const { name, editTo, removal, extra } = props
+  if (isCompact) return <ActionsMenu {...props} />
 
   return (
     <span className="flex justify-end gap-1">
-      <Link to={editTo} aria-label={ACTIONS.editName(name)} className={buttonVariants({ variant: "ghost", size: "icon" })}>
+      <Link to={editTo} aria-label={ACTIONS.editName(name)} title={ACTIONS.edit} className={buttonVariants({ variant: "ghost", size: "icon" })}>
         <Pencil aria-hidden />
       </Link>
+      {extra && (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`${extra.label}: ${name}`}
+          title={extra.label}
+          onClick={extra.onSelect}
+        >
+          <extra.icon aria-hidden />
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="icon"
+        title={ACTIONS.remove}
         aria-label={ACTIONS.removeName(name)}
         className="text-destructive hover:text-destructive"
         onClick={() => setConfirming(true)}

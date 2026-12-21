@@ -1,20 +1,22 @@
 import { useQuery } from "@tanstack/react-query"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Wallet } from "lucide-react"
 import { useState } from "react"
 import { Outlet, useSearchParams } from "react-router"
+import { ExpenseRowActions } from "@/app/pages/expense-row-actions"
 import { PageHeader } from "@/components/page-header"
+import { StatCard, StatGrid } from "@/components/stat-card"
 import { Button } from "@/components/ui/button"
 import { spacePath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { ExpenseFilters } from "@/features/expenses/components/expense-filters"
-import { ExpenseList } from "@/features/expenses/components/expense-list"
+import { ExpenseTable } from "@/features/expenses/components/expense-table"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
-import { MonthTotals } from "@/features/expenses/components/month-totals"
 import { TRANSACTIONS } from "@/features/expenses/constants"
 import { filterExpenses, isFiltering, NO_FILTER } from "@/features/expenses/utils/filter-expenses"
 import { isoMonth, monthFrom, monthLabel, shiftMonth } from "@/features/expenses/utils/months"
 import { useSpace } from "@/hooks/use-space"
+import { formatAmount } from "@/lib/money"
 
 const MONTH_PARAM = "month"
 
@@ -71,13 +73,17 @@ function MonthContent({ month }: { month: string }) {
           {TRANSACTIONS.results(visible.length)}
         </p>
       )}
-      <MonthTotals
-        totals={[
-          filtering
-            ? { label: TRANSACTIONS.spentFiltered, cents: visible.reduce((sum, expense) => sum + expense.month_ars_cents, 0) }
-            : { label: TRANSACTIONS.spent, cents: data.total_ars_cents },
-        ]}
-      />
+      <StatGrid>
+        <StatCard
+          label={filtering ? TRANSACTIONS.spentFiltered : TRANSACTIONS.spent}
+          value={formatAmount(
+            filtering ? visible.reduce((sum, expense) => sum + expense.month_ars_cents, 0) : data.total_ars_cents,
+          )}
+          detail={TRANSACTIONS.results(visible.length)}
+          icon={Wallet}
+          tone="primary"
+        />
+      </StatGrid>
       {visible.length === 0 ? (
         <ListEmpty title={TRANSACTIONS.noResults}>
           <Button variant="outline" onClick={() => setFilter(NO_FILTER)}>
@@ -85,13 +91,20 @@ function MonthContent({ month }: { month: string }) {
           </Button>
         </ListEmpty>
       ) : (
-        <ExpenseList
+        <ExpenseTable
           expenses={visible}
           categories={categories.data}
-          detailPath={(expense) => ({
-            pathname: `${spacePath(space, "transactions")}/${expense.id}`,
-            search: `?${new URLSearchParams({ [MONTH_PARAM]: month })}`,
-          })}
+          renderActions={(expense) => (
+            <ExpenseRowActions
+              expense={expense}
+              categoryName={categories.data.find((category) => category.id === expense.category_id)?.name}
+              // Con el mes en la URL, al cerrar se vuelve al mismo
+              editTo={{
+                pathname: `${spacePath(space, "transactions")}/${expense.id}/edit`,
+                search: `?${new URLSearchParams({ [MONTH_PARAM]: month })}`,
+              }}
+            />
+          )}
         />
       )}
     </>
@@ -104,7 +117,7 @@ function TransactionsPage() {
   const month = monthFrom(params.get(MONTH_PARAM))
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <PageHeader
         className="mb-2"
         title={TRANSACTIONS.title}

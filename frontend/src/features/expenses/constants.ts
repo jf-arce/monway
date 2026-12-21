@@ -102,6 +102,11 @@ const EXPENSE_TABLE = {
   method: "Medio de pago",
   amount: "Monto",
   actions: "Acciones",
+  oneOff: "Puntual",
+  recurring: "Recurrente",
+  bought: (date: string) => `Compra del ${date}`,
+  total: (amount: string) => `Total ${amount}`,
+  fxRate: (rate: string, source: string) => `a ${rate} · ${source}`,
 }
 
 const RECENT = {
@@ -129,25 +134,6 @@ const TRANSACTIONS = {
   manyMethods: (count: number) => `${count} medios`,
 }
 
-const EXPENSE_DETAIL = {
-  title: "Detalle del gasto",
-  amount: "Monto",
-  inPesos: "En pesos",
-  fxRate: "Cotización",
-  category: "Categoría",
-  date: "Fecha",
-  paymentMethod: "Medio de pago",
-  installments: "Cuotas",
-  paidBy: "Pagó",
-  note: "Nota",
-  oneOff: "Gasto puntual",
-  recurring: "Gasto recurrente",
-  yes: "Sí",
-  edit: "Editar gasto",
-  move: "Pasar a Hogar",
-  remove: "Eliminar",
-}
-
 const RECURRING_PAYMENT = {
   title: "Ya lo pagué",
   description: (name: string, due: string) => `${name}, vencimiento del ${due}.`,
@@ -164,8 +150,6 @@ const DELETE_EXPENSE = {
   title: "Eliminar gasto",
   description: (name: string, amount: string) => `Vas a eliminar "${name}" de ${amount}. Esta acción no se puede deshacer.`,
   recurringPayment: "Si es el último pago de un gasto recurrente, vuelve a quedar pendiente.",
-  confirm: "Eliminar",
-  cancel: "Cancelar",
   deleted: "Gasto eliminado",
   failed: "No pudimos eliminar el gasto. Probá de nuevo.",
 }
@@ -185,7 +169,6 @@ export {
   CREDIT_CARD,
   DAILY,
   DELETE_EXPENSE,
-  EXPENSE_DETAIL,
   EXPENSE_FORM,
   EXPENSE_LIST,
   EXPENSE_NOTE_MAX_LENGTH,
