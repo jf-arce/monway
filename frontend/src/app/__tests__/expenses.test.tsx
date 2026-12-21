@@ -63,6 +63,7 @@ function setup({ expenses = [], path = "/personal/expenses/recurring", listFails
       "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
       "GET /api/households": () => Response.json([]),
       "GET /api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
+      "GET /api/personal/recurring-expenses/summary": () => Response.json({ pending_ars_cents: 0, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }),
       "GET /api/personal/recurring-expenses": () => (failing ? new Response("{}", { status: 500 }) : Response.json(expenses)),
       "GET /api/categories": () =>
         Response.json([
@@ -111,7 +112,7 @@ test("Recurrentes muestra cada gasto con su monto, frecuencia, próximo pago y m
   expect(await screen.findByText("2 gastos")).toBeInTheDocument()
   const rent = screen.getByRole("listitem", { name: "Alquiler" })
   expect(within(rent).getByText("$ 420.000")).toBeInTheDocument()
-  expect(within(rent).getByText("Mensual · Próximo pago: 5 ene 2027")).toBeInTheDocument()
+  expect(within(rent).getByText("Próximo pago: 5 ene 2027")).toBeInTheDocument()
   expect(within(rent).getByText("Cuenta sueldo")).toBeInTheDocument()
   expect(within(rent).getByText("Se debita solo")).toBeInTheDocument()
 
@@ -130,10 +131,10 @@ test("si el monto cambia muestra el último, o Monto variable si no hay", async 
   expect(await screen.findByText("2 gastos")).toBeInTheDocument()
   const light = screen.getByRole("listitem", { name: "Luz" })
   expect(within(light).getByText("Monto variable")).toBeInTheDocument()
-  expect(within(light).getByText("Bimestral · Próximo pago: 20 dic")).toBeInTheDocument()
+  expect(within(light).getByText("Próximo pago: 20 dic")).toBeInTheDocument()
   expect(within(light).getByText("Sin medio de pago")).toBeInTheDocument()
   expect(within(light).queryByText("Se debita solo")).not.toBeInTheDocument()
-  expect(within(screen.getByRole("listitem", { name: "Gas" })).getByText("Último: $ 18.500")).toBeInTheDocument()
+  expect(within(screen.getByRole("listitem", { name: "Gas" })).getByText("Último monto")).toBeInTheDocument()
 })
 
 test("las sugerencias ya agregadas desaparecen, sin importar tildes ni mayúsculas", async () => {

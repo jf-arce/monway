@@ -1,7 +1,9 @@
+import { cn } from "cn"
 import { useState } from "react"
 import { Link } from "react-router"
 import { ActionsMenu } from "@/components/actions-menu"
 import { CategoryIcon } from "@/components/category-icon"
+import { Badge } from "@/components/reui/badge"
 import { IconTile } from "@/components/reui/icon-tile"
 import { Button, buttonVariants } from "@/components/ui/button"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
@@ -32,7 +34,6 @@ type CardPayment = {
 function PaymentActions({ expense, payment }: { expense: RecurringExpense; payment: CardPayment }) {
   const [isSaving, setIsSaving] = useState(false)
   const status = dueStatus(expense)
-  const isDue = status.days <= 0
   const isDebited = status.kind === "debited"
 
   async function confirmDebit() {
@@ -49,6 +50,7 @@ function PaymentActions({ expense, payment }: { expense: RecurringExpense; payme
     return (
       <>
         <Button
+          variant="outline"
           className="flex-1"
           disabled={isSaving}
           aria-busy={isSaving}
@@ -73,7 +75,7 @@ function PaymentActions({ expense, payment }: { expense: RecurringExpense; payme
     <Link
       to={payment.to}
       aria-label={EXPENSES.actionAria(label, expense.name)}
-      className={buttonVariants({ variant: isDue ? "default" : "outline", className: "flex-1" })}
+      className={buttonVariants({ variant: "outline", className: "flex-1" })}
     >
       {label}
     </Link>
@@ -82,30 +84,21 @@ function PaymentActions({ expense, payment }: { expense: RecurringExpense; payme
 
 function ExpenseCard({ expense, editTo, onDelete, categoryIcon, paymentMethodName, payment }: ExpenseCardProps) {
   const value = expense.amount_cents === null ? null : formatAmount(expense.amount_cents, expense.currency)
-  const amount =
-    value === null ? EXPENSES.variableAmount : expense.amount_kind === "variable" ? EXPENSES.lastAmount(value) : value
   const status = dueStatus(expense)
   const due = formatDueDate(expense.next_due_on)
 
   return (
-    <li
-      aria-label={expense.name}
-      className="flex min-h-39 flex-col rounded-xl border bg-card text-card-foreground"
-    >
+    <li aria-label={expense.name} className="flex flex-col rounded-xl border bg-card text-card-foreground">
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           <IconTile>
             <CategoryIcon name={categoryIcon} />
           </IconTile>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-medium">{expense.name}</span>
-            <span className="truncate text-sm text-muted-foreground tabular-nums">{amount}</span>
-          </span>
-          <DueBadge status={status} />
+          <span className="min-w-0 flex-1 truncate font-medium">{expense.name}</span>
           <ActionsMenu
             name={expense.name}
             editTo={editTo}
-            className="-mt-2 -mr-2"
+            className="-mr-2"
             removal={{
               title: DELETE_EXPENSE.title,
               description: DELETE_EXPENSE.description(expense.name),
@@ -114,13 +107,33 @@ function ExpenseCard({ expense, editTo, onDelete, categoryIcon, paymentMethodNam
             }}
           />
         </div>
-        <div className="flex flex-col gap-0.5 text-sm text-muted-foreground">
-          <span>
-            {FREQUENCY_LABELS[expense.frequency]} · {status.days < 0 ? EXPENSES.wasDue(due) : EXPENSES.nextDue(due)}
+        <p className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+          <span className={cn("text-2xl font-semibold", value === null && "text-muted-foreground")}>
+            {value ?? EXPENSES.variableAmount}
           </span>
-          <span className="truncate">{paymentMethodName ?? EXPENSES.noPaymentMethod}</span>
-          {expense.is_auto_debit && <span>{EXPENSES.autoDebit}</span>}
-        </div>
+          {value !== null && expense.amount_kind === "variable" && (
+            <span className="text-sm text-muted-foreground">{EXPENSES.lastAmount}</span>
+          )}
+        </p>
+        <p className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <DueBadge status={status} />
+          <span>{status.days < 0 ? EXPENSES.wasDue(due) : EXPENSES.nextDue(due)}</span>
+        </p>
+        <ul className="flex flex-wrap gap-2">
+          <li>
+            <Badge variant="outline" size="xl" radius="full">
+              {FREQUENCY_LABELS[expense.frequency]}
+            </Badge>
+          </li>
+          {expense.is_auto_debit && (
+            <li>
+              <Badge variant="outline" size="xl" radius="full">
+                {EXPENSES.autoDebit}
+              </Badge>
+            </li>
+          )}
+        </ul>
+        <p className="truncate text-sm text-muted-foreground">{paymentMethodName ?? EXPENSES.noPaymentMethod}</p>
       </div>
       {payment && (
         <div className="flex gap-2 px-4 pb-4">

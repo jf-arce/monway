@@ -36,7 +36,7 @@ const EXPENSES = {
   suggestions: "Sugerencias",
   suggestionAria: (name: string) => `Agregar ${name}`,
   variableAmount: "Monto variable",
-  lastAmount: (amount: string) => `Último: ${amount}`,
+  lastAmount: "Último monto",
   nextDue: (date: string) => `Próximo pago: ${date}`,
   wasDue: (date: string) => `Venció el ${date}`,
   noPaymentMethod: "Sin medio de pago",
@@ -91,7 +91,21 @@ const DUE_STATUS = {
   overdue: "Vencido",
   today: "Vence hoy",
   debited: "¿Se debitó?",
-  soon: (days: number) => (days === 1 ? "Mañana" : `En ${days} días`),
+  soon: (days: number) => (days === 1 ? "Vence mañana" : `Vence en ${days} días`),
+}
+
+const SUMMARY = {
+  title: "Resumen del mes",
+  pending: "Por pagar este mes",
+  paid: "Pagado",
+  next: "Próximo vencimiento",
+  wasDue: (name: string, date: string) => `${name}, venció el ${date}`,
+  due: (name: string, date: string) => `${name}, ${date}`,
+  dollars: (amount: string) => `y ${amount}`,
+  missing: (count: number) =>
+    count === 1 ? "1 gasto sin monto no está sumado" : `${count} gastos sin monto no están sumados`,
+  loadFailed: "No pudimos calcular el resumen del mes.",
+  retry: "Reintentar",
 }
 
 const AMOUNT_HISTORY = {
@@ -115,4 +129,5 @@ export {
   EXPENSE_NAME_MAX_LENGTH,
   EXPENSES,
   SUGGESTIONS,
+  SUMMARY,
 }

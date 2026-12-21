@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { ArrowRightLeft, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Link, Navigate } from "react-router"
@@ -16,6 +16,7 @@ import { MovePanel } from "@/features/expenses/components/move-panel"
 import { DELETE_EXPENSE, EXPENSE_DETAIL, EXPENSE_FORM, MOVE_EXPENSE } from "@/features/expenses/constants"
 import { useExpenseActions } from "@/features/expenses/hooks/use-expense-actions"
 import { householdsQuery } from "@/features/households/api/households"
+import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
 import { useSpace } from "@/hooks/use-space"
 import { ApiError } from "@/lib/api-client"
@@ -27,6 +28,7 @@ function DailyExpenseOverlay() {
   const expense = useQuery(expenseQuery(space, expenseId))
   const categories = useQuery(categoriesQuery)
   const households = useQuery({ ...householdsQuery, enabled: space.kind === "personal" })
+  const queryClient = useQueryClient()
   const { move } = useExpenseActions(space)
   const { removal } = useDeleteExpense(space)
   const [confirming, setConfirming] = useState(false)
@@ -90,6 +92,8 @@ function DailyExpenseOverlay() {
             methodName={data.payment_method?.name}
             onMove={async (household) => {
               await move.mutateAsync({ id: data.id, householdId: household.id })
+              // Deja de contar en lo pagado de Personal
+              if (data.is_recurring_payment) await queryClient.invalidateQueries({ queryKey: recurringExpensesQuery.queryKey })
               toast.success(MOVE_EXPENSE.moved(household.name))
               setMoving(false)
               overlay.close()

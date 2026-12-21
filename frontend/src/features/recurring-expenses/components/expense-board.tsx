@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react"
+import type { ReactNode } from "react"
 import { Link } from "react-router"
 import { AddCard } from "@/components/add-card"
 import { Button } from "@/components/ui/button"
@@ -23,6 +24,8 @@ type ExpenseBoardProps = {
   onDelete: (expense: RecurringExpense) => Promise<void>
   // Primeros pasos la mantiene aunque ya haya gastos: no tiene otro botón para sumar
   keepAddCard: boolean
+  // Los totales del mes; sin gastos no se muestra
+  summary?: ReactNode
   // Sin esto las cards no se pueden marcar como pagadas
   paymentOf?: (expense: RecurringExpense) => CardPayment
 }
@@ -39,6 +42,7 @@ function ExpenseBoard({
   editPath,
   onDelete,
   keepAddCard,
+  summary,
   paymentOf,
 }: ExpenseBoardProps) {
   if (isPending) return <Skeleton className="h-64 rounded-xl" aria-busy />
@@ -60,12 +64,7 @@ function ExpenseBoard({
   // Lo que vence antes va primero, así lo vencido queda a la vista
   const sorted = expenses.toSorted((a, b) => a.next_due_on.localeCompare(b.next_due_on))
 
-  return (
-    <div className="@container flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground tabular-nums">
-        {expenses.length === 0 ? EXPENSES.none : EXPENSES.count(expenses.length)}
-      </p>
-      {suggestions.length > 0 && (
+  const suggestionRow = suggestions.length > 0 && (
         <section
           ref={scrollSideways}
           aria-label={EXPENSES.suggestions}
@@ -86,7 +85,15 @@ function ExpenseBoard({
             ))}
           </ul>
         </section>
-      )}
+  )
+
+  return (
+    <div className="@container flex flex-col gap-4">
+      {expenses.length > 0 && summary}
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {expenses.length === 0 ? EXPENSES.none : EXPENSES.count(expenses.length)}
+      </p>
+      {expenses.length === 0 && suggestionRow}
       <ul className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
         {(keepAddCard || expenses.length === 0) && (
           <li>
@@ -105,6 +112,7 @@ function ExpenseBoard({
           />
         ))}
       </ul>
+      {expenses.length > 0 && suggestionRow}
     </div>
   )
 }

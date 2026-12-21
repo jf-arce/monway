@@ -100,6 +100,7 @@ function setup({ path = "/personal/expenses", expenses = [], households = [], ra
       { id: HEALTH, slug: "salud", name: "Salud", icon: "heart-pulse" },
     ],
     "/api/personal/payment-methods": () => [visa, cash].map((item) => ({ ...item, last4: "", closing_day: null, due_day: null })),
+    "/api/personal/recurring-expenses/summary": () => ({ pending_ars_cents: 0, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }),
     "/api/personal/recurring-expenses": () => [],
   }
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {

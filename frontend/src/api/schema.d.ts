@@ -321,6 +321,23 @@ export interface paths {
         patch: operations["personal_apps_recurring_expenses_api_update_recurring_expense"];
         trace?: never;
     };
+    "/api/personal/recurring-expenses/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Recurring Summary */
+        get: operations["personal_apps_expenses_payments_api_read_recurring_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/personal/recurring-expenses/{expense_id}/payments": {
         parameters: {
             query?: never;
@@ -1117,6 +1134,19 @@ export interface components {
             /** Amount Cents */
             amount_cents: number;
             currency: components["schemas"]["Currency"];
+        };
+        /** RecurringSummaryOut */
+        RecurringSummaryOut: {
+            /** Pending Ars Cents */
+            pending_ars_cents: number;
+            /** Pending Usd Cents */
+            pending_usd_cents: number;
+            /** Paid Ars Cents */
+            paid_ars_cents: number;
+            /** Paid Usd Cents */
+            paid_usd_cents: number;
+            /** Missing Amount Count */
+            missing_amount_count: number;
         };
         /** ArsPaymentIn */
         ArsPaymentIn: {
@@ -2055,6 +2085,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RecurringExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_expenses_payments_api_read_recurring_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringSummaryOut"];
                 };
             };
         };

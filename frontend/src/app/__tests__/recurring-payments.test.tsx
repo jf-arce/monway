@@ -44,9 +44,13 @@ afterEach(() => {
   queryClient.setDefaultOptions({})
 })
 
-type Setup = { path?: string; expenses?: Recurring[]; rates?: unknown[]; payStatus?: number }
+type Totals = components["schemas"]["RecurringSummaryOut"]
 
-function setup({ path = LIST, expenses = [recurring()], rates = [], payStatus = 201 }: Setup = {}) {
+const NO_TOTALS: Totals = { pending_ars_cents: 0, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }
+
+type Setup = { path?: string; expenses?: Recurring[]; rates?: unknown[]; payStatus?: number; totals?: Totals }
+
+function setup({ path = LIST, expenses = [recurring()], rates = [], payStatus = 201, totals = NO_TOTALS }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   const calls: { method: string; url: string; body: unknown }[] = []
   let current = expenses
@@ -59,6 +63,7 @@ function setup({ path = LIST, expenses = [recurring()], rates = [], payStatus = 
     "/api/personal/payment-methods": () => [
       { id: ACCOUNT, kind: "account", name: "Cuenta sueldo", provider: "", bank: "", last4: "", closing_day: null, due_day: null },
     ],
+    "/api/personal/recurring-expenses/summary": () => totals,
     "/api/personal/recurring-expenses": () => current,
   }
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
@@ -130,7 +135,7 @@ test("lo vencido se ve como vencido y va primero", async () => {
 
   expect(await screen.findByText("Vencido")).toBeInTheDocument()
   expect(screen.getByText(/Venció el 10 dic/)).toBeInTheDocument()
-  expect(screen.getByText("En 3 días")).toBeInTheDocument()
+  expect(screen.getByText("Vence en 3 días")).toBeInTheDocument()
   const names = screen.getAllByRole("button", { name: /^Opciones de/ }).map((button) => button.getAttribute("aria-label"))
   expect(names).toEqual(["Opciones de Luz", "Opciones de Gas"])
 })
@@ -224,4 +229,18 @@ test("si el pago falla después del alta, el gasto queda agendado y lo avisa", a
 
   expect(await screen.findByText(/no pudimos marcarlo como pagado/)).toBeInTheDocument()
   await waitFor(() => expect(router.state.location.pathname).toBe(LIST))
+})
+
+test("el resumen muestra lo que falta, lo pagado, los dólares aparte y el próximo vencimiento", async () => {
+  setup({
+    expenses: [recurring({ next_due_on: "2026-12-10" })],
+    totals: { pending_ars_cents: 1850000, pending_usd_cents: 1500, paid_ars_cents: 500000, paid_usd_cents: 0, missing_amount_count: 1 },
+  })
+
+  const summary = await screen.findByRole("region", { name: "Resumen del mes" })
+  await within(summary).findByText("Por pagar este mes")
+  expect(summary).toHaveTextContent(/\$ 18\.500y US\$ 15/)
+  expect(summary).toHaveTextContent(/Pagado\$ 5\.000/)
+  expect(summary).toHaveTextContent("Luz, venció el 10 dic")
+  expect(summary).toHaveTextContent("1 gasto sin monto no está sumado")
 })

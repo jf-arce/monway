@@ -5,6 +5,7 @@ import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api-client"
 
 type RecurringExpense = components["schemas"]["RecurringExpenseOut"]
 type RecurringExpenseAmount = components["schemas"]["AmountOut"]
+type RecurringSummary = components["schemas"]["RecurringSummaryOut"]
 type RecurringExpenseBody = components["schemas"]["FixedIn"] | components["schemas"]["VariableIn"]
 
 // Por ahora los gastos son solo de Personal
@@ -20,6 +21,12 @@ const recurringExpenseAmountsQuery = (id: string) =>
     queryFn: () => apiGet<RecurringExpenseAmount[]>(`recurring-expenses/${id}/amounts`, PERSONAL),
   })
 
+// También cuelga de la lista: pagar o editar cambia lo que falta en el mes
+const recurringSummaryQuery = queryOptions({
+  queryKey: [...recurringExpensesQuery.queryKey, "summary"],
+  queryFn: () => apiGet<RecurringSummary>("recurring-expenses/summary", PERSONAL),
+})
+
 const createRecurringExpense = (body: RecurringExpenseBody) =>
   apiPost<RecurringExpense>("recurring-expenses", body, PERSONAL)
 
@@ -33,6 +40,7 @@ export {
   deleteRecurringExpense,
   recurringExpenseAmountsQuery,
   recurringExpensesQuery,
+  recurringSummaryQuery,
   updateRecurringExpense,
 }
-export type { RecurringExpense, RecurringExpenseAmount, RecurringExpenseBody }
+export type { RecurringExpense, RecurringExpenseAmount, RecurringExpenseBody, RecurringSummary }

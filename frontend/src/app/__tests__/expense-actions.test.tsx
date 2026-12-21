@@ -95,6 +95,7 @@ function setup({ expenses = [], amounts = [], path = "/personal/expenses/recurri
       "GET /api/users/me": () => Response.json({ first_name: "Ana", last_name: "Paz", email: "ana@example.com", avatar_url: null }),
       "GET /api/households": () => Response.json([]),
       "GET /api/personal": () => Response.json({ kind: "personal", name: "Personal", role: null }),
+      "GET /api/personal/recurring-expenses/summary": () => Response.json({ pending_ars_cents: 0, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }),
       "GET /api/personal/recurring-expenses": () => Response.json(currentExpenses),
       "GET /api/personal/recurring-expenses/e1/amounts": () => Response.json(amounts),
       "GET /api/categories": () =>

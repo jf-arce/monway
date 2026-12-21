@@ -4,8 +4,9 @@ import { useRecurringPayment } from "@/app/hooks/use-recurring-payment"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { RECURRING_PAYMENT } from "@/features/expenses/constants"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
-import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
+import { recurringExpensesQuery, recurringSummaryQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { ExpenseBoard } from "@/features/recurring-expenses/components/expense-board"
+import { RecurringSummary } from "@/features/recurring-expenses/components/recurring-summary"
 import { DELETE_EXPENSE } from "@/features/recurring-expenses/constants"
 import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
 
@@ -16,6 +17,9 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
   const methods = useQuery(paymentMethodsQuery)
   const { payAsUsual } = useRecurringPayment()
   const { remove } = useRecurringExpenseActions()
+  // Primeros pasos es una carga inicial: ahí no hay totales
+  const summary = useQuery({ ...recurringSummaryQuery, enabled: canPay })
+  const next = expenses.data?.toSorted((a, b) => a.next_due_on.localeCompare(b.next_due_on))[0]
 
   const categoryIcons = new Map(categories.data?.map((category) => [category.id, category.icon]))
   const paymentMethodNames = new Map(methods.data?.map((method) => [method.id, method.name]))
@@ -32,6 +36,16 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
       suggestionPath={(name) => `${base}/new?${new URLSearchParams({ suggestion: name })}`}
       editPath={(expense) => `${base}/${expense.id}`}
       keepAddCard={!canPay}
+      summary={
+        canPay && (
+          <RecurringSummary
+            totals={summary.data}
+            isError={summary.isError}
+            onRetry={() => void summary.refetch()}
+            next={next}
+          />
+        )
+      }
       onDelete={async (expense) => {
         await remove.mutateAsync(expense.id)
         toast.success(DELETE_EXPENSE.deleted)

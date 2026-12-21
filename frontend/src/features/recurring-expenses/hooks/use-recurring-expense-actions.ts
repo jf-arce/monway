@@ -19,8 +19,12 @@ function useRecurringExpenseActions() {
     }),
     remove: useMutation({
       mutationFn: (id: string) => deleteRecurringExpense(id),
-      // Solo la lista: el historial del que se borró ya no existe
-      onSuccess: () => queryClient.invalidateQueries({ queryKey: recurringExpensesQuery.queryKey, exact: true }),
+      // Sin el historial del que se borró, que ya no existe
+      onSuccess: (_, id) =>
+        queryClient.invalidateQueries({
+          queryKey: recurringExpensesQuery.queryKey,
+          predicate: ({ queryKey }) => !queryKey.includes(id),
+        }),
     }),
   }
 }
