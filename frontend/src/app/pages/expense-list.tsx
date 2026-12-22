@@ -1,8 +1,11 @@
+import { AnimatePresence } from "motion/react"
+import * as m from "motion/react-m"
 import type { To } from "react-router"
 import { ExpenseRowActions } from "@/app/pages/expense-row-actions"
 import type { CategoryOption } from "@/components/category-picker"
 import { ListGroup } from "@/components/list-group"
 import { Button } from "@/components/ui/button"
+import { motionTransition } from "@/config/motion"
 import type { MonthExpense } from "@/features/expenses/api/expenses"
 import { ExpenseFilters } from "@/features/expenses/components/expense-filters"
 import { ExpenseRow } from "@/features/expenses/components/expense-row"
@@ -12,6 +15,9 @@ import { type ExpenseFilter, filterExpenses, isFiltering, NO_FILTER } from "@/fe
 import { dayGroups } from "@/features/expenses/utils/group-by-day"
 import { MethodIcon } from "@/features/payment-methods/components/method-icon"
 import { formatAmount } from "@/lib/money"
+
+// La fila o el día que sale se funde sin frenar un toque
+const EXIT = { opacity: 0, pointerEvents: "none", transition: motionTransition.fade } as const
 
 type ExpenseListProps = {
   expenses: readonly MonthExpense[]
@@ -33,6 +39,7 @@ function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, dup
     expenses.flatMap(({ payment_method: method }) => (method ? [[method.id, method] as const] : [])),
   )
   const visible = filterExpenses(expenses, filter, categoryNames)
+  const groups = dayGroups(visible)
 
   return (
     <>
@@ -53,6 +60,53 @@ function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, dup
           </p>
         )}
       </div>
+      <div className="relative flex flex-col gap-4 empty:hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {groups.map((group, groupIndex) => (
+            <m.div
+              key={group.id}
+              layout="position"
+              // Se mueve solo si cambia lo que tiene arriba
+              layoutDependency={groups.slice(0, groupIndex).reduce((count, previous) => count + previous.expenses.length, 0)}
+              transition={motionTransition.layout}
+              exit={EXIT}
+            >
+              <ListGroup
+                title={group.title}
+                // Con un solo gasto el total repetiría el monto de la fila
+                total={group.expenses.length > 1 ? formatAmount(group.expenses.reduce((sum, expense) => sum + expense.month_ars_cents, 0)) : undefined}
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {group.expenses.map((expense, index) => (
+                    <m.li
+                      key={expense.id}
+                      layout="position"
+                      layoutDependency={index}
+                      transition={motionTransition.layout}
+                      exit={EXIT}
+                    >
+                      <ExpenseRow
+                        as="div"
+                        expense={expense}
+                        category={categoryById.get(expense.category_id)}
+                        methodIcon={expense.payment_method && <MethodIcon method={expense.payment_method} size="xs" />}
+                        menu={
+                          <ExpenseRowActions
+                            expense={expense}
+                            categoryName={categoryNames.get(expense.category_id)}
+                            editTo={editTo(expense.id)}
+                            duplicateTo={duplicateTo(expense.id)}
+                          />
+                        }
+                      />
+                    </m.li>
+                  ))}
+                </AnimatePresence>
+              </ListGroup>
+            </m.div>
+          ))}
+        </AnimatePresence>
+      </div>
       {visible.length === 0 && (
         <ListEmpty title={DAILY.noResults}>
           <Button variant="outline" onClick={() => onFilterChange(NO_FILTER)}>
@@ -60,31 +114,6 @@ function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, dup
           </Button>
         </ListEmpty>
       )}
-      {dayGroups(visible).map((group) => (
-        <ListGroup
-          key={group.id}
-          title={group.title}
-          // Con un solo gasto el total repetiría el monto de la fila
-          total={group.expenses.length > 1 ? formatAmount(group.expenses.reduce((sum, expense) => sum + expense.month_ars_cents, 0)) : undefined}
-        >
-          {group.expenses.map((expense) => (
-            <ExpenseRow
-              key={expense.id}
-              expense={expense}
-              category={categoryById.get(expense.category_id)}
-              methodIcon={expense.payment_method && <MethodIcon method={expense.payment_method} size="xs" />}
-              menu={
-                <ExpenseRowActions
-                  expense={expense}
-                  categoryName={categoryNames.get(expense.category_id)}
-                  editTo={editTo(expense.id)}
-                  duplicateTo={duplicateTo(expense.id)}
-                />
-              }
-            />
-          ))}
-        </ListGroup>
-      ))}
     </>
   )
 }

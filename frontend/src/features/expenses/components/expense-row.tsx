@@ -15,15 +15,17 @@ type ExpenseRowProps = {
   methodIcon?: ReactNode
   // Vacío en los gastos que no se pueden cambiar
   menu: ReactNode
+  as?: "li" | "div"
 }
 
 // Concepto, "Categoría · Medio" debajo y el monto a la derecha; lo demás va en el menú
-function ExpenseRow({ expense, category, methodIcon, menu }: ExpenseRowProps) {
+function ExpenseRow({ expense, category, methodIcon, menu, as }: ExpenseRowProps) {
   const { extra, fx } = expenseExtras(expense)
   const method = expense.payment_method
 
   return (
     <ListRow
+      as={as}
       icon={<CategoryIcon name={category?.icon} />}
       title={
         <>

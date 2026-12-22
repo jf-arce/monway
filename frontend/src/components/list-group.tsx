@@ -47,7 +47,7 @@ function ListGroup({ title, total, urgent = false, collapsed = false, children }
         )}
       </h2>
       {open && (
-        <Card id={listId} className="gap-0 overflow-hidden py-0 sm:py-0">
+        <Card id={listId} className="relative gap-0 overflow-hidden py-0 sm:py-0">
           <ul className="divide-y">{children}</ul>
         </Card>
       )}

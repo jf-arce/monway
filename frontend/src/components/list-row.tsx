@@ -16,13 +16,15 @@ type ListRowProps = {
   // El botón propio de la fila: a la derecha del monto y, en angosto, debajo
   action?: ReactNode
   menu?: ReactNode
+  // Quien anima la lista ya pone el `li` por fuera
+  as?: "li" | "div"
 }
 
-function ListRow({ icon, title, lead, details, amount, amountDetail, action, menu }: ListRowProps) {
+function ListRow({ icon, title, lead, details, amount, amountDetail, action, menu, as: Root = "li" }: ListRowProps) {
   const isCompact = useIsCompact()
 
   return (
-    <li>
+    <Root>
       <Item className={"@container flex-nowrap items-center rounded-none border-0 px-4 py-3"}>
         <ItemMedia>
           <IconTile>{icon}</IconTile>
@@ -50,7 +52,7 @@ function ListRow({ icon, title, lead, details, amount, amountDetail, action, men
           {menu}
         </ItemActions>
       </Item>
-    </li>
+    </Root>
   )
 }
 
