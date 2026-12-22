@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { Check, ChevronDown } from "lucide-react"
-import { type ReactNode, useId, useState } from "react"
+import { type FocusEvent, type PointerEvent, type ReactNode, useId, useState } from "react"
 import { DAILY } from "@/features/expenses/constants"
 import { formatAmount } from "@/lib/money"
 
@@ -13,19 +13,25 @@ type BreakdownItem = {
   rest?: readonly BreakdownItem[]
 }
 
-// De mayor a menor: cada tramo de la barra es un poco más claro, y la lista de abajo dice el nombre y el porcentaje
-const SHADES = ["bg-primary", "bg-primary/70", "bg-primary/45", "bg-primary/30", "bg-muted-foreground/40"]
+// En orden de mayor a menor, y gris para "Otras". La lista dice nombre y porcentaje: el color no va solo
+const COLORS = [
+  { fill: "bg-chart-1", hover: "hover:bg-chart-1/15" },
+  { fill: "bg-chart-2", hover: "hover:bg-chart-2/15" },
+  { fill: "bg-chart-3", hover: "hover:bg-chart-3/15" },
+  { fill: "bg-chart-4", hover: "hover:bg-chart-4/15" },
+  { fill: "bg-muted-foreground/40", hover: "hover:bg-muted-foreground/15" },
+]
 
 const ROW =
-  "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-1 text-left outline-none transition-colors hover:bg-primary/10 focus-visible:border-ring"
+  "flex min-h-11 w-full items-center gap-2 rounded-md border border-transparent px-1 text-left outline-none transition-colors focus-visible:border-ring"
 
-type RowProps = { item: BreakdownItem; shade: string | undefined; children?: ReactNode }
+type RowProps = { item: BreakdownItem; color: string | undefined; children?: ReactNode }
 
-function RowContent({ item, shade, selected, children }: RowProps & { selected?: boolean }) {
+function RowContent({ item, color, selected, children }: RowProps & { selected?: boolean }) {
   return (
     <>
       <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
-        {selected ? <Check className="size-4 text-primary" /> : <span className={cn("size-2.5 rounded-full", shade)} />}
+        {selected ? <Check className="size-4 text-primary" /> : <span className={cn("size-2.5 rounded-full", color)} />}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-1 leading-tight wrap-anywhere">
         {item.name}
@@ -47,21 +53,32 @@ type CategoryBreakdownProps = {
 function CategoryBreakdown({ items, selected, onToggle }: CategoryBreakdownProps) {
   const [expanded, setExpanded] = useState(false)
   const listId = useId()
+  // El tramo de la fila que tiene el mouse o el foco del teclado
+  const [pointed, setPointed] = useState<number | null>(null)
   if (items.length === 0) return null
 
   const isSelected = (item: BreakdownItem): boolean =>
     selected.includes(item.id) || (item.rest?.some(isSelected) ?? false)
   const dimmed = (item: BreakdownItem) => selected.length > 0 && !isSelected(item)
 
-  const categoryRow = (item: BreakdownItem, shade: string | undefined) => (
+  // Con el dedo no hay a qué apuntar: quedaría resaltado después de tocar
+  const pointing = (index: number) => ({
+    onPointerEnter: (event: PointerEvent) => event.pointerType !== "touch" && setPointed(index),
+    onPointerLeave: () => setPointed(null),
+    onFocus: (event: FocusEvent) => event.currentTarget.matches(":focus-visible") && setPointed(index),
+    onBlur: () => setPointed(null),
+  })
+
+  const categoryRow = (item: BreakdownItem, index: number) => (
     <li key={item.id}>
       <button
         type="button"
         aria-pressed={selected.includes(item.id)}
-        className={cn(ROW, dimmed(item) && "text-muted-foreground")}
+        className={cn(ROW, COLORS[index]?.hover, dimmed(item) && "text-muted-foreground")}
         onClick={() => onToggle(item.id)}
+        {...pointing(index)}
       >
-        <RowContent item={item} shade={shade} selected={selected.includes(item.id)} />
+        <RowContent item={item} color={COLORS[index]?.fill} selected={selected.includes(item.id)} />
       </button>
     </li>
   )
@@ -73,7 +90,11 @@ function CategoryBreakdown({ items, selected, onToggle }: CategoryBreakdownProps
         {items.map((item, index) => (
           <span
             key={item.id}
-            className={cn("h-full", SHADES[index], dimmed(item) && "opacity-30")}
+            className={cn(
+              "h-full transition-opacity",
+              COLORS[index]?.fill,
+              (pointed === null ? dimmed(item) : pointed !== index) && "opacity-30",
+            )}
             style={{ width: `${item.percent}%` }}
           />
         ))}
@@ -81,7 +102,7 @@ function CategoryBreakdown({ items, selected, onToggle }: CategoryBreakdownProps
       <ul id={listId} className="grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2">
         {items.flatMap((item, index) => {
           const { rest } = item
-          if (!rest) return [categoryRow(item, SHADES[index])]
+          if (!rest) return [categoryRow(item, index)]
           // Plegada, igual se ven las que se están filtrando
           const shown = expanded ? rest : rest.filter(isSelected)
           return [
@@ -90,15 +111,16 @@ function CategoryBreakdown({ items, selected, onToggle }: CategoryBreakdownProps
                 type="button"
                 aria-expanded={expanded}
                 aria-controls={listId}
-                className={cn(ROW, dimmed(item) && "text-muted-foreground")}
+                className={cn(ROW, COLORS[index]?.hover, dimmed(item) && "text-muted-foreground")}
                 onClick={() => setExpanded(!expanded)}
+                {...pointing(index)}
               >
-                <RowContent item={item} shade={SHADES[index]}>
+                <RowContent item={item} color={COLORS[index]?.fill}>
                   <ChevronDown aria-hidden className={cn("size-4 shrink-0 transition-transform", expanded && "rotate-180")} />
                 </RowContent>
               </button>
             </li>,
-            ...shown.map((other) => categoryRow(other, SHADES[index])),
+            ...shown.map((other) => categoryRow(other, index)),
           ]
         })}
       </ul>
