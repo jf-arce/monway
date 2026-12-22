@@ -731,7 +731,7 @@ test("tocar una categoría de En qué se fue filtra la lista y tocarla de nuevo 
   expect(health).toHaveAttribute("aria-pressed", "true")
 })
 
-test("Otras despliega el resto de las categorías y limpiar los filtros las suelta", async () => {
+test("Resto despliega las demás categorías y limpiar los filtros las suelta", async () => {
   const ids = [SUPER, HEALTH, "c3", "c4", "c5"]
   const { user } = setup({
     expenses: ids.map((category_id, index) =>
@@ -740,7 +740,7 @@ test("Otras despliega el resto de las categorías y limpiar los filtros las suel
   })
 
   const breakdown = await screen.findByRole("region", { name: "En qué se fue" })
-  const others = within(breakdown).getByRole("button", { name: /^Otras/ })
+  const others = within(breakdown).getByRole("button", { name: /^Resto/ })
   expect(others).toHaveAttribute("aria-expanded", "false")
   expect(within(breakdown).getAllByRole("button")).toHaveLength(5)
 

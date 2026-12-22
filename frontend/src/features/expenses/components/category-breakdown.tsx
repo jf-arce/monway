@@ -9,11 +9,11 @@ type BreakdownItem = {
   name: string
   cents: number
   percent: number
-  // Lo que junta "Otras"
+  // Lo que junta "Resto"
   rest?: readonly BreakdownItem[]
 }
 
-// En orden de mayor a menor, y gris para "Otras". La lista dice nombre y porcentaje: el color no va solo
+// En orden de mayor a menor, y gris para "Resto". La lista dice nombre y porcentaje: el color no va solo
 const COLORS = [
   { fill: "bg-chart-1", hover: "hover:bg-chart-1/15" },
   { fill: "bg-chart-2", hover: "hover:bg-chart-2/15" },

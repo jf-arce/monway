@@ -84,7 +84,7 @@ const DAILY = {
   spent: "Gastado del día a día",
   today: "Hoy",
   byCategory: "En qué se fue",
-  others: "Otras",
+  others: "Resto",
   repeatTitle: "Repetir",
   repeatAria: (name: string) => `Repetir ${name}`,
   duplicate: "Duplicar",
