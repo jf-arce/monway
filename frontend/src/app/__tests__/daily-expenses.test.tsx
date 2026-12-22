@@ -18,6 +18,7 @@ const HEALTH = "c1000000-0000-4000-8000-000000000002"
 const VISA = "a1000000-0000-4000-8000-000000000001"
 const CASH = "a1000000-0000-4000-8000-000000000002"
 const CASA = "/households/casa"
+const DAILY = "/personal/expenses/daily"
 
 const visa = { id: VISA, kind: "credit_card", name: "Visa", provider: "", bank: "" } as const
 const cash = { id: CASH, kind: "cash", name: "Efectivo", provider: "", bank: "" } as const
@@ -139,13 +140,25 @@ function setup({ path = "/personal/expenses", expenses = [], previous = [], recu
     gets.push(url)
     if (url.includes("/fx-rates?")) return Response.json(rates)
     if (url.includes("/expenses?month=2026-11")) {
-      return Response.json({ expenses: previous, total_ars_cents: 0, today_ars_cents: null })
+      return Response.json({
+        expenses: previous,
+        total_ars_cents: previous.reduce((total, item) => total + item.month_ars_cents, 0),
+        today_ars_cents: null,
+        daily_ars_cents: 0,
+        recurring_ars_cents: 0,
+        today_daily_ars_cents: null,
+      })
     }
     if (url.includes("/expenses?month=")) {
+      const sum = (items: Expense[]) => items.reduce((total, item) => total + item.month_ars_cents, 0)
+      const personal = url.startsWith("/api/personal")
       return Response.json({
         expenses: current,
-        total_ars_cents: current.reduce((sum, item) => sum + item.month_ars_cents, 0),
+        total_ars_cents: sum(current),
         today_ars_cents: 0,
+        daily_ars_cents: personal ? sum(current.filter((item) => !item.is_recurring_payment)) : null,
+        recurring_ars_cents: personal ? sum(current.filter((item) => item.is_recurring_payment)) : null,
+        today_daily_ars_cents: personal ? 0 : null,
       })
     }
     const detail = /\/expenses\/([^/?]+)$/.exec(url)?.[1]
@@ -346,7 +359,7 @@ test("en un hogar se elige quién pagó, y si fue otra persona el gasto va sin m
 })
 
 test("Día a día tiene su botón, que abre el alta sin preguntar el tipo", async () => {
-  const { user } = setup()
+  const { user } = setup({ path: DAILY })
 
   await user.click(await within(await screen.findByRole("main")).findByRole("link", { name: "Cargar gasto" }))
 
@@ -364,6 +377,7 @@ test("con solo lectura, la URL de cargar gasto no abre nada", async () => {
 
 test("Día a día muestra los totales, los días y las cuotas de compras anteriores", async () => {
   setup({
+    path: DAILY,
     expenses: [
       expense("a", { note: "Coto" }),
       expense("b", { spent_on: "2026-09-15", installment: 4, installments: 12, month_cents: 100, month_ars_cents: 100, payment_method: visa }),
@@ -375,7 +389,7 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
   const installments = screen.getByRole("region", { name: "Cuotas de compras anteriores" })
   expect(within(installments).getByRole("listitem")).toHaveTextContent(/Visa.*Cuota 4 de 12/)
   expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("$ 12.501")
-  expect(screen.getByRole("link", { name: "Ver meses anteriores" })).toHaveAttribute("href", "/personal/transactions?month=2026-11")
+  expect(screen.getByRole("link", { name: "Ver meses anteriores" })).toHaveAttribute("href", "/personal/expenses?month=2026-11")
 })
 
 test("Día a día filtra por categoría y busca, y avisa si nada coincide", async () => {
@@ -397,6 +411,7 @@ test("Día a día filtra por categoría y busca, y avisa si nada coincide", asyn
 
 test("sugiere repetir lo que más se carga y abre el alta sin monto", async () => {
   const { user, router } = setup({
+    path: DAILY,
     expenses: [expense("a", { note: "Coto", spent_on: "2026-12-05" }), expense("b", { note: "Coto", spent_on: "2026-12-06" })],
     previous: [expense("c", { note: "Kiosco", spent_on: "2026-11-05" })],
   })
@@ -436,7 +451,7 @@ test("las pestañas llevan de Recurrentes a Día a día", async () => {
   await user.click(screen.getByRole("tab", { name: "Día a día" }))
 
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe("/personal/expenses")
+  expect(router.state.location.pathname).toBe(DAILY)
   // Las pestañas no se vuelven a montar: si lo hicieran, el indicador aparecería sin deslizarse
   expect(screen.getByRole("tablist", { name: "Vista de gastos" })).toBe(tabs)
 })
@@ -578,6 +593,7 @@ test("la fila no tiene botones sueltos: todas las acciones van en el menú", asy
 
 test("avisa lo que vence hoy o ya venció y lleva a pagarlo", async () => {
   const { user, router } = setup({
+    path: DAILY,
     expenses: [expense("a", { note: "Coto" })],
     recurring: [
       { ...RECURRING, id: "luz", name: "Luz", next_due_on: "2026-12-07" },
@@ -638,4 +654,78 @@ test("un gasto que ya no existe vuelve a la lista", async () => {
   const { router } = setup({ path: "/personal/transactions/borrado/edit" })
 
   await waitFor(() => expect(router.state.location.pathname).toBe("/personal/transactions"))
+})
+
+const BOTH_KINDS = [
+  expense("a", { note: "Coto" }),
+  expense("b", { note: "Luz", is_recurring_payment: true, category_id: HEALTH, amount_cents: 100000, amount_ars_cents: 100000 }),
+]
+
+test("Todos suma los dos tipos, dice cuánto es de cada uno y filtra por tipo", async () => {
+  const { user } = setup({ expenses: BOTH_KINDS })
+
+  const summary = await screen.findByRole("region", { name: "Resumen del mes" })
+  expect(summary).toHaveTextContent("Gastado en diciembre")
+  expect(summary).toHaveTextContent("$ 13.500")
+  expect(summary).toHaveTextContent("Día a día $ 12.500 · Recurrentes $ 1.000")
+
+  await choose(user, "Filtrar por tipo", "Recurrentes")
+  await user.keyboard("{Escape}")
+  expect(screen.getByText("Luz")).toBeInTheDocument()
+  expect(screen.queryByText("Coto")).not.toBeInTheDocument()
+  expect(screen.getByRole("status")).toHaveTextContent("1 gasto · $ 1.000")
+  expect(summary).toHaveTextContent("$ 13.500")
+})
+
+test("Día a día deja afuera los pagos de recurrentes, de la lista y del total", async () => {
+  setup({ path: DAILY, expenses: BOTH_KINDS })
+
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
+  expect(screen.queryByText("Luz")).not.toBeInTheDocument()
+  expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("Gastado del día a día$ 12.500")
+  expect(screen.queryByRole("region", { name: "En qué se fue" })).not.toBeInTheDocument()
+  expect(screen.queryByRole("combobox", { name: "Filtrar por tipo" })).not.toBeInTheDocument()
+})
+
+test("Todos cambia de mes, no pasa del actual y el mes viaja entre pestañas", async () => {
+  const { user, router, gets } = setup({ previous: [expense("c", { note: "Kiosco", spent_on: "2026-11-05" })] })
+  expect(await screen.findByRole("button", { name: "Mes siguiente" })).toBeDisabled()
+
+  await user.click(screen.getByRole("button", { name: "Mes anterior" }))
+  await waitFor(() => expect(gets).toContain("/api/personal/expenses?month=2026-10"))
+  expect(await screen.findByText("Kiosco")).toBeInTheDocument()
+  expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("Gastado en noviembre")
+
+  await user.click(screen.getByRole("tab", { name: "Día a día" }))
+  expect(router.state.location.search).toBe("?month=2026-11")
+  await user.click(screen.getByRole("tab", { name: "Todos" }))
+  expect(await screen.findByText("Kiosco")).toBeInTheDocument()
+})
+
+test.each([
+  ["Todos", "/personal/expenses", ""],
+  ["Todos en un mes anterior", "/personal/expenses", "?month=2026-11"],
+  ["Día a día", DAILY, ""],
+])("editar desde %s vuelve a la misma pestaña y mes", async (_, path, search) => {
+  const list = [expense("a", { note: "Coto" })]
+  const { user, router } = setup({ path: path + search, expenses: list, previous: list })
+
+  await openMenu(user, "Coto")
+  await user.click(await screen.findByRole("menuitem", { name: "Editar" }))
+  await user.click(await screen.findByRole("button", { name: "Cerrar" }))
+
+  await waitFor(() => expect(router.state.location.pathname).toBe(path))
+  expect(router.state.location.search).toBe(search)
+})
+
+test.each([
+  ["/personal/expenses", "¿Qué gasto querés cargar?"],
+  [DAILY, "Cargar gasto del día a día"],
+])("Cargar gasto en %s abre su diálogo", async (path, title) => {
+  const { user } = setup({ path, expenses: [expense("a", { note: "Coto" })] })
+  await screen.findByText("Coto")
+
+  await user.click(within(screen.getByRole("main")).getByRole("link", { name: "Cargar gasto" }))
+
+  expect(await screen.findByRole("dialog", { name: title })).toBeInTheDocument()
 })

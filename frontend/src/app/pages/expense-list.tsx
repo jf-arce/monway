@@ -20,10 +20,11 @@ type ExpenseListProps = {
   onFilterChange: (filter: ExpenseFilter) => void
   editTo: (id: string) => To
   duplicateTo: (id: string) => To
+  withKind?: boolean
 }
 
 // El buscador con los selectores y los gastos agrupados por día
-function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, duplicateTo }: ExpenseListProps) {
+function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, duplicateTo, withKind }: ExpenseListProps) {
   const categoryNames = new Map(categories.map(({ id, name }) => [id, name]))
   const categoryById = new Map(categories.map((category) => [category.id, category]))
   const usedCategories = new Set(expenses.map((expense) => expense.category_id))
@@ -41,10 +42,14 @@ function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, dup
           methods={[...usedMethods.values()]}
           value={filter}
           onChange={onFilterChange}
+          withKind={withKind}
         />
         {isFiltering(filter) && (
-          <p role="status" className="sr-only">
-            {DAILY.results(visible.length)}
+          <p role="status" className="text-sm text-muted-foreground tabular-nums">
+            {DAILY.filtered(
+              DAILY.results(visible.length),
+              formatAmount(visible.reduce((sum, expense) => sum + expense.month_ars_cents, 0)),
+            )}
           </p>
         )}
       </div>

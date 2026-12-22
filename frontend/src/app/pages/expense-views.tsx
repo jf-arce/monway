@@ -1,30 +1,40 @@
-import { useNavigate } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { PERSONAL, RECURRING_EXPENSES_PATH, spacePath } from "@/config/paths"
+import { DAILY_EXPENSES_PATH, keepMonth, PERSONAL, RECURRING_EXPENSES_PATH, spacePath } from "@/config/paths"
 import { DAILY } from "@/features/expenses/constants"
 
 const VIEWS = {
-  daily: { path: spacePath(PERSONAL, "expenses"), label: DAILY.daily },
+  all: { path: spacePath(PERSONAL, "expenses"), label: DAILY.all },
+  daily: { path: DAILY_EXPENSES_PATH, label: DAILY.daily },
   recurring: { path: RECURRING_EXPENSES_PATH, label: DAILY.recurring },
 }
 
-// Las dos vistas de Gastos en Personal. Cada una es una ruta
-function ExpenseViews({ current }: { current: keyof typeof VIEWS }) {
+type ExpenseView = keyof typeof VIEWS
+
+const isView = (value: string): value is ExpenseView => value in VIEWS
+
+// Las vistas de Gastos en Personal. Cada una es una ruta
+function ExpenseViews({ current }: { current: ExpenseView }) {
   const navigate = useNavigate()
+  const { search } = useLocation()
 
   return (
     <Tabs
       value={current}
       onValueChange={(next: string) => {
-        if (next === "daily" || next === "recurring") void navigate(VIEWS[next].path)
+        if (isView(next)) void navigate({ pathname: VIEWS[next].path, search: keepMonth(search) })
       }}
     >
-      <TabsList aria-label={DAILY.views} className="w-full sm:w-80">
-        <TabsTrigger value="daily">{VIEWS.daily.label}</TabsTrigger>
-        <TabsTrigger value="recurring">{VIEWS.recurring.label}</TabsTrigger>
+      <TabsList aria-label={DAILY.views} className="w-full sm:w-96">
+        {Object.entries(VIEWS).map(([value, view]) => (
+          <TabsTrigger key={value} value={value}>
+            {view.label}
+          </TabsTrigger>
+        ))}
       </TabsList>
     </Tabs>
   )
 }
 
 export { ExpenseViews }
+export type { ExpenseView }

@@ -6,7 +6,7 @@ import { ExpenseRowActions } from "@/app/pages/expense-row-actions"
 import { PageHeader } from "@/components/page-header"
 import { StatCard, StatGrid } from "@/components/stat-card"
 import { Button } from "@/components/ui/button"
-import { spacePath } from "@/config/paths"
+import { MONTH_PARAM, spacePath } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { ExpenseFilters } from "@/features/expenses/components/expense-filters"
@@ -18,8 +18,6 @@ import { filterExpenses, isFiltering, NO_FILTER } from "@/features/expenses/util
 import { monthFrom } from "@/features/expenses/utils/months"
 import { useSpace } from "@/hooks/use-space"
 import { formatAmount } from "@/lib/money"
-
-const MONTH_PARAM = "month"
 
 function MonthContent({ month }: { month: string }) {
   const space = useSpace()

@@ -20,10 +20,21 @@ const spacePath = (space: Space, section: Section) => `${spacePrefix(space)}/${s
 
 const householdEditPath = (householdId: string) => `${spacePath(householdSpace(householdId), "members")}/edit`
 
-// Los que se repiten son solo de Personal. Los del día a día van en `/expenses` en los dos espacios
+// `/expenses` es la vista de todos los gastos en los dos espacios. Las vistas por tipo son solo de Personal
+const DAILY_EXPENSES_PATH = `${spacePath(PERSONAL, "expenses")}/daily`
+
 const RECURRING_EXPENSES_PATH = `${spacePath(PERSONAL, "expenses")}/recurring`
 
 const PERSONAL_HOME = spacePath(PERSONAL, "home")
+
+// El mes que se está mirando
+const MONTH_PARAM = "month"
+
+// Para no perder el mes al cambiar de vista
+function keepMonth(search: string) {
+  const month = new URLSearchParams(search).get(MONTH_PARAM)
+  return month ? `?${new URLSearchParams({ [MONTH_PARAM]: month })}` : ""
+}
 
 // Crear un hogar y cargar un gasto se abren sobre la pantalla actual, así que van como parámetro y no como ruta
 const NEW_PARAM = "new"
@@ -106,6 +117,9 @@ const paths = {
 
 export {
   copyOf,
+  DAILY_EXPENSES_PATH,
+  keepMonth,
+  MONTH_PARAM,
   ONBOARDING_PATH,
   ONBOARDING_STEPS,
   PERSONAL,

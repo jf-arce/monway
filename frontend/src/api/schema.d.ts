@@ -757,6 +757,12 @@ export interface components {
             total_ars_cents: number;
             /** Today Ars Cents */
             today_ars_cents: number | null;
+            /** Daily Ars Cents */
+            daily_ars_cents: number | null;
+            /** Recurring Ars Cents */
+            recurring_ars_cents: number | null;
+            /** Today Daily Ars Cents */
+            today_daily_ars_cents: number | null;
         };
         /** PayerOut */
         PayerOut: {

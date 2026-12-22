@@ -1,10 +1,15 @@
 import { Search } from "lucide-react"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { TRANSACTIONS } from "@/features/expenses/constants"
+import { DAILY, TRANSACTIONS } from "@/features/expenses/constants"
 import type { ExpenseFilter } from "@/features/expenses/utils/filter-expenses"
 
 type Option = { id: string; name: string }
+
+const KINDS: readonly Option[] = [
+  { id: "daily", name: DAILY.daily },
+  { id: "recurring", name: DAILY.recurring },
+]
 
 type MultiSelectProps = {
   label: string
@@ -24,7 +29,7 @@ function MultiSelect({ label, options, value, onChange, all, many }: MultiSelect
 
   return (
     <Select multiple items={options.map(({ id, name }) => ({ value: id, label: name }))} value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className="@2xl:w-56">
+      <SelectTrigger aria-label={label} className="@2xl:flex-1 @4xl:w-48 @4xl:flex-none">
         <SelectValue>{summary}</SelectValue>
       </SelectTrigger>
       <SelectContent>
@@ -43,12 +48,13 @@ type ExpenseFiltersProps = {
   methods: readonly Option[]
   value: ExpenseFilter
   onChange: (value: ExpenseFilter) => void
+  withKind?: boolean
 }
 
-function ExpenseFilters({ categories, methods, value, onChange }: ExpenseFiltersProps) {
+function ExpenseFilters({ categories, methods, value, onChange, withKind = false }: ExpenseFiltersProps) {
   return (
-    <div className="flex flex-col gap-2 @2xl:flex-row">
-      <InputGroup className="@2xl:flex-1">
+    <div className="flex flex-col gap-2 @2xl:flex-row @2xl:flex-wrap @4xl:flex-nowrap">
+      <InputGroup className="@2xl:basis-full @4xl:flex-1 @4xl:basis-0">
         <InputGroupAddon>
           <Search aria-hidden />
         </InputGroupAddon>
@@ -60,6 +66,16 @@ function ExpenseFilters({ categories, methods, value, onChange }: ExpenseFilters
           onChange={(event) => onChange({ ...value, query: event.target.value })}
         />
       </InputGroup>
+      {withKind && (
+        <MultiSelect
+          label={TRANSACTIONS.kindsLabel}
+          options={KINDS}
+          value={value.kinds}
+          onChange={(next) => onChange({ ...value, kinds: next })}
+          all={TRANSACTIONS.allKinds}
+          many={TRANSACTIONS.manyKinds}
+        />
+      )}
       <MultiSelect
         label={TRANSACTIONS.categoriesLabel}
         options={categories}

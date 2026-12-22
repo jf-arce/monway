@@ -64,14 +64,22 @@ const EXPENSE_LIST = {
   yesterday: "Ayer",
 }
 
+const ALL_EXPENSES = {
+  spentIn: (month: string) => `Gastado en ${month}`,
+  split: (daily: string, recurring: string) => `Día a día ${daily} · Recurrentes ${recurring}`,
+  closedComparisonDetail: "que el mes anterior",
+  emptyMonth: "No hay gastos en este mes",
+}
+
 const DAILY = {
+  all: "Todos",
   daily: "Día a día",
   recurring: "Recurrentes",
   views: "Vista de gastos",
   previousMonths: "Ver meses anteriores",
   emptyTitle: "Todavía no cargaste gastos este mes",
   emptyDescription: "Los que cargues aparecen acá, agrupados por día.",
-  spent: "Gastado este mes",
+  spent: "Gastado del día a día",
   today: "Hoy",
   byCategory: "En qué se fue",
   others: "Otras",
@@ -80,6 +88,7 @@ const DAILY = {
   duplicate: "Duplicar",
   noResults: "No hay gastos que coincidan",
   results: (count: number) => (count === 1 ? "1 gasto" : `${count} gastos`),
+  filtered: (results: string, amount: string) => `${results} · ${amount}`,
   due: {
     today: (name: string) => `${name} vence hoy`,
     overdue: (name: string, date: string) => `${name} venció el ${date}`,
@@ -143,6 +152,9 @@ const TRANSACTIONS = {
   methodsLabel: "Filtrar por medio de pago",
   allMethods: "Todos los medios",
   manyMethods: (count: number) => `${count} medios`,
+  kindsLabel: "Filtrar por tipo",
+  allKinds: "Todos los tipos",
+  manyKinds: (count: number) => `${count} tipos`,
 }
 
 const RECURRING_PAYMENT = {
@@ -177,6 +189,7 @@ const MOVE_EXPENSE = {
 }
 
 export {
+  ALL_EXPENSES,
   CREDIT_CARD,
   DAILY,
   DELETE_EXPENSE,
