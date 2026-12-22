@@ -707,3 +707,57 @@ test.each([
 
   expect(await screen.findByRole("dialog", { name: title })).toBeInTheDocument()
 })
+
+test("tocar una categoría de En qué se fue filtra la lista y tocarla de nuevo la suelta", async () => {
+  const { user } = setup({
+    expenses: [expense("a", { note: "Coto" }), expense("f", { note: "Farmacia", category_id: HEALTH, amount_cents: 100000, amount_ars_cents: 100000 })],
+  })
+
+  const breakdown = await screen.findByRole("region", { name: "En qué se fue" })
+  const health = within(breakdown).getByRole("button", { name: /^Salud/ })
+  await user.click(health)
+
+  expect(health).toHaveAttribute("aria-pressed", "true")
+  expect(screen.queryByText("Coto")).not.toBeInTheDocument()
+  expect(screen.getByRole("combobox", { name: "Filtrar por categoría" })).toHaveTextContent("Salud")
+  expect(within(breakdown).getByRole("button", { name: /^Supermercado/ })).toHaveTextContent("93 %")
+
+  await user.click(health)
+  expect(health).toHaveAttribute("aria-pressed", "false")
+  expect(screen.getByText("Coto")).toBeInTheDocument()
+
+  await choose(user, "Filtrar por categoría", "Salud")
+  await user.keyboard("{Escape}")
+  expect(health).toHaveAttribute("aria-pressed", "true")
+})
+
+test("Otras despliega el resto de las categorías y limpiar los filtros las suelta", async () => {
+  const ids = [SUPER, HEALTH, "c3", "c4", "c5"]
+  const { user } = setup({
+    expenses: ids.map((category_id, index) =>
+      expense(`g${index}`, { note: `Gasto ${index}`, category_id, amount_cents: 1000 - index, amount_ars_cents: 1000 - index }),
+    ),
+  })
+
+  const breakdown = await screen.findByRole("region", { name: "En qué se fue" })
+  const others = within(breakdown).getByRole("button", { name: /^Otras/ })
+  expect(others).toHaveAttribute("aria-expanded", "false")
+  expect(within(breakdown).getAllByRole("button")).toHaveLength(5)
+
+  await user.click(others)
+  expect(others).toHaveAttribute("aria-expanded", "true")
+  const extra = within(breakdown).getAllByRole("button")[5]
+  if (!extra) throw new Error("Falta la categoría desplegada")
+  await user.click(extra)
+  expect(screen.getByText("Gasto 4")).toBeInTheDocument()
+  expect(screen.queryByText("Gasto 0")).not.toBeInTheDocument()
+
+  // Plegada, la que filtra sigue a la vista
+  await user.click(others)
+  expect(within(breakdown).getAllByRole("button", { pressed: true })).toHaveLength(1)
+
+  await user.type(screen.getByRole("searchbox", { name: "Buscar gastos" }), "zzz")
+  await user.click(await screen.findByRole("button", { name: "Limpiar filtros" }))
+  expect(within(breakdown).queryByRole("button", { pressed: true })).not.toBeInTheDocument()
+  expect(screen.getByText("Gasto 0")).toBeInTheDocument()
+})

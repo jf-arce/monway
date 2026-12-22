@@ -11,7 +11,7 @@ test("ordena de mayor a menor y junta lo que no entra en una sola", () => {
   expect(shares).toEqual([
     { categoryId: "b", cents: 600, percent: 60 },
     { categoryId: "a", cents: 200, percent: 20 },
-    { categoryId: null, cents: 200, percent: 20 },
+    { categoryId: null, cents: 200, percent: 20, rest: [{ categoryId: "c", cents: 200, percent: 20 }] },
   ])
 })
 

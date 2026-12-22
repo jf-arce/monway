@@ -7,12 +7,12 @@ import { AddCard } from "@/components/add-card"
 import { MONTH_PARAM, spacePath, withCopy, withNew } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
-import { CategoryBreakdown } from "@/features/expenses/components/category-breakdown"
+import { type BreakdownItem, CategoryBreakdown } from "@/features/expenses/components/category-breakdown"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
 import { MonthHeader } from "@/features/expenses/components/month-header"
 import { MonthPicker } from "@/features/expenses/components/month-picker"
 import { ALL_EXPENSES, DAILY, EXPENSE_FORM, MONTH_SUMMARY } from "@/features/expenses/constants"
-import { categoryShares } from "@/features/expenses/utils/category-shares"
+import { categoryShares, type Share } from "@/features/expenses/utils/category-shares"
 import { NO_FILTER } from "@/features/expenses/utils/filter-expenses"
 import { monthPace } from "@/features/expenses/utils/month-pace"
 import { isoMonth, monthFrom, monthName, shiftMonth } from "@/features/expenses/utils/months"
@@ -49,12 +49,21 @@ function MonthContent({ month }: { month: string }) {
     )
   }
   const categoryNames = new Map(categories.data.map(({ id, name }) => [id, name]))
-  const breakdown = categoryShares(expenses, MAX_CATEGORIES).map((share) => ({
-    id: share.categoryId ?? "others",
-    name: share.categoryId === null ? DAILY.others : (categoryNames.get(share.categoryId) ?? ""),
-    cents: share.cents,
-    percent: share.percent,
-  }))
+  const toItem = ({ categoryId, cents, percent, rest }: Share): BreakdownItem => ({
+    id: categoryId ?? "others",
+    name: categoryId === null ? DAILY.others : (categoryNames.get(categoryId) ?? ""),
+    cents,
+    percent,
+    rest: rest?.map(toItem),
+  })
+  const breakdown = categoryShares(expenses, MAX_CATEGORIES).map(toItem)
+  const toggleCategory = (id: string) =>
+    setFilter({
+      ...filter,
+      categories: filter.categories.includes(id)
+        ? filter.categories.filter((category) => category !== id)
+        : [...filter.categories, id],
+    })
 
   return (
     <>
@@ -72,7 +81,7 @@ function MonthContent({ month }: { month: string }) {
             : ALL_EXPENSES.split(formatAmount(daily), formatAmount(recurring))
         }
       />
-      <CategoryBreakdown items={breakdown} />
+      <CategoryBreakdown items={breakdown} selected={filter.categories} onToggle={toggleCategory} />
       <ExpenseList
         expenses={expenses}
         categories={categories.data}
