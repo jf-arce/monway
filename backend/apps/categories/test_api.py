@@ -23,7 +23,7 @@ def test_lists_the_system_categories_in_order(client: Client) -> None:
     body = response.json()
     assert [c['slug'] for c in body] == [
         'vivienda', 'servicios', 'impuestos', 'supermercado', 'comida-afuera', 'transporte', 'auto',
-        'salud', 'educacion', 'mascotas', 'ocio', 'suscripciones', 'ropa', 'tecnologia', 'muebles', 'regalos', 'otros',
+        'salud', 'educacion', 'mascotas', 'ocio', 'ropa', 'tecnologia', 'muebles', 'regalos', 'otros',
     ]
     assert body[0] | {'id': None} == {'id': None, 'slug': 'vivienda', 'name': 'Vivienda', 'icon': 'house'}
 
