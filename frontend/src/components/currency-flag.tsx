@@ -32,7 +32,7 @@ function UnitedStates() {
 // Decorativa: la moneda ya se lee en el texto de al lado
 function CurrencyFlag({ currency }: { currency: Currency }) {
   return (
-    <svg viewBox="0 0 20 14" className="h-3.5 w-5 shrink-0 rounded-[2px] ring-1 ring-foreground/20" aria-hidden>
+    <svg viewBox="0 0 20 14" className="h-3.5 w-5 shrink-0 rounded-[2px]" aria-hidden>
       {currency === "ARS" ? <Argentina /> : <UnitedStates />}
     </svg>
   )
