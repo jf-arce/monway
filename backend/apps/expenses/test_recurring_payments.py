@@ -221,7 +221,7 @@ def test_deleting_the_recurring_expense_keeps_its_payments(logged: Client, on_da
 
     assert logged.delete(f'{RECURRING}/{recurring}').status_code == 204
 
-    assert logged.get(f'{PERSONAL}/{payment}').json()['is_recurring_payment'] is False
+    assert logged.get(f'{PERSONAL}/{payment}').json()['is_recurring_payment'] is True
     assert logged.delete(f'{PERSONAL}/{payment}').status_code == 204
 
 

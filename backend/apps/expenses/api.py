@@ -11,7 +11,7 @@ from django.utils import timezone
 from ninja import Query, Router, Schema, Status
 from pydantic import AfterValidator, ConfigDict, Field, StringConstraints
 
-from apps.calculations.month import month_expenses
+from apps.calculations.month import month_expenses, month_totals
 from apps.categories.models import Category
 from apps.households.models import MemberStatus, Role
 from apps.households.permissions import (
@@ -134,6 +134,10 @@ class MonthOut(Schema):
     total_ars_cents: int
     # Vacío si no es el mes en curso.
     today_ars_cents: int | None
+    # La separación por tipo va solo en Personal: en un hogar la marca la ve quien cargó el gasto.
+    daily_ars_cents: int | None
+    recurring_ars_cents: int | None
+    today_daily_ars_cents: int | None
 
 
 def payer_out(user: User) -> PayerOut:
@@ -164,7 +168,7 @@ def expense_out(expense: Expense, space: Space) -> ExpenseOut:
         installments=plan.count if plan else None,
         paid_by=payer_out(expense.paid_by) if expense.paid_by else None,
         is_one_off=expense.is_one_off,
-        is_recurring_payment=is_mine and expense.recurring_expense_id is not None,
+        is_recurring_payment=is_mine and expense.due_on is not None,
         is_mine=is_mine,
         can_edit=space.role is None or ROLE_RANK[space.role] >= ROLE_RANK[min_role_to_edit(is_mine)],
     )
@@ -267,7 +271,7 @@ def fields_of(
         'payment_method': method,
         'paid_by_id': payer_id,
         # Lo que se repite siempre es habitual.
-        'is_one_off': payload.is_one_off and (expense is None or expense.recurring_expense_id is None),
+        'is_one_off': payload.is_one_off and (expense is None or expense.due_on is None),
     }
 
 
@@ -287,8 +291,9 @@ def list_expenses(
 ) -> MonthOut:
     space = space_of(request)
     first_day = date.fromisoformat(f'{month}-01')
-    today = timezone.localdate()
     rows = month_expenses(expenses_of(space), first_day)
+    totals = month_totals(rows, first_day, timezone.localdate())
+    personal = space.household is None
     return MonthOut(
         expenses=[
             MonthExpenseOut(
@@ -299,12 +304,11 @@ def list_expenses(
             )
             for row in rows
         ],
-        total_ars_cents=sum(row.ars_cents for row in rows),
-        today_ars_cents=(
-            sum(row.ars_cents for row in rows if row.expense.spent_on == today)
-            if first_day == today.replace(day=1)
-            else None
-        ),
+        total_ars_cents=totals.total,
+        today_ars_cents=totals.today,
+        daily_ars_cents=totals.daily if personal else None,
+        recurring_ars_cents=totals.recurring if personal else None,
+        today_daily_ars_cents=totals.today_daily if personal else None,
     )
 
 

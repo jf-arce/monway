@@ -77,3 +77,44 @@ def test_the_list_does_not_query_per_expense(
     # Sesión, usuario y la lista
     with django_assert_num_queries(3):
         client.get(PERSONAL, {'month': '2026-12'})
+
+
+def test_splits_the_personal_month_by_kind(client: Client, ana: User, visa: PaymentMethod, payload: Payload) -> None:
+    client.force_login(ana)
+    post(client, payload | {'amount_cents': 3000})
+    post(client, payload | {
+        'amount_cents': 200, 'currency': 'USD', 'fx_rate': '1000', 'fx_source': 'manual', 'spent_on': '2026-12-02',
+    })
+    post(client, payload | {
+        'amount_cents': 1200, 'payment_method_id': str(visa.id), 'installments': 12, 'spent_on': '2026-11-15',
+    })
+    recurring = client.post('/api/personal/recurring-expenses', {
+        'name': 'Luz', 'category_id': payload['category_id'], 'currency': 'ARS', 'frequency': 'monthly',
+        'starts_on': '2026-12-07', 'amount_kind': 'fixed', 'amount_cents': 5000,
+    }, content_type='application/json').json()['id']
+    paid = client.post(f'/api/personal/recurring-expenses/{recurring}/payments', payload | {
+        'amount_cents': 5000, 'due_on': '2026-12-07',
+    }, content_type='application/json')
+    assert paid.status_code == 201
+
+    def totals() -> tuple[int, int, int, int]:
+        body = client.get(PERSONAL, {'month': '2026-12'}).json()
+        return (
+            body['total_ars_cents'], body['daily_ars_cents'], body['recurring_ars_cents'], body['today_daily_ars_cents'],
+        )
+
+    assert totals() == (208100, 203100, 5000, 3000)
+
+    client.delete(f'/api/personal/recurring-expenses/{recurring}')
+    assert totals() == (208100, 203100, 5000, 3000)
+
+    november = client.get(PERSONAL, {'month': '2026-11'}).json()
+    assert (november['daily_ars_cents'], november['recurring_ars_cents'], november['today_daily_ars_cents']) == (100, 0, None)
+
+
+def test_a_household_month_has_no_split(client: Client, casa: Household, team: dict[Role, HouseholdMember]) -> None:
+    client.force_login(team[Role.MEMBER].user)
+
+    body = client.get(household_url(casa), {'month': '2026-12'}).json()
+
+    assert (body['daily_ars_cents'], body['recurring_ars_cents'], body['today_daily_ars_cents']) == (None, None, None)

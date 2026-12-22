@@ -17,6 +17,32 @@ class MonthExpense:
     ars_cents: int
 
 
+@dataclass(frozen=True)
+class MonthTotals:
+    total: int
+    daily: int
+    recurring: int
+    # Vacíos si no es el mes en curso.
+    today: int | None
+    today_daily: int | None
+
+
+def month_totals(rows: list[MonthExpense], month: date, today: date) -> MonthTotals:
+    """Los totales en pesos del mes, separando los pagos de gastos recurrentes."""
+    # El vencimiento queda aunque se borre el recurrente, así los meses viejos no cambian.
+    daily = [row for row in rows if row.expense.due_on is None]
+    total = sum(row.ars_cents for row in rows)
+    daily_total = sum(row.ars_cents for row in daily)
+    is_current = month == today.replace(day=1)
+    return MonthTotals(
+        total=total,
+        daily=daily_total,
+        recurring=total - daily_total,
+        today=sum(row.ars_cents for row in rows if row.expense.spent_on == today) if is_current else None,
+        today_daily=sum(row.ars_cents for row in daily if row.expense.spent_on == today) if is_current else None,
+    )
+
+
 def installment_cents(total: int, count: int, number: int) -> int:
     """El importe de una cuota. Los centavos que no se reparten van en la primera."""
     share, rest = divmod(total, count)
