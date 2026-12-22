@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useId, useState } from "react"
 import { Link } from "react-router"
 import { ActionsMenu } from "@/components/actions-menu"
 import { AddCard } from "@/components/add-card"
@@ -14,6 +14,11 @@ import { totalOf } from "@/features/recurring-expenses/utils/amount-totals"
 import { statusGroups } from "@/features/recurring-expenses/utils/status-groups"
 import { normalizeText } from "@/lib/normalize-text"
 import { scrollSideways } from "@/lib/scroll-sideways"
+
+const FIRST_SUGGESTIONS = 6
+
+const CHIP =
+  "inline-flex h-(--input-button-height) items-center gap-1.5 rounded-full border px-4 text-sm outline-none transition-colors hover:bg-muted focus-visible:border-ring"
 
 type ExpenseBoardProps = {
   expenses: RecurringExpense[] | undefined
@@ -52,7 +57,8 @@ function ExpenseBoard({
   summary,
   paymentOf,
 }: ExpenseBoardProps) {
-  const [suggesting, setSuggesting] = useState(false)
+  const [showingAll, setShowingAll] = useState(false)
+  const suggestionsId = useId()
 
   if (isPending) return <Skeleton className="h-64 rounded-xl" aria-busy />
 
@@ -70,31 +76,45 @@ function ExpenseBoard({
   const taken = new Set(expenses.map((expense) => normalizeText(expense.name)))
   const suggestions = SUGGESTIONS.filter((suggestion) => !taken.has(normalizeText(suggestion.name)))
 
+  const chip = (suggestion: (typeof suggestions)[number]) => (
+    <li key={suggestion.name} className="shrink-0">
+      <Link to={suggestionPath(suggestion.name)} aria-label={EXPENSES.suggestionAria(suggestion.name)} className={CHIP}>
+        <Plus aria-hidden className="size-4" />
+        {suggestion.name}
+      </Link>
+    </li>
+  )
   const suggestionRow = suggestions.length > 0 && (
     <section
       ref={scrollSideways}
       aria-label={EXPENSES.suggestions}
       className="-mx-4 overflow-x-scroll px-4 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin] @md:mx-0 @md:px-0"
     >
-      <ul className="flex gap-2 pb-3">
-        {suggestions.map((suggestion) => (
-          <li key={suggestion.name} className="shrink-0">
-            <Link
-              to={suggestionPath(suggestion.name)}
-              aria-label={EXPENSES.suggestionAria(suggestion.name)}
-              className="inline-flex h-(--input-button-height) items-center gap-1.5 rounded-full border px-4 text-sm outline-none transition-colors hover:bg-muted focus-visible:border-ring"
-            >
-              <Plus aria-hidden className="size-4" />
-              {suggestion.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <ul className="flex gap-2 pb-3">{suggestions.map(chip)}</ul>
     </section>
   )
-  // Primeros pasos es una carga inicial y las muestra siempre; en Gastos van detrás de "Agregar otro"
+  // Primeros pasos es una carga inicial y las muestra todas arriba; en Gastos van al final, de a pocas
   const groups = statusGroups(expenses)
   const atTop = expenses.length === 0 || keepAddCard
+  const suggestionBlock = suggestions.length > 0 && (
+    <section aria-label={EXPENSES.missingSomething} className="flex flex-col gap-2">
+      <h2 className="px-1 text-sm font-medium">{EXPENSES.missingSomething}</h2>
+      <ul id={suggestionsId} className="flex flex-wrap gap-2">
+        {(showingAll ? suggestions : suggestions.slice(0, FIRST_SUGGESTIONS)).map(chip)}
+      </ul>
+      {suggestions.length > FIRST_SUGGESTIONS && (
+        <Button
+          variant="ghost"
+          className="self-start"
+          aria-expanded={showingAll}
+          aria-controls={suggestionsId}
+          onClick={() => setShowingAll(!showingAll)}
+        >
+          {showingAll ? EXPENSES.fewerSuggestions : EXPENSES.moreSuggestions}
+        </Button>
+      )}
+    </section>
+  )
 
   return (
     <div className="@container flex flex-col gap-4">
@@ -138,17 +158,7 @@ function ExpenseBoard({
           })}
         </ListGroup>
       ))}
-      {expenses.length > 0 && !keepAddCard && (
-        <Button
-          variant="outline"
-          className="self-start"
-          aria-expanded={suggesting}
-          onClick={() => setSuggesting(!suggesting)}
-        >
-          {EXPENSES.addAnother}
-        </Button>
-      )}
-      {!atTop && suggesting && suggestionRow}
+      {!atTop && suggestionBlock}
     </div>
   )
 }

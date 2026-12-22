@@ -158,16 +158,23 @@ test("si el monto cambia muestra el último, o Monto variable si no hay", async 
   expect(screen.getByText("Gas").closest("li")).toHaveTextContent("Último monto")
 })
 
-test("las sugerencias van detrás de Agregar otro y las ya agregadas desaparecen, sin importar tildes ni mayúsculas", async () => {
+test("con gastos sugiere 6 y el resto con Ver más, sin las ya agregadas, sin importar tildes ni mayúsculas", async () => {
   const user = userEvent.setup()
   setup({ expenses: [expense("1", "alquiler"), expense("2", "Cuota del colegio")] })
 
-  await screen.findByText("alquiler")
-  expect(screen.queryByRole("link", { name: "Agregar Internet" })).not.toBeInTheDocument()
-  await user.click(screen.getByRole("button", { name: "Agregar otro" }))
+  const block = await screen.findByRole("region", { name: "¿Te falta alguno?" })
+  expect(within(block).getAllByRole("link")).toHaveLength(6)
+  expect(within(block).getByRole("link", { name: "Agregar Internet" })).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Agregar Terapia" })).not.toBeInTheDocument()
+
+  const more = within(block).getByRole("button", { name: "Ver más" })
+  expect(more).toHaveAttribute("aria-expanded", "false")
+  await user.click(more)
+
+  expect(within(block).getByRole("button", { name: "Ver menos" })).toHaveAttribute("aria-expanded", "true")
+  expect(within(block).getByRole("link", { name: "Agregar Terapia" })).toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Agregar Alquiler" })).not.toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Agregar Cuota del colegio" })).not.toBeInTheDocument()
-  expect(screen.getByRole("link", { name: "Agregar Internet" })).toBeInTheDocument()
 })
 
 test("con gastos, agregar pasa de la card punteada a un botón, y cada fila tiene su menú", async () => {
