@@ -6,11 +6,10 @@ import { IconTile } from "@/components/reui/icon-tile"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import type { MonthExpense } from "@/features/expenses/api/expenses"
-import { EXPENSE_LIST, EXPENSE_TABLE, FX_SOURCE_LABELS } from "@/features/expenses/constants"
+import { EXPENSE_TABLE } from "@/features/expenses/constants"
+import { expenseExtras } from "@/features/expenses/utils/expense-extras"
 import { dayGroups } from "@/features/expenses/utils/group-by-day"
-import { longDay } from "@/features/expenses/utils/months"
-import { rateToText } from "@/features/expenses/utils/rates"
-import { formatAmount, SYMBOLS } from "@/lib/money"
+import { formatAmount } from "@/lib/money"
 
 type ExpenseTableProps = {
   expenses: readonly MonthExpense[]
@@ -29,20 +28,8 @@ type ExpenseRowProps = Pick<ExpenseTableProps, "renderActions"> & {
 
 // La tabla es lo único que hay para ver un gasto: muestra todo, sin cortar la nota
 function Row({ expense, category, renderActions }: ExpenseRowProps) {
-  const { installment, installments, fx_rate: rate, fx_source: source } = expense
-  const extra = [
-    installment !== null && installments !== null && EXPENSE_LIST.installment(installment, installments),
-    installment !== null && EXPENSE_TABLE.total(formatAmount(expense.amount_cents, expense.currency)),
-    // En su grupo no hay día, así que la fila dice cuándo se compró
-    (installment ?? 1) > 1 && EXPENSE_TABLE.bought(longDay(expense.spent_on)),
-    expense.paid_by && EXPENSE_LIST.paidBy(expense.paid_by.name),
-  ].filter(Boolean)
+  const { extra, fx } = expenseExtras(expense)
   const compact = [expense.note !== "" && category?.name, expense.payment_method?.name].filter(Boolean)
-
-  const fx =
-    rate !== null && source !== null
-      ? EXPENSE_TABLE.fxRate(`${SYMBOLS.ARS} ${rateToText(rate)}`, FX_SOURCE_LABELS[source])
-      : null
 
   return (
     <TableRow>

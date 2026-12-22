@@ -1,23 +1,29 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { ArrowRightLeft } from "lucide-react"
+import { ArrowRightLeft, Copy } from "lucide-react"
 import { useState } from "react"
 import type { To } from "react-router"
 import { toast } from "sonner"
 import { useDeleteExpense } from "@/app/hooks/use-delete-expense"
-import { RowActions } from "@/components/actions-menu"
+import { ActionsMenu, RowActions } from "@/components/actions-menu"
 import { Overlay } from "@/components/overlay"
 import type { MonthExpense } from "@/features/expenses/api/expenses"
 import { MovePanel } from "@/features/expenses/components/move-panel"
-import { MOVE_EXPENSE } from "@/features/expenses/constants"
+import { DAILY, MOVE_EXPENSE } from "@/features/expenses/constants"
 import { useExpenseActions } from "@/features/expenses/hooks/use-expense-actions"
 import { householdsQuery } from "@/features/households/api/households"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { useSpace } from "@/hooks/use-space"
 
-type ExpenseRowActionsProps = { expense: MonthExpense; categoryName: string | undefined; editTo: To }
+type ExpenseRowActionsProps = {
+  expense: MonthExpense
+  categoryName: string | undefined
+  editTo: To
+  // Con esto las acciones van en el menú "⋯" y se suma Duplicar, que abre este destino
+  menu?: { duplicateTo: To }
+}
 
-// Lo que se puede hacer con una fila de la tabla: editar, pasar a un hogar y eliminar
-function ExpenseRowActions({ expense, categoryName, editTo }: ExpenseRowActionsProps) {
+// Lo que se puede hacer con una fila: editar, pasar a un hogar y eliminar, y duplicar en el menú
+function ExpenseRowActions({ expense, categoryName, editTo, menu }: ExpenseRowActionsProps) {
   const space = useSpace()
   const households = useQuery({ ...householdsQuery, enabled: space.kind === "personal" })
   const queryClient = useQueryClient()
@@ -29,13 +35,19 @@ function ExpenseRowActions({ expense, categoryName, editTo }: ExpenseRowActionsP
 
   if (!expense.can_edit) return null
 
+  const extras = [
+    ...(menu && !expense.is_recurring_payment ? [{ label: DAILY.duplicate, icon: Copy, to: menu.duplicateTo }] : []),
+    ...(first ? [{ label: MOVE_EXPENSE.title, icon: ArrowRightLeft, onSelect: () => setMoving(true) }] : []),
+  ]
+  const Actions = menu ? ActionsMenu : RowActions
+
   return (
     <>
-      <RowActions
+      <Actions
         name={expense.note || (categoryName ?? "")}
         editTo={editTo}
         removal={removal(expense, categoryName)}
-        extra={first && { label: MOVE_EXPENSE.title, icon: ArrowRightLeft, onSelect: () => setMoving(true) }}
+        extras={extras}
       />
       {first && (
         <Overlay open={moving} onOpenChange={setMoving} title={MOVE_EXPENSE.title}>

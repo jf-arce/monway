@@ -5,7 +5,6 @@ import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 import { ExpenseViews } from "@/app/pages/expense-views"
 import { PageHeader } from "@/components/page-header"
 import { buttonVariants } from "@/components/ui/button"
-import { EXPENSE_VIEW_HINTS } from "@/config/expense-kinds"
 import { RECURRING_EXPENSES_PATH, withNew } from "@/config/paths"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { EXPENSE_FORM } from "@/features/expenses/constants"
@@ -42,7 +41,6 @@ function ExpensesLayout() {
           </Link>
         )}
       </div>
-      <p className="text-sm text-muted-foreground">{EXPENSE_VIEW_HINTS[current]}</p>
       <Outlet />
     </div>
   )

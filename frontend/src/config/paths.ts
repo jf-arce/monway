@@ -39,9 +39,30 @@ function withNew(search: string, dialog: NewDialog) {
   return `?${params}`
 }
 
+// Cargar un gasto a partir de otro: `repeat` deja el monto para escribirlo y `duplicate` lo copia
+const COPY_PARAMS = ["repeat", "duplicate"] as const
+
+type CopyKind = (typeof COPY_PARAMS)[number]
+
+function withCopy(search: string, kind: CopyKind, expenseId: string) {
+  const params = new URLSearchParams(withNew(search, "daily"))
+  params.set(kind, expenseId)
+  return `?${params}`
+}
+
+function copyOf(search: string) {
+  const params = new URLSearchParams(search)
+  for (const kind of COPY_PARAMS) {
+    const id = params.get(kind)
+    if (id) return { kind, id }
+  }
+  return undefined
+}
+
 function withoutNew(search: string) {
   const params = new URLSearchParams(search)
   params.delete(NEW_PARAM)
+  for (const kind of COPY_PARAMS) params.delete(kind)
   return params.size > 0 ? `?${params}` : ""
 }
 
@@ -84,6 +105,7 @@ const paths = {
 } as const
 
 export {
+  copyOf,
   ONBOARDING_PATH,
   ONBOARDING_STEPS,
   PERSONAL,
@@ -95,6 +117,7 @@ export {
   householdSpace,
   invitePath,
   isNew,
+  withCopy,
   onboardingPath,
   paths,
   sectionOf,

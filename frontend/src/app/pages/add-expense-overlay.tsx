@@ -7,10 +7,12 @@ import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
 import { toMethodOptions } from "@/app/pages/method-options"
 import { Overlay } from "@/components/overlay"
-import { withoutNew } from "@/config/paths"
+import { copyOf, withoutNew } from "@/config/paths"
+import { expenseQuery } from "@/features/expenses/api/expenses"
 import { ExpenseForm } from "@/features/expenses/components/expense-form"
 import { EXPENSE_FORM, UNDO_TOAST_MS } from "@/features/expenses/constants"
 import { useExpenseActions } from "@/features/expenses/hooks/use-expense-actions"
+import { copyValues } from "@/features/expenses/utils/to-values"
 import { toBody } from "@/features/expenses/utils/to-body"
 import { spaceQuery } from "@/features/households/api/households"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
@@ -26,6 +28,8 @@ function AddExpenseOverlay() {
   const overlay = useRouteOverlay({ pathname, search: withoutNew(search) }, { replace: true })
   const spaceInfo = useQuery(spaceQuery(space))
   const options = useExpenseOptions(space)
+  const copy = copyOf(search)
+  const source = useQuery({ ...expenseQuery(space, copy?.id ?? ""), enabled: !!copy })
   const { create, remove } = useExpenseActions(space)
   // El mismo en cada intento: reintentar un guardado que sí había llegado no lo repite
   const [clientId] = useState(newClientId)
@@ -42,6 +46,8 @@ function AddExpenseOverlay() {
     )
   }
   // El formulario toma sus valores iniciales una sola vez: hasta que lleguen los datos no se muestra
+  // Si el gasto de origen no se puede leer, se abre en blanco
+  if (copy && source.isPending) return null
   if (!options.isReady || !options.categories || !options.methods || !spaceInfo.data) return null
   const spaceName = spaceInfo.data.name
 
@@ -62,7 +68,10 @@ function AddExpenseOverlay() {
         renderAddMethod={(slot) => <AddPaymentMethodDialog {...slot} />}
         payers={options.payers}
         methodPayerId={options.myId}
-        initialValues={{ paid_by_id: options.myId ?? "" }}
+        initialValues={{
+          ...(copy && source.data ? copyValues(source.data, copy.kind === "duplicate") : {}),
+          paid_by_id: options.myId ?? "",
+        }}
         onSubmit={async (values) => {
           const expense = await create.mutateAsync({ ...toBody(values), client_id: clientId })
           toast.success(EXPENSE_FORM.savedIn(spaceName), {

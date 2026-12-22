@@ -8,9 +8,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { components } from "@/api/schema"
 import { routes } from "@/app/router"
 import { queryClient } from "@/lib/query-client"
-import { MOBILE_WIDTH, setViewportWidth } from "@/testing/viewport"
 
 type Expense = components["schemas"]["MonthExpenseOut"]
+type Recurring = components["schemas"]["RecurringExpenseOut"]
 type Member = components["schemas"]["MemberOut"]
 
 const SUPER = "c1000000-0000-4000-8000-000000000001"
@@ -45,6 +45,21 @@ const expense = (id: string, changes: Partial<Expense> = {}): Expense => ({
   ...changes,
 })
 
+const RECURRING: Recurring = {
+  id: "luz",
+  name: "Luz",
+  category_id: SUPER,
+  amount_kind: "fixed",
+  amount_cents: 1000,
+  currency: "ARS",
+  frequency: "monthly",
+  starts_on: "2026-01-01",
+  next_due_on: "2026-12-20",
+  is_auto_debit: false,
+  payment_method_id: null,
+  paid_on: null,
+}
+
 const member = (id: string, name: string, changes: Partial<Member> = {}): Member => ({
   id: `m-${id}`,
   user_id: id,
@@ -75,12 +90,13 @@ type Setup = {
   path?: string
   expenses?: Expense[]
   previous?: Expense[]
+  recurring?: Recurring[]
   households?: { id: string; name: string; role: string }[]
   rates?: unknown[]
   respond?: (verb: string) => Response | undefined
 }
 
-function setup({ path = "/personal/expenses", expenses = [], previous, households = [], rates = [], respond }: Setup = {}) {
+function setup({ path = "/personal/expenses", expenses = [], previous = [], recurring = [], households = [], rates = [], respond }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   const calls: { method: string; url: string; body: unknown }[] = []
   const gets: string[] = []
@@ -103,7 +119,7 @@ function setup({ path = "/personal/expenses", expenses = [], previous, household
     ],
     "/api/personal/payment-methods": () => [visa, cash].map((item) => ({ ...item, last4: "", closing_day: null, due_day: null })),
     "/api/personal/recurring-expenses/summary": () => ({ pending_ars_cents: 0, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }),
-    "/api/personal/recurring-expenses": () => [],
+    "/api/personal/recurring-expenses": () => recurring,
   }
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const verb = init?.method ?? "GET"
@@ -122,7 +138,7 @@ function setup({ path = "/personal/expenses", expenses = [], previous, household
     }
     gets.push(url)
     if (url.includes("/fx-rates?")) return Response.json(rates)
-    if (previous && url.includes("/expenses?month=2026-11")) {
+    if (url.includes("/expenses?month=2026-11")) {
       return Response.json({ expenses: previous, total_ars_cents: 0, today_ars_cents: null })
     }
     if (url.includes("/expenses?month=")) {
@@ -153,6 +169,10 @@ function setup({ path = "/personal/expenses", expenses = [], previous, household
 async function choose(user: ReturnType<typeof userEvent.setup>, field: RegExp | string, option: string) {
   await user.click(screen.getByRole("combobox", { name: field }))
   await user.click(await screen.findByRole("option", { name: option }))
+}
+
+async function openMenu(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(await screen.findByRole("button", { name: `Opciones de ${name}` }))
 }
 
 const text = (content: string) => (_: string, node: Element | null) => node?.textContent?.replace(/\s/g, " ") === content
@@ -325,16 +345,6 @@ test("en un hogar se elige quién pagó, y si fue otra persona el gasto va sin m
   })
 })
 
-test.each([
-  ["/personal/expenses/recurring", "Los servicios, alquileres y suscripciones que se repiten."],
-  ["/personal/expenses", "Las compras y los pagos que hiciste este mes."],
-  [`${CASA}/expenses`, "Las compras y los pagos que hiciste este mes."],
-])("%s explica qué se carga ahí", async (path, hint) => {
-  setup({ path, households: MEMBER })
-
-  expect(await screen.findByText(hint)).toBeInTheDocument()
-})
-
 test("Día a día tiene su botón, que abre el alta sin preguntar el tipo", async () => {
   const { user } = setup()
 
@@ -360,29 +370,54 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
     ],
   })
 
-  const today = await screen.findByRole("rowgroup", { name: "Hoy" })
+  const today = await screen.findByRole("region", { name: "Hoy" })
   expect(within(today).getByText("Coto")).toBeInTheDocument()
-  const installments = screen.getByRole("rowgroup", { name: "Cuotas de compras anteriores" })
-  expect(within(installments).getByRole("row", { name: /Cuota 4 de 12.*Visa/ })).toBeInTheDocument()
-  const summary = screen.getByRole("region", { name: "Resumen del mes" })
-  expect(within(summary).getByText(text("$ 12.501"), { selector: "dd" })).toBeInTheDocument()
+  const installments = screen.getByRole("region", { name: "Cuotas de compras anteriores" })
+  expect(within(installments).getByRole("listitem")).toHaveTextContent(/Visa.*Cuota 4 de 12/)
+  expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("$ 12.501")
   expect(screen.getByRole("link", { name: "Ver meses anteriores" })).toHaveAttribute("href", "/personal/transactions?month=2026-11")
 })
 
-test("compara con el mes pasado y filtra por la categoría que subió", async () => {
+test("Día a día filtra por categoría y busca, y avisa si nada coincide", async () => {
   const { user } = setup({
     expenses: [expense("a", { note: "Coto" }), expense("f", { note: "Farmacia", category_id: HEALTH })],
-    previous: [expense("p", { spent_on: "2026-11-03" })],
   })
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
 
-  const summary = await screen.findByRole("region", { name: "Resumen del mes" })
-  expect(summary).toHaveTextContent(/más.*que el mes pasado a esta altura/)
-  await user.click(within(summary).getByRole("button", { name: /^Salud: .* más$/ }))
-
+  await choose(user, "Filtrar por categoría", "Salud")
+  await user.keyboard("{Escape}")
   expect(screen.getByText("Farmacia")).toBeInTheDocument()
   expect(screen.queryByText("Coto")).not.toBeInTheDocument()
-  await user.click(screen.getByRole("button", { name: "Ver todos" }))
-  expect(screen.getByText("Coto")).toBeInTheDocument()
+
+  await user.type(screen.getByRole("searchbox", { name: "Buscar movimientos" }), "zzz")
+  expect(await screen.findByText("No hay gastos que coincidan")).toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Limpiar filtros" }))
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
+})
+
+test("sugiere repetir lo que más se carga y abre el alta sin monto", async () => {
+  const { user, router } = setup({
+    expenses: [expense("a", { note: "Coto", spent_on: "2026-12-05" }), expense("b", { note: "Coto", spent_on: "2026-12-06" })],
+    previous: [expense("c", { note: "Kiosco", spent_on: "2026-11-05" })],
+  })
+
+  const repeat = await screen.findByRole("link", { name: "Repetir Coto" })
+  expect(screen.queryByRole("link", { name: "Repetir Kiosco" })).not.toBeInTheDocument()
+  await user.click(repeat)
+
+  expect(await screen.findByLabelText("Nota (opcional)")).toHaveValue("Coto")
+  expect(screen.getByLabelText("Monto")).toHaveValue("")
+  expect(router.state.location.search).toContain("repeat=b")
+})
+
+test("Duplicar abre el alta con el monto y la nota del gasto", async () => {
+  const { user } = setup({ expenses: [expense("a", { note: "Coto", amount_cents: 1250000 })] })
+
+  await openMenu(user, "Coto")
+  await user.click(await screen.findByRole("menuitem", { name: "Duplicar" }))
+
+  expect(await screen.findByLabelText("Nota (opcional)")).toHaveValue("Coto")
+  expect(screen.getByLabelText("Monto")).toHaveValue("12.500")
 })
 
 test("Inicio resume lo gastado y los últimos gastos", async () => {
@@ -424,7 +459,11 @@ test("Movimientos busca, filtra y limpia", async () => {
 })
 
 test("Movimientos cambia de mes, no pasa del actual y editar vuelve al mismo", async () => {
-  const { user, router, gets } = setup({ path: "/personal/transactions", expenses: [expense("a", { note: "Coto" })] })
+  const { user, router, gets } = setup({
+    path: "/personal/transactions",
+    expenses: [expense("a", { note: "Coto" })],
+    previous: [expense("a", { note: "Coto" })],
+  })
   expect(await screen.findByRole("button", { name: "Mes siguiente" })).toBeDisabled()
 
   await user.click(screen.getByRole("button", { name: "Mes anterior" }))
@@ -471,7 +510,8 @@ test("la tabla marca los puntuales y la edición lo trae marcado", async () => {
   const { user, calls } = setup({ expenses: [expense("a", { is_one_off: true })] })
 
   expect(await screen.findByText("Puntual")).toBeInTheDocument()
-  await user.click(screen.getByRole("link", { name: "Editar Supermercado" }))
+  await openMenu(user, "Supermercado")
+  await user.click(await screen.findByRole("menuitem", { name: "Editar" }))
   const oneOff = await screen.findByRole("switch", { name: "Es un gasto puntual" })
   expect(oneOff).toBeChecked()
   await user.click(oneOff)
@@ -484,17 +524,19 @@ test("el pago de un gasto recurrente no se marca puntual y avisa qué pasa al el
   const { user } = setup({ expenses: [expense("a", { note: "Luz", is_recurring_payment: true })] })
 
   expect(await screen.findByText("Recurrente")).toBeInTheDocument()
-  await user.click(screen.getByRole("button", { name: "Eliminar Luz" }))
+  await openMenu(user, "Luz")
+  await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
   expect(within(confirm).getByText(/vuelve a quedar pendiente/)).toBeInTheDocument()
   await user.click(within(confirm).getByRole("button", { name: "Cancelar" }))
 
-  await user.click(await screen.findByRole("link", { name: "Editar Luz" }))
+  await openMenu(user, "Luz")
+  await user.click(await screen.findByRole("menuitem", { name: "Editar" }))
   expect(await screen.findByLabelText("Nota (opcional)")).toHaveValue("Luz")
   expect(screen.queryByRole("switch", { name: "Es un gasto puntual" })).not.toBeInTheDocument()
 })
 
-test("la tabla muestra la cotización, las cuotas y el medio", async () => {
+test("la lista muestra la cotización, las cuotas y el medio", async () => {
   const usd = expense("a", {
     currency: "USD", amount_cents: 6000, amount_ars_cents: 7800000, fx_rate: "1300.0000", fx_source: "oficial",
     note: "Curso", payment_method: visa, installments: 3, installment: 2, month_cents: 2000, month_ars_cents: 2600000,
@@ -502,7 +544,7 @@ test("la tabla muestra la cotización, las cuotas y el medio", async () => {
   })
   setup({ expenses: [usd] })
 
-  const row = (await screen.findByText("Curso")).closest("tr")
+  const row = (await screen.findByText("Curso")).closest("li")
   expect(row).toHaveTextContent("Cuota 2 de 3")
   expect(row).toHaveTextContent("Total US$ 60")
   expect(row).toHaveTextContent("Compra del")
@@ -513,7 +555,8 @@ test("la tabla muestra la cotización, las cuotas y el medio", async () => {
 test("eliminar pide confirmación", async () => {
   const { user, calls } = setup({ expenses: [expense("a", { note: "Coto" })] })
 
-  await user.click(await screen.findByRole("button", { name: "Eliminar Coto" }))
+  await openMenu(user, "Coto")
+  await user.click(await screen.findByRole("menuitem", { name: "Eliminar" }))
   const confirm = await screen.findByRole("alertdialog", { name: "Eliminar gasto" })
   expect(calls).toEqual([])
   await user.click(within(confirm).getByRole("button", { name: "Eliminar" }))
@@ -522,19 +565,32 @@ test("eliminar pide confirmación", async () => {
   expect(await screen.findByText("Todavía no cargaste gastos este mes")).toBeInTheDocument()
 })
 
-test("la fila edita sin pasar por otra pantalla", async () => {
-  setup({ expenses: [expense("a", { note: "Coto" })] })
-
-  expect(await screen.findByRole("link", { name: "Editar Coto" })).toHaveAttribute("href", "/personal/expenses/a/edit")
-})
-
-test("en celular las acciones de la fila van en un menú", async () => {
-  setViewportWidth(MOBILE_WIDTH)
+test("la fila no tiene botones sueltos: todas las acciones van en el menú", async () => {
   const { user } = setup({ expenses: [expense("a", { note: "Coto" })] })
 
-  await user.click(await screen.findByRole("button", { name: "Opciones de Coto" }))
-  expect(await screen.findByRole("menuitem", { name: "Eliminar" })).toBeInTheDocument()
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Editar Coto" })).not.toBeInTheDocument()
+  await openMenu(user, "Coto")
+  expect(await screen.findByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/personal/expenses/a/edit")
+  expect(screen.getByRole("menuitem", { name: "Duplicar" })).toBeInTheDocument()
+  expect(screen.getByRole("menuitem", { name: "Eliminar" })).toBeInTheDocument()
+})
+
+test("avisa lo que vence hoy o ya venció y lleva a pagarlo", async () => {
+  const { user, router } = setup({
+    expenses: [expense("a", { note: "Coto" })],
+    recurring: [
+      { ...RECURRING, id: "luz", name: "Luz", next_due_on: "2026-12-07" },
+      { ...RECURRING, id: "gas", name: "Gas", next_due_on: "2026-12-03" },
+      { ...RECURRING, id: "agua", name: "Agua", next_due_on: "2026-12-20" },
+    ],
+  })
+
+  expect(await screen.findByText("Luz vence hoy")).toBeInTheDocument()
+  expect(screen.getByText("Gas venció el 3 dic")).toBeInTheDocument()
+  expect(screen.queryByText(/Agua/)).not.toBeInTheDocument()
+  await user.click(screen.getByRole("link", { name: "Ya lo pagué: Luz" }))
+  expect(router.state.location.pathname).toBe("/personal/expenses/recurring/luz/pay")
 })
 
 test("en un hogar, las filas que no se pueden cambiar no tienen menú", async () => {

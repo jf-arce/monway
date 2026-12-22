@@ -1,0 +1,65 @@
+import type { ReactNode } from "react"
+import { CategoryIcon } from "@/components/category-icon"
+import type { CategoryOption } from "@/components/category-picker"
+import { ListRow } from "@/components/list-row"
+import { Badge } from "@/components/reui/badge"
+import type { MonthExpense } from "@/features/expenses/api/expenses"
+import { EXPENSE_TABLE } from "@/features/expenses/constants"
+import { expenseExtras } from "@/features/expenses/utils/expense-extras"
+import { formatAmount } from "@/lib/money"
+
+type ExpenseRowProps = {
+  expense: MonthExpense
+  category: CategoryOption | undefined
+  // El ícono del medio de pago llega armado: una feature no importa de otra
+  methodIcon?: ReactNode
+  // Vacío en los gastos que no se pueden cambiar
+  menu: ReactNode
+}
+
+// Concepto, "Categoría · Medio" debajo y el monto a la derecha; lo demás va en el menú
+function ExpenseRow({ expense, category, methodIcon, menu }: ExpenseRowProps) {
+  const { extra, fx } = expenseExtras(expense)
+  const method = expense.payment_method
+
+  return (
+    <ListRow
+      icon={<CategoryIcon name={category?.icon} />}
+      title={
+        <>
+          {expense.note || category?.name}
+          {expense.is_one_off && (
+            <Badge variant="outline" size="lg" radius="full">
+              {EXPENSE_TABLE.oneOff}
+            </Badge>
+          )}
+          {expense.is_recurring_payment && (
+            <Badge variant="outline" size="lg" radius="full">
+              {EXPENSE_TABLE.recurring}
+            </Badge>
+          )}
+        </>
+      }
+      lead={
+        (expense.note !== "" || method) && (
+          <>
+            {expense.note !== "" && category?.name}
+            {expense.note !== "" && method && <span aria-hidden>·</span>}
+            {method && (
+              <span className="inline-flex items-center gap-1.5">
+                {methodIcon}
+                {method.name}
+              </span>
+            )}
+          </>
+        )
+      }
+      details={[...extra, fx ?? ""].filter((text) => text !== "")}
+      amount={formatAmount(expense.month_cents, expense.currency)}
+      amountDetail={expense.currency === "USD" && formatAmount(expense.month_ars_cents)}
+      menu={menu}
+    />
+  )
+}
+
+export { ExpenseRow }

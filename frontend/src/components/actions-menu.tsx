@@ -13,9 +13,11 @@ type ActionsMenuProps = {
   editTo: To
   removal: { title: string; description: string; error: string; onConfirm: () => Promise<void> }
   className?: string
-  // Una acción propia de esa pantalla, entre Editar y Eliminar
-  extra?: { label: string; icon: LucideIcon; onSelect: () => void }
+  // Acciones propias de esa pantalla, entre Editar y Eliminar
+  extras?: readonly ExtraAction[]
 }
+
+type ExtraAction = { label: string; icon: LucideIcon; onSelect: () => void } | { label: string; icon: LucideIcon; to: To }
 
 type RemovalDialogProps = {
   removal: ActionsMenuProps["removal"]
@@ -39,7 +41,7 @@ function RemovalDialog({ removal, open, onOpenChange }: RemovalDialogProps) {
 }
 
 // El menú "⋯" de una fila o una card, con Editar y Eliminar
-function ActionsMenu({ name, editTo, removal, className, extra }: ActionsMenuProps) {
+function ActionsMenu({ name, editTo, removal, className, extras = [] }: ActionsMenuProps) {
   const [confirming, setConfirming] = useState(false)
 
   return (
@@ -56,12 +58,15 @@ function ActionsMenu({ name, editTo, removal, className, extra }: ActionsMenuPro
             <Pencil />
             {ACTIONS.edit}
           </DropdownMenuItem>
-          {extra && (
-            <DropdownMenuItem onClick={extra.onSelect}>
+          {extras.map((extra) => (
+            <DropdownMenuItem
+              key={extra.label}
+              {...("to" in extra ? { render: <Link to={extra.to} /> } : { onClick: extra.onSelect })}
+            >
               <extra.icon />
               {extra.label}
             </DropdownMenuItem>
-          )}
+          ))}
           <DropdownMenuItem variant="destructive" onClick={() => setConfirming(true)}>
             <Trash2 />
             {ACTIONS.remove}
@@ -77,7 +82,7 @@ function ActionsMenu({ name, editTo, removal, className, extra }: ActionsMenuPro
 function RowActions(props: ActionsMenuProps) {
   const isCompact = useIsCompact()
   const [confirming, setConfirming] = useState(false)
-  const { name, editTo, removal, extra } = props
+  const { name, editTo, removal, extras = [] } = props
   if (isCompact) return <ActionsMenu {...props} />
 
   return (
@@ -85,16 +90,29 @@ function RowActions(props: ActionsMenuProps) {
       <Link to={editTo} aria-label={ACTIONS.editName(name)} title={ACTIONS.edit} className={buttonVariants({ variant: "ghost", size: "icon" })}>
         <Pencil aria-hidden />
       </Link>
-      {extra && (
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={`${extra.label}: ${name}`}
-          title={extra.label}
-          onClick={extra.onSelect}
-        >
-          <extra.icon aria-hidden />
-        </Button>
+      {extras.map((extra) =>
+        "to" in extra ? (
+          <Link
+            key={extra.label}
+            to={extra.to}
+            aria-label={`${extra.label}: ${name}`}
+            title={extra.label}
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
+          >
+            <extra.icon aria-hidden />
+          </Link>
+        ) : (
+          <Button
+            key={extra.label}
+            variant="ghost"
+            size="icon"
+            aria-label={`${extra.label}: ${name}`}
+            title={extra.label}
+            onClick={extra.onSelect}
+          >
+            <extra.icon aria-hidden />
+          </Button>
+        ),
       )}
       <Button
         variant="ghost"

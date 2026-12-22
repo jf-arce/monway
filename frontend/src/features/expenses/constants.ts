@@ -71,6 +71,21 @@ const DAILY = {
   previousMonths: "Ver meses anteriores",
   emptyTitle: "Todavía no cargaste gastos este mes",
   emptyDescription: "Los que cargues aparecen acá, agrupados por día.",
+  spent: "Gastado este mes",
+  today: "Hoy",
+  byCategory: "En qué se fue",
+  others: "Otras",
+  repeatTitle: "Repetir",
+  repeatAria: (name: string) => `Repetir ${name}`,
+  duplicate: "Duplicar",
+  noResults: "No hay gastos que coincidan",
+  results: (count: number) => (count === 1 ? "1 gasto" : `${count} gastos`),
+  due: {
+    today: (name: string) => `${name} vence hoy`,
+    overdue: (name: string, date: string) => `${name} venció el ${date}`,
+  },
+  payDue: (name: string) => `Ya lo pagué: ${name}`,
+  payDueLabel: "Ya lo pagué",
 }
 
 const MONTH_SUMMARY = {
@@ -90,10 +105,6 @@ const MONTH_SUMMARY = {
   lastMonth: "Mes pasado",
   day: (day: number) => `Día ${day}`,
   noData: "Sin datos",
-  changes: "Qué cambió",
-  rise: (category: string, amount: string) => `${category}: ${amount} más`,
-  filtering: (category: string) => `Mostrando solo ${category}`,
-  clearFilter: "Ver todos",
 }
 const EXPENSE_TABLE = {
   caption: "Gastos del mes",

@@ -9,9 +9,4 @@ const EXPENSE_KIND_PICKER = {
 } as const
 
 // La línea que explica cada vista de Gastos
-const EXPENSE_VIEW_HINTS = {
-  daily: "Las compras y los pagos que hiciste este mes.",
-  recurring: "Los servicios, alquileres y suscripciones que se repiten.",
-}
-
-export { EXPENSE_KIND_PICKER, EXPENSE_VIEW_HINTS }
+export { EXPENSE_KIND_PICKER }
