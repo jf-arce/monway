@@ -116,11 +116,9 @@ test.each(["/personal/expenses", "/personal/income", "/households/abc/more"])(
 
 test.each([
   ["/personal/expenses", "Gastos"],
-  ["/personal/transactions", "Movimientos"],
   ["/personal/income", "Ingresos"],
   ["/personal/more", "Más"],
   [`/households/${HOUSEHOLD_ID}/expenses`, "Gastos"],
-  [`/households/${HOUSEHOLD_ID}/transactions`, "Movimientos"],
   [`/households/${HOUSEHOLD_ID}/more`, "Más"],
 ])("con sesión, %s muestra su título", async (path, heading) => {
   mockFetch({ [`GET ${SESSION}`]: member, [ME]: me, [HOUSEHOLDS]: households, [HOUSEHOLD]: household() })

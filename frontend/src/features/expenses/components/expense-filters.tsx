@@ -1,7 +1,7 @@
 import { Search } from "lucide-react"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { DAILY, TRANSACTIONS } from "@/features/expenses/constants"
+import { DAILY, EXPENSE_FILTERS } from "@/features/expenses/constants"
 import type { ExpenseFilter } from "@/features/expenses/utils/filter-expenses"
 
 type Option = { id: string; name: string }
@@ -60,37 +60,37 @@ function ExpenseFilters({ categories, methods, value, onChange, withKind = false
         </InputGroupAddon>
         <InputGroupInput
           type="search"
-          aria-label={TRANSACTIONS.searchLabel}
-          placeholder={TRANSACTIONS.searchPlaceholder}
+          aria-label={EXPENSE_FILTERS.searchLabel}
+          placeholder={EXPENSE_FILTERS.searchPlaceholder}
           value={value.query}
           onChange={(event) => onChange({ ...value, query: event.target.value })}
         />
       </InputGroup>
       {withKind && (
         <MultiSelect
-          label={TRANSACTIONS.kindsLabel}
+          label={EXPENSE_FILTERS.kindsLabel}
           options={KINDS}
           value={value.kinds}
           onChange={(next) => onChange({ ...value, kinds: next })}
-          all={TRANSACTIONS.allKinds}
-          many={TRANSACTIONS.manyKinds}
+          all={EXPENSE_FILTERS.allKinds}
+          many={EXPENSE_FILTERS.manyKinds}
         />
       )}
       <MultiSelect
-        label={TRANSACTIONS.categoriesLabel}
+        label={EXPENSE_FILTERS.categoriesLabel}
         options={categories}
         value={value.categories}
         onChange={(next) => onChange({ ...value, categories: next })}
-        all={TRANSACTIONS.allCategories}
-        many={TRANSACTIONS.manyCategories}
+        all={EXPENSE_FILTERS.allCategories}
+        many={EXPENSE_FILTERS.manyCategories}
       />
       <MultiSelect
-        label={TRANSACTIONS.methodsLabel}
+        label={EXPENSE_FILTERS.methodsLabel}
         options={methods}
         value={value.methods}
         onChange={(next) => onChange({ ...value, methods: next })}
-        all={TRANSACTIONS.allMethods}
-        many={TRANSACTIONS.manyMethods}
+        all={EXPENSE_FILTERS.allMethods}
+        many={EXPENSE_FILTERS.manyMethods}
       />
     </div>
   )

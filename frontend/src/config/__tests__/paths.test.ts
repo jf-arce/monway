@@ -12,11 +12,10 @@ test("arma la ruta de cada espacio", () => {
 test.each([
   ["/personal/expenses", CASA, "/households/abc/expenses"],
   ["/personal/expenses/fixed/123", CASA, "/households/abc/expenses"],
-  ["/households/abc/transactions", PERSONAL, "/personal/transactions"],
+  ["/households/abc/more", PERSONAL, "/personal/more"],
   ["/households/abc/expenses", householdSpace("xyz"), "/households/xyz/expenses"],
   ["/personal/income", CASA, "/households/abc/home"],
   ["/personal/income/invoices", CASA, "/households/abc/home"],
-  ["/households/abc/more", PERSONAL, "/personal/more"],
   ["/personal", CASA, "/households/abc/home"],
   ["/households/abc/members", PERSONAL, "/personal/home"],
   ["/households/abc/members", householdSpace("xyz"), "/households/xyz/members"],

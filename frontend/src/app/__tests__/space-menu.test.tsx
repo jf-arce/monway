@@ -89,13 +89,13 @@ test("pasar de Ingresos a un hogar lleva a su Inicio", async () => {
 test("pasar de un hogar a otro cambia la URL", async () => {
   const user = userEvent.setup()
   setup()
-  const router = renderAt(`/households/${CASA}/transactions`)
+  const router = renderAt(`/households/${CASA}/members`)
 
   await user.click(await screen.findByRole("button", { name: "Espacio activo: Casa" }))
   await user.click(await screen.findByRole("menuitemradio", { name: /Campo/ }))
 
   expect(await screen.findByRole("button", { name: "Espacio activo: Campo" })).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`/households/${CAMPO}/transactions`)
+  expect(router.state.location.pathname).toBe(`/households/${CAMPO}/members`)
 })
 
 test("volver a Personal desde un hogar", async () => {
@@ -166,10 +166,11 @@ test("el dueño sí ve Cargar gasto", async () => {
   expect(await screen.findByRole("link", { name: "Cargar gasto" })).toBeInTheDocument()
 })
 
-test("la navegación de un hogar tiene Movimientos y no Ingresos", async () => {
+test("la navegación de un hogar tiene Hogar y no Ingresos ni Movimientos", async () => {
   setup()
   renderAt(`/households/${CASA}/home`)
 
-  expect(await screen.findByRole("link", { name: "Movimientos" })).toBeInTheDocument()
+  expect(await screen.findByRole("link", { name: "Hogar" })).toBeInTheDocument()
+  expect(screen.queryByRole("link", { name: "Movimientos" })).not.toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Ingresos" })).not.toBeInTheDocument()
 })

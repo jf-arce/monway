@@ -7,7 +7,7 @@ import type { MonthExpense } from "@/features/expenses/api/expenses"
 import { ExpenseFilters } from "@/features/expenses/components/expense-filters"
 import { ExpenseRow } from "@/features/expenses/components/expense-row"
 import { ListEmpty } from "@/features/expenses/components/list-status"
-import { DAILY, TRANSACTIONS } from "@/features/expenses/constants"
+import { DAILY, EXPENSE_FILTERS } from "@/features/expenses/constants"
 import { type ExpenseFilter, filterExpenses, isFiltering, NO_FILTER } from "@/features/expenses/utils/filter-expenses"
 import { dayGroups } from "@/features/expenses/utils/group-by-day"
 import { MethodIcon } from "@/features/payment-methods/components/method-icon"
@@ -56,7 +56,7 @@ function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, dup
       {visible.length === 0 && (
         <ListEmpty title={DAILY.noResults}>
           <Button variant="outline" onClick={() => onFilterChange(NO_FILTER)}>
-            {TRANSACTIONS.clearFilters}
+            {EXPENSE_FILTERS.clear}
           </Button>
         </ListEmpty>
       )}
@@ -78,7 +78,7 @@ function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, dup
                   expense={expense}
                   categoryName={categoryNames.get(expense.category_id)}
                   editTo={editTo(expense.id)}
-                  menu={{ duplicateTo: duplicateTo(expense.id) }}
+                  duplicateTo={duplicateTo(expense.id)}
                 />
               }
             />

@@ -4,7 +4,7 @@ import { useState } from "react"
 import type { To } from "react-router"
 import { toast } from "sonner"
 import { useDeleteExpense } from "@/app/hooks/use-delete-expense"
-import { ActionsMenu, RowActions } from "@/components/actions-menu"
+import { ActionsMenu } from "@/components/actions-menu"
 import { Overlay } from "@/components/overlay"
 import type { MonthExpense } from "@/features/expenses/api/expenses"
 import { MovePanel } from "@/features/expenses/components/move-panel"
@@ -18,12 +18,11 @@ type ExpenseRowActionsProps = {
   expense: MonthExpense
   categoryName: string | undefined
   editTo: To
-  // Con esto las acciones van en el menú "⋯" y se suma Duplicar, que abre este destino
-  menu?: { duplicateTo: To }
+  duplicateTo: To
 }
 
-// Lo que se puede hacer con una fila: editar, pasar a un hogar y eliminar, y duplicar en el menú
-function ExpenseRowActions({ expense, categoryName, editTo, menu }: ExpenseRowActionsProps) {
+// El menú de una fila: editar, duplicar, pasar a un hogar y eliminar
+function ExpenseRowActions({ expense, categoryName, editTo, duplicateTo }: ExpenseRowActionsProps) {
   const space = useSpace()
   const households = useQuery({ ...householdsQuery, enabled: space.kind === "personal" })
   const queryClient = useQueryClient()
@@ -36,14 +35,13 @@ function ExpenseRowActions({ expense, categoryName, editTo, menu }: ExpenseRowAc
   if (!expense.can_edit) return null
 
   const extras = [
-    ...(menu && !expense.is_recurring_payment ? [{ label: DAILY.duplicate, icon: Copy, to: menu.duplicateTo }] : []),
+    ...(expense.is_recurring_payment ? [] : [{ label: DAILY.duplicate, icon: Copy, to: duplicateTo }]),
     ...(first ? [{ label: MOVE_EXPENSE.title, icon: ArrowRightLeft, onSelect: () => setMoving(true) }] : []),
   ]
-  const Actions = menu ? ActionsMenu : RowActions
 
   return (
     <>
-      <Actions
+      <ActionsMenu
         name={expense.note || (categoryName ?? "")}
         editTo={editTo}
         removal={removal(expense, categoryName)}

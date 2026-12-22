@@ -4,7 +4,7 @@ import type { CategoryOption } from "@/components/category-picker"
 import { ListRow } from "@/components/list-row"
 import { Badge } from "@/components/reui/badge"
 import type { MonthExpense } from "@/features/expenses/api/expenses"
-import { EXPENSE_TABLE } from "@/features/expenses/constants"
+import { EXPENSE_ROW } from "@/features/expenses/constants"
 import { expenseExtras } from "@/features/expenses/utils/expense-extras"
 import { formatAmount } from "@/lib/money"
 
@@ -30,12 +30,12 @@ function ExpenseRow({ expense, category, methodIcon, menu }: ExpenseRowProps) {
           {expense.note || category?.name}
           {expense.is_one_off && (
             <Badge variant="outline" size="lg" radius="full">
-              {EXPENSE_TABLE.oneOff}
+              {EXPENSE_ROW.oneOff}
             </Badge>
           )}
           {expense.is_recurring_payment && (
             <Badge variant="outline" size="lg" radius="full">
-              {EXPENSE_TABLE.recurring}
+              {EXPENSE_ROW.recurring}
             </Badge>
           )}
         </>

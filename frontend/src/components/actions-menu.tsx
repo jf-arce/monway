@@ -2,10 +2,9 @@ import { Ellipsis, type LucideIcon, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { Link, type To } from "react-router"
 import { ConfirmDialog } from "@/components/confirm-dialog"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { ACTIONS } from "@/config/actions"
-import { useIsCompact } from "@/hooks/use-mobile"
 
 type ActionsMenuProps = {
   // De qué es el menú, para quien no ve la pantalla
@@ -78,55 +77,4 @@ function ActionsMenu({ name, editTo, removal, className, extras = [] }: ActionsM
   )
 }
 
-// Las acciones a la vista; en celular no entran con 44 px cada una y van en el menú
-function RowActions(props: ActionsMenuProps) {
-  const isCompact = useIsCompact()
-  const [confirming, setConfirming] = useState(false)
-  const { name, editTo, removal, extras = [] } = props
-  if (isCompact) return <ActionsMenu {...props} />
-
-  return (
-    <span className="flex justify-end gap-1">
-      <Link to={editTo} aria-label={ACTIONS.editName(name)} title={ACTIONS.edit} className={buttonVariants({ variant: "ghost", size: "icon" })}>
-        <Pencil aria-hidden />
-      </Link>
-      {extras.map((extra) =>
-        "to" in extra ? (
-          <Link
-            key={extra.label}
-            to={extra.to}
-            aria-label={`${extra.label}: ${name}`}
-            title={extra.label}
-            className={buttonVariants({ variant: "ghost", size: "icon" })}
-          >
-            <extra.icon aria-hidden />
-          </Link>
-        ) : (
-          <Button
-            key={extra.label}
-            variant="ghost"
-            size="icon"
-            aria-label={`${extra.label}: ${name}`}
-            title={extra.label}
-            onClick={extra.onSelect}
-          >
-            <extra.icon aria-hidden />
-          </Button>
-        ),
-      )}
-      <Button
-        variant="ghost"
-        size="icon"
-        title={ACTIONS.remove}
-        aria-label={ACTIONS.removeName(name)}
-        className="text-destructive hover:text-destructive"
-        onClick={() => setConfirming(true)}
-      >
-        <Trash2 aria-hidden />
-      </Button>
-      <RemovalDialog removal={removal} open={confirming} onOpenChange={setConfirming} />
-    </span>
-  )
-}
-
-export { ActionsMenu, RowActions }
+export { ActionsMenu }

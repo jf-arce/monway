@@ -1,6 +1,6 @@
 import { useLocation, useParams } from "react-router"
 
-// La edición se abre desde Gastos y desde Movimientos: la pantalla de abajo es lo que va antes del id.
+// La edición se abre desde Todos y desde Día a día: la pantalla de abajo es lo que va antes del id.
 // Los parámetros se conservan, para volver al mismo mes
 function useExpenseRoute() {
   const { expenseId = "" } = useParams()

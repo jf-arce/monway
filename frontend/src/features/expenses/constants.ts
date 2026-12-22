@@ -45,7 +45,7 @@ const EXPENSE_FORM = {
   savedIn: (space: string) => `Guardado en ${space}`,
   undo: "Deshacer",
   undone: "Gasto eliminado",
-  undoFailed: "No pudimos deshacerlo. Eliminá el gasto desde Movimientos.",
+  undoFailed: "No pudimos deshacerlo. Eliminá el gasto desde Gastos.",
   saved: "Cambios guardados",
   loadFailed: "No pudimos cargar los datos del gasto.",
   failed: "No pudimos guardar el gasto. Revisá los datos y probá de nuevo.",
@@ -115,13 +115,7 @@ const MONTH_SUMMARY = {
   day: (day: number) => `Día ${day}`,
   noData: "Sin datos",
 }
-const EXPENSE_TABLE = {
-  caption: "Gastos del mes",
-  concept: "Concepto",
-  category: "Categoría",
-  method: "Medio de pago",
-  amount: "Monto",
-  actions: "Acciones",
+const EXPENSE_ROW = {
   oneOff: "Puntual",
   recurring: "Recurrente",
   bought: (date: string) => `Compra del ${date}`,
@@ -134,18 +128,15 @@ const RECENT = {
   all: "Ver todos",
 }
 
-const TRANSACTIONS = {
-  title: "Movimientos",
-  spent: "Salió",
-  spentFiltered: "Salió (con filtros)",
-  previousMonth: "Mes anterior",
-  nextMonth: "Mes siguiente",
-  emptyTitle: "No hay movimientos en este mes",
-  noResults: "No hay movimientos que coincidan",
-  clearFilters: "Limpiar filtros",
-  results: (count: number) => (count === 1 ? "1 movimiento" : `${count} movimientos`),
-  searchLabel: "Buscar movimientos",
+const MONTH_PICKER = {
+  previous: "Mes anterior",
+  next: "Mes siguiente",
+}
+
+const EXPENSE_FILTERS = {
+  searchLabel: "Buscar gastos",
   searchPlaceholder: "Buscar",
+  clear: "Limpiar filtros",
   categoriesLabel: "Filtrar por categoría",
   allCategories: "Todas las categorías",
   manyCategories: (count: number) => `${count} categorías`,
@@ -164,7 +155,7 @@ const RECURRING_PAYMENT = {
   saved: (name: string) => `Pago de ${name} guardado`,
   undo: "Deshacer",
   undone: "El pago volvió a quedar pendiente",
-  undoFailed: "No pudimos deshacerlo. Eliminá el gasto desde Movimientos.",
+  undoFailed: "No pudimos deshacerlo. Eliminá el gasto desde Gastos.",
   debitFailed: "No pudimos guardar el pago. Probá con Otro monto.",
   addedButNotPaid: "Lo agendamos, pero no pudimos marcarlo como pagado. Hacelo desde Recurrentes.",
 }
@@ -193,17 +184,18 @@ export {
   CREDIT_CARD,
   DAILY,
   DELETE_EXPENSE,
+  EXPENSE_FILTERS,
   EXPENSE_FORM,
   EXPENSE_LIST,
   EXPENSE_NOTE_MAX_LENGTH,
-  EXPENSE_TABLE,
+  EXPENSE_ROW,
   FX_SOURCE_LABELS,
   installmentsLabel,
   MAX_INSTALLMENTS,
+  MONTH_PICKER,
   MONTH_SUMMARY,
   MOVE_EXPENSE,
   RECENT,
   RECURRING_PAYMENT,
-  TRANSACTIONS,
   UNDO_TOAST_MS,
 }

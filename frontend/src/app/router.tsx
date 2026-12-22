@@ -35,7 +35,6 @@ import { NotFoundPage } from "@/app/pages/not-found"
 import { PaymentMethodsPage } from "@/app/pages/payment-methods"
 import { RouteErrorPage } from "@/app/pages/route-error"
 import { TransferOverlay } from "@/app/pages/transfer-overlay"
-import { TransactionsPage } from "@/app/pages/transactions"
 import { PERSONAL, PERSONAL_HOME, RECURRING_EXPENSES_PATH, type Section, householdEditPath, householdSpace, onboardingPath, paths, spacePath, withNew } from "@/config/paths"
 import { sessionQuery } from "@/features/auth/api/auth-api"
 import { readNext } from "@/features/auth/utils/next-path"
@@ -82,6 +81,13 @@ const inPersonal =
   ({ params }: LoaderFunctionArgs) =>
     redirect([spacePath(PERSONAL, section), params["*"]].filter(Boolean).join("/"))
 
+// Movimientos ahora es Gastos: los enlaces viejos conservan el mes y la edición
+const toExpenses = ({ params, request }: LoaderFunctionArgs) => {
+  const space = params.householdId ? householdSpace(params.householdId) : PERSONAL
+  const path = [spacePath(space, "expenses"), params["*"]].filter(Boolean).join("/")
+  return replace(`${path}${new URL(request.url).search}`)
+}
+
 // Crear y Editar eran páginas: los enlaces viejos abren el diálogo
 const toNewHousehold = () => redirect(`${PERSONAL_HOME}${withNew("", "household")}`)
 const toHouseholdEdit = ({ params }: LoaderFunctionArgs) => redirect(householdEditPath(params.householdId ?? ""))
@@ -121,7 +127,7 @@ const routes: RouteObject[] = [
                   },
                 ],
               },
-              { path: "transactions", Component: TransactionsPage, children: dailyExpenseRoutes },
+              { path: "transactions/*", loader: toExpenses },
               {
                 path: "income",
                 Component: IncomePage,
@@ -154,7 +160,7 @@ const routes: RouteObject[] = [
                 Component: ExpensesLayout,
                 children: [{ path: "expenses", Component: AllExpensesPage, children: dailyExpenseRoutes }],
               },
-              { path: "transactions", Component: TransactionsPage, children: dailyExpenseRoutes },
+              { path: "transactions/*", loader: toExpenses },
               { path: "income/*", loader: inPersonal("income") },
               { path: "payment-methods/*", loader: inPersonal("payment-methods") },
               { path: "more", Component: MorePage },

@@ -131,7 +131,7 @@ test("Hogar se abre desde Más en el celular", async () => {
   setup()
   renderAt(`/households/${CASA}/more`)
 
-  await user.click(await screen.findByRole("link", { name: /Hogar/ }))
+  await user.click(await within(await screen.findByRole("main")).findByRole("link", { name: /Hogar/ }))
 
   expect(await screen.findByRole("heading", { level: 1, name: "Casa" })).toBeInTheDocument()
 })
@@ -169,14 +169,14 @@ test("la lista muestra a cada persona activa con su rol", async () => {
   expect(beto).toHaveTextContent("Solo lectura")
 })
 
-test("Hogar marca Más en la barra inferior, que es desde donde se llega", async () => {
+test("la barra inferior de un hogar tiene Hogar y lo marca", async () => {
   setViewportWidth(MOBILE_WIDTH)
   setup()
   renderAt(`/households/${CASA}/members`)
 
   const nav = within(await screen.findByRole("navigation", { name: "Principal" }))
-  expect(nav.getByRole("link", { name: "Más" })).toHaveAttribute("aria-current", "page")
-  expect(nav.getByRole("link", { name: "Inicio" })).not.toHaveAttribute("aria-current")
+  expect(nav.getByRole("link", { name: "Hogar" })).toHaveAttribute("aria-current", "page")
+  expect(nav.getByRole("link", { name: "Más" })).not.toHaveAttribute("aria-current")
 })
 
 test("en escritorio, el sidebar lista Hogar y lo marca sin pasar por Más", async () => {
