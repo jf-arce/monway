@@ -12,9 +12,10 @@ import {
   Repeat,
   Shirt,
   ShoppingCart,
+  Smartphone,
+  Sofa,
   Ticket,
   Utensils,
-  Wrench,
   Zap,
 } from "lucide-react"
 
@@ -32,7 +33,8 @@ const ICONS: Record<string, LucideIcon> = {
   utensils: Utensils,
   car: Car,
   shirt: Shirt,
-  wrench: Wrench,
+  smartphone: Smartphone,
+  sofa: Sofa,
   gift: Gift,
   repeat: Repeat,
   ellipsis: Ellipsis,

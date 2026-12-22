@@ -306,7 +306,7 @@ Historial de todo lo que entró y salió en el mes: buscador, filtros (Categorí
 ### 4.13 Ajustes
 Se abre desde el menú del avatar. Secciones (en escritorio, índice lateral):
 - **Perfil:** nombre, correo, condición fiscal (Monotributista u otra), moneda principal y avatar de la cuenta.
-- **Categorías:** las 16 del sistema (no se editan, se pueden ocultar) y las propias.
+- **Categorías:** las 17 del sistema (no se editan, se pueden ocultar) y las propias.
 - **Notificaciones:** Vencimientos (2 días antes y el mismo día), Aumentos de precio (más de 5 %), Tope del monotributo (al 80 %), Actividad del Hogar, Resumen semanal (lunes 8:00).
 - **Dólar y cotización:** Oficial (BCRA, venta), MEP y Tarjeta (DolarApi), con hora de actualización. «Para convertir usamos»: Automática (tarjeta o oficial según el medio), Oficial, MEP, Tarjeta o Manual.
 - **Apariencia:** Oscuro (principal), Claro, Sistema.
@@ -357,7 +357,7 @@ Todas las pantallas principales contemplan:
 | Pago vencido | Pantalla del gasto con el aviso de recargo o corte, **Ya lo pagué** e **Ir a pagar** |
 
 ### Categorías iniciales
-Son 16, en este orden: Vivienda (alquiler, expensas, seguro del hogar), Servicios (luz, gas, agua, internet, celular), Impuestos, Supermercado, Comida afuera (restaurantes, delivery, café), Transporte (colectivo, taxi, apps), Auto (nafta, patente, service, cochera, cuota, seguro), Salud y bienestar (médico, farmacia, prepaga, gimnasio, peluquería), Educación, Mascotas, Ocio (salidas, cine, hobbies, viajes), Suscripciones (streaming, música, nube), Ropa y calzado, Arreglos y muebles (reparaciones, electrodomésticos, ferretería), Regalos y Otros (al final). Seguros no es una categoría: cada seguro va con lo que cubre. Otras a evaluar: hijos.
+Son 17, en este orden: Vivienda (alquiler, expensas, arreglos de la casa, seguro del hogar), Servicios (luz, gas, agua, internet, celular), Impuestos, Supermercado, Comida afuera (restaurantes, delivery, café), Transporte (colectivo, taxi, apps), Auto (nafta, patente, service, cochera, cuota, seguro), Salud y bienestar (médico, farmacia, prepaga, gimnasio, peluquería), Educación, Mascotas, Ocio (salidas, cine, hobbies, viajes), Suscripciones (streaming, música, nube), Ropa y calzado, Tecnología (celulares, computadoras, consolas, accesorios), Muebles y electrodomésticos, Regalos y Otros (al final). Las categorías dicen qué se compró, no dónde: lo de Mercado Libre y lo de una tienda van igual. Seguros no es una categoría: cada seguro va con lo que cubre. Otras a evaluar: hijos.
 
 ### Más adelante
 Deudas y préstamos, metas de ahorro, reintegros pendientes, gastos anuales y garantías.
