@@ -27,6 +27,7 @@ const recurring = (changes: Partial<Recurring> = {}): Recurring => ({
   next_due_on: "2026-12-14",
   is_auto_debit: false,
   payment_method_id: ACCOUNT,
+  paid_on: null,
   ...changes,
 })
 
@@ -121,7 +122,7 @@ test("marca un pago con otro monto y lo deshace desde el aviso", async () => {
     },
   })
   await waitFor(() => expect(router.state.location.pathname).toBe(LIST))
-  await waitFor(() => expect(screen.getByRole("listitem", { name: "Luz" })).toHaveTextContent("Próximo pago: 14 ene 2027"))
+  await waitFor(() => expect(screen.getByText("Luz").closest("li")).toHaveTextContent("Próximo pago: 14 ene 2027"))
 
   await user.click(screen.getByRole("button", { name: "Deshacer" }))
 
@@ -134,7 +135,7 @@ test("lo vencido se ve como vencido y va primero", async () => {
   setup({ expenses: [recurring({ id: "gas", name: "Gas", next_due_on: "2026-12-17" }), recurring({ next_due_on: "2026-12-10" })] })
 
   expect(await screen.findByText("Vencido")).toBeInTheDocument()
-  expect(screen.getByRole("listitem", { name: "Luz" })).toHaveTextContent("Venció el 10 dic")
+  expect(screen.getByText("Luz").closest("li")).toHaveTextContent("Venció el 10 dic")
   expect(screen.getByText("Vence en 3 días")).toBeInTheDocument()
   const names = screen.getAllByRole("button", { name: /^Opciones de/ }).map((button) => button.getAttribute("aria-label"))
   expect(names).toEqual(["Opciones de Luz", "Opciones de Gas"])
@@ -231,16 +232,14 @@ test("si el pago falla después del alta, el gasto queda agendado y lo avisa", a
   await waitFor(() => expect(router.state.location.pathname).toBe(LIST))
 })
 
-test("el resumen muestra lo que falta, lo pagado, los dólares aparte y el próximo vencimiento", async () => {
+test("el resumen muestra lo pagado del mes, lo que falta, los dólares aparte y los gastos sin monto", async () => {
   setup({
     expenses: [recurring({ next_due_on: "2026-12-10" })],
     totals: { pending_ars_cents: 1850000, pending_usd_cents: 1500, paid_ars_cents: 500000, paid_usd_cents: 0, missing_amount_count: 1 },
   })
 
   const summary = await screen.findByRole("region", { name: "Resumen del mes" })
-  await within(summary).findByText("Por pagar este mes")
-  expect(summary).toHaveTextContent(/\$ 18\.500y US\$ 15/)
-  expect(summary).toHaveTextContent(/Pagado\$ 5\.000/)
-  expect(summary).toHaveTextContent(/Próximo vencimientoLuzVenció el 10 dic/)
+  expect(summary).toHaveTextContent("Pagaste $ 5.000 de $ 23.500 y US$ 15 este mes · falta 1")
+  expect(within(summary).getByRole("progressbar", { name: "Pagado del mes" })).toHaveAttribute("aria-valuenow", "21")
   expect(summary).toHaveTextContent("1 gasto sin monto no está sumado")
 })

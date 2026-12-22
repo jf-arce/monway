@@ -14,7 +14,8 @@ const KIND_ICONS: Record<PaymentMethodKind, LucideIcon> = {
 
 type MethodIconProps = {
   method: Pick<PaymentMethod, "kind" | "bank" | "provider">
-  size?: "default" | "sm"
+  // `xs` es el que va dentro de una fila, junto al nombre del medio
+  size?: "default" | "sm" | "xs"
 }
 
 // Logo del banco o de la marca y, si no hay, el ícono del tipo
@@ -23,6 +24,13 @@ function MethodIcon({ method, size = "default" }: MethodIconProps) {
   // En una tarjeta o una cuenta el logo del banco distingue más que el de la marca
   const provider = bankOf(method.bank) ?? providerOf(method.provider)
 
+  if (size === "xs") {
+    return provider ? (
+      <ProviderIcon provider={provider} className="size-5 rounded text-xs" />
+    ) : (
+      <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+    )
+  }
   if (provider) return <ProviderIcon provider={provider} className={size === "sm" ? "size-6 rounded-md text-xs" : undefined} />
   return (
     <IconTile size={size === "sm" ? "xs" : "default"}>

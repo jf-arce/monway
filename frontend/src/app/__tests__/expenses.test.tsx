@@ -25,6 +25,7 @@ type Expense = {
   next_due_on: string
   is_auto_debit: boolean
   payment_method_id: string | null
+  paid_on: string | null
 }
 
 const expense = (id: string, name: string, extra: Partial<Expense> = {}): Expense => ({
@@ -39,6 +40,7 @@ const expense = (id: string, name: string, extra: Partial<Expense> = {}): Expens
   next_due_on: "2027-01-05",
   is_auto_debit: false,
   payment_method_id: null,
+  paid_on: null,
   ...extra,
 })
 
@@ -109,14 +111,35 @@ test("Recurrentes muestra cada gasto con su monto, frecuencia, próximo pago y m
     ],
   })
 
-  expect(await screen.findByText("2 gastos")).toBeInTheDocument()
-  const rent = screen.getByRole("listitem", { name: "Alquiler" })
-  expect(within(rent).getByText("$ 420.000")).toBeInTheDocument()
-  expect(within(rent).getByText("Próximo pago: 5 ene 2027")).toBeInTheDocument()
-  expect(within(rent).getByText("Cuenta sueldo")).toBeInTheDocument()
-  expect(within(rent).getByText("Se debita solo")).toBeInTheDocument()
+  const next = await screen.findByRole("region", { name: "Próximo mes" })
+  const rent = within(next).getByText("Alquiler").closest("li")
+  expect(rent).toHaveTextContent("$ 420.000")
+  expect(rent).toHaveTextContent("Próximo pago: 5 ene 2027")
+  expect(rent).toHaveTextContent("Mensual · Próximo pago: 5 ene 2027")
+  expect(rent).toHaveTextContent("Cuenta sueldo")
+  expect(rent).toHaveTextContent("Se debita solo")
+  expect(within(next).getByText("Hosting").closest("li")).toHaveTextContent("US$ 15")
+})
 
-  expect(within(screen.getByRole("listitem", { name: "Hosting" })).getByText("US$ 15")).toBeInTheDocument()
+test("agrupa por estado y atenúa lo ya pagado con la fecha del pago", async () => {
+  setup({
+    expenses: [
+      expense("1", "Luz", { next_due_on: "2026-12-10" }),
+      expense("2", "Gas", { next_due_on: "2026-12-28" }),
+      expense("3", "Internet", { next_due_on: "2027-01-05", paid_on: "2026-12-05" }),
+      expense("4", "Alquiler"),
+    ],
+  })
+
+  expect(within(await screen.findByRole("region", { name: "Para pagar ahora" })).getByText("Luz")).toBeInTheDocument()
+  expect(within(screen.getByRole("region", { name: "Más adelante este mes" })).getByText("Gas")).toBeInTheDocument()
+  const paid = screen.getByRole("region", { name: "Ya pagado" })
+  expect(within(paid).getByText("Internet").closest("li")).toHaveTextContent(/Pagado\s*5 dic/)
+  expect(within(paid).queryByRole("link", { name: /Ya lo pagué/ })).not.toBeInTheDocument()
+  // Lo del mes que viene arranca cerrado cuando hay otras cosas que mirar
+  expect(screen.queryByText("Alquiler")).not.toBeInTheDocument()
+  await userEvent.setup().click(screen.getByRole("button", { name: /Próximo mes/ }))
+  expect(within(screen.getByRole("region", { name: "Próximo mes" })).getByText("Alquiler")).toBeInTheDocument()
 })
 
 test("si el monto cambia muestra el último, o Monto variable si no hay", async () => {
@@ -128,34 +151,39 @@ test("si el monto cambia muestra el último, o Monto variable si no hay", async 
     ],
   })
 
-  expect(await screen.findByText("2 gastos")).toBeInTheDocument()
-  const light = screen.getByRole("listitem", { name: "Luz" })
-  expect(within(light).getByText("Monto variable")).toBeInTheDocument()
-  expect(within(light).getByText("Próximo pago: 20 dic")).toBeInTheDocument()
-  expect(within(light).getByText("Sin medio de pago")).toBeInTheDocument()
-  expect(within(light).queryByText("Se debita solo")).not.toBeInTheDocument()
-  expect(within(screen.getByRole("listitem", { name: "Gas" })).getByText("Último monto")).toBeInTheDocument()
+  const light = (await screen.findByText("Luz")).closest("li")
+  expect(light).toHaveTextContent("Monto variable")
+  expect(light).toHaveTextContent("Próximo pago: 20 dic")
+  expect(light).toHaveTextContent("Sin medio de pago")
+  expect(light).not.toHaveTextContent("Se debita solo")
+  await userEvent.setup().click(screen.getByRole("button", { name: /Próximo mes/ }))
+  expect(screen.getByText("Gas").closest("li")).toHaveTextContent("Último monto")
 })
 
-test("las sugerencias ya agregadas desaparecen, sin importar tildes ni mayúsculas", async () => {
+test("las sugerencias van detrás de Agregar otro y las ya agregadas desaparecen, sin importar tildes ni mayúsculas", async () => {
+  const user = userEvent.setup()
   setup({ expenses: [expense("1", "alquiler"), expense("2", "Cuota del colegio")] })
 
-  expect(await screen.findByText("2 gastos")).toBeInTheDocument()
+  await screen.findByText("alquiler")
+  expect(screen.queryByRole("link", { name: "Agregar Internet" })).not.toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Agregar otro" }))
   expect(screen.queryByRole("link", { name: "Agregar Alquiler" })).not.toBeInTheDocument()
   expect(screen.queryByRole("link", { name: "Agregar Cuota del colegio" })).not.toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Agregar Internet" })).toBeInTheDocument()
 })
 
-test("con gastos, agregar pasa de la card punteada a un botón, y cada card tiene su menú", async () => {
+test("con gastos, agregar pasa de la card punteada a un botón, y cada fila tiene su menú", async () => {
   const user = userEvent.setup()
   setup({ expenses: [expense("1", "Alquiler")] })
 
-  await screen.findByText("1 gasto")
+  await screen.findByText("Alquiler")
   expect(within(screen.getByRole("main")).getAllByRole("link", { name: "Cargar gasto" })).toHaveLength(1)
   expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument()
 
   await user.click(screen.getByRole("button", { name: "Opciones de Alquiler" }))
   expect(await screen.findByRole("menuitem", { name: "Editar" })).toHaveAttribute("href", "/personal/expenses/recurring/1")
+  expect(screen.getByRole("menuitem", { name: "Eliminar" })).toBeInTheDocument()
+  expect(screen.queryByRole("menuitem", { name: "Ya lo pagué" })).not.toBeInTheDocument()
 })
 
 test("si falla la carga ofrece reintentar", async () => {
@@ -165,7 +193,7 @@ test("si falla la carga ofrece reintentar", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar tus gastos.")
   recover()
   await user.click(screen.getByRole("button", { name: "Reintentar" }))
-  expect(await screen.findByText("1 gasto")).toBeInTheDocument()
+  expect(await screen.findByText("Alquiler")).toBeInTheDocument()
 })
 
 test("bajo un hogar la pantalla sigue vacía", async () => {

@@ -30,10 +30,10 @@ const SUGGESTIONS = [
 
 const EXPENSES = {
   title: "Gastos",
-  count: (count: number) => (count === 1 ? "1 gasto" : `${count} gastos`),
   none: "Todavía no cargaste gastos recurrentes",
   add: "Agregar gasto recurrente",
   suggestions: "Sugerencias",
+  addAnother: "Agregar otro",
   suggestionAria: (name: string) => `Agregar ${name}`,
   variableAmount: "Monto variable",
   lastAmount: "Último monto",
@@ -96,14 +96,26 @@ const DUE_STATUS = {
 
 const SUMMARY = {
   title: "Resumen del mes",
-  pending: "Por pagar este mes",
-  paid: "Pagado",
-  next: "Próximo vencimiento",
-  dollars: (amount: string) => `y ${amount}`,
   missing: (count: number) =>
     count === 1 ? "1 gasto sin monto no está sumado" : `${count} gastos sin monto no están sumados`,
   loadFailed: "No pudimos calcular el resumen del mes.",
   retry: "Reintentar",
+}
+
+const GROUPS = {
+  now: "Para pagar ahora",
+  later: "Más adelante este mes",
+  paid: "Ya pagado",
+  next: "Próximo mes",
+}
+
+const PROGRESS = {
+  label: "Pagado del mes",
+  text: (paid: string, total: string, remaining: number) =>
+    `Pagaste ${paid} de ${total} este mes${remaining > 0 ? ` · ${remaining === 1 ? "falta 1" : `faltan ${remaining}`}` : ""}`,
+  left: (amount: string) => `Te faltan ${amount}`,
+  done: "Pagaste todo lo de este mes",
+  paid: "Pagado",
 }
 
 const UPCOMING = {
@@ -131,6 +143,8 @@ export {
   EXPENSE_FORM,
   EXPENSE_NAME_MAX_LENGTH,
   EXPENSES,
+  GROUPS,
+  PROGRESS,
   SUGGESTIONS,
   SUMMARY,
   UPCOMING,
