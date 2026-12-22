@@ -1,6 +1,8 @@
 import {
   Bus,
+  Car,
   Ellipsis,
+  Gift,
   GraduationCap,
   HeartPulse,
   House,
@@ -8,9 +10,11 @@ import {
   type LucideIcon,
   PawPrint,
   Repeat,
-  ShieldCheck,
+  Shirt,
   ShoppingCart,
   Ticket,
+  Utensils,
+  Wrench,
   Zap,
 } from "lucide-react"
 
@@ -25,7 +29,11 @@ const ICONS: Record<string, LucideIcon> = {
   "graduation-cap": GraduationCap,
   "paw-print": PawPrint,
   ticket: Ticket,
-  "shield-check": ShieldCheck,
+  utensils: Utensils,
+  car: Car,
+  shirt: Shirt,
+  wrench: Wrench,
+  gift: Gift,
   repeat: Repeat,
   ellipsis: Ellipsis,
 }
