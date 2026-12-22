@@ -55,15 +55,11 @@ function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, pa
       amountDetail={value !== null && expense.amount_kind === "variable" && EXPENSES.lastAmount}
       action={
         settled ? (
-          <span className="flex items-center gap-2">
-            <Badge variant="primary-light" size="xl" radius="full">
-              <CircleCheck aria-hidden />
-              {PROGRESS.paid}
-            </Badge>
-            {expense.paid_on && (
-              <span className="text-sm text-muted-foreground tabular-nums">{formatDueDate(expense.paid_on)}</span>
-            )}
-          </span>
+          <Badge variant="primary-light" size="xl" radius="full" className="tabular-nums">
+            <CircleCheck aria-hidden />
+            {PROGRESS.paid}
+            {expense.paid_on && ` · ${formatDueDate(expense.paid_on)}`}
+          </Badge>
         ) : (
           payment && <PaymentActions expense={expense} payment={payment} />
         )

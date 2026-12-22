@@ -134,7 +134,7 @@ test("agrupa por estado y atenúa lo ya pagado con la fecha del pago", async () 
   expect(within(await screen.findByRole("region", { name: "Para pagar ahora" })).getByText("Luz")).toBeInTheDocument()
   expect(within(screen.getByRole("region", { name: "Más adelante este mes" })).getByText("Gas")).toBeInTheDocument()
   const paid = screen.getByRole("region", { name: "Ya pagado" })
-  expect(within(paid).getByText("Internet").closest("li")).toHaveTextContent(/Pagado\s*5 dic/)
+  expect(within(paid).getByText("Internet").closest("li")).toHaveTextContent("Pagado · 5 dic")
   expect(within(paid).queryByRole("link", { name: /Ya lo pagué/ })).not.toBeInTheDocument()
   // Lo del mes que viene se ve sin abrir nada
   expect(screen.queryByRole("button", { name: /Próximo mes/ })).not.toBeInTheDocument()
