@@ -65,8 +65,10 @@ const EXPENSE_LIST = {
 }
 
 const ALL_EXPENSES = {
-  spentIn: (month: string) => `Gastado en ${month}`,
-  split: (daily: string, recurring: string) => `Día a día ${daily} · Recurrentes ${recurring}`,
+  spent: "Gastado",
+  daily: "Día a día",
+  recurring: "Recurrentes",
+  pending: "Por pagar",
   closedComparisonDetail: "que el mes anterior",
   emptyMonth: "No hay gastos en este mes",
 }

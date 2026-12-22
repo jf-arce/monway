@@ -643,9 +643,8 @@ test("Todos suma los dos tipos, dice cuánto es de cada uno y filtra por tipo", 
   const { user } = setup({ expenses: BOTH_KINDS })
 
   const summary = await screen.findByRole("region", { name: "Resumen del mes" })
-  expect(summary).toHaveTextContent("Gastado en diciembre")
-  expect(summary).toHaveTextContent("$ 13.500")
-  expect(summary).toHaveTextContent("Día a día $ 12.500 · Recurrentes $ 1.000")
+  expect(summary).toHaveTextContent("Gastado$ 13.500")
+  expect(summary).toHaveTextContent("Día a día$ 12.500Recurrentes$ 1.000Por pagar$ 0")
 
   await choose(user, "Filtrar por tipo", "Recurrentes")
   await user.keyboard("{Escape}")
@@ -672,7 +671,8 @@ test("Todos cambia de mes, no pasa del actual y el mes viaja entre pestañas", a
   await user.click(screen.getByRole("button", { name: "Mes anterior" }))
   await waitFor(() => expect(gets).toContain("/api/personal/expenses?month=2026-10"))
   expect(await screen.findByText("Kiosco")).toBeInTheDocument()
-  expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("Gastado en noviembre")
+  expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("Día a día$ 0Recurrentes$ 0")
+  expect(screen.getByRole("region", { name: "Resumen del mes" })).not.toHaveTextContent("Por pagar")
 
   await user.click(screen.getByRole("tab", { name: "Día a día" }))
   expect(router.state.location.search).toBe("?month=2026-11")

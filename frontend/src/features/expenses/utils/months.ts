@@ -22,10 +22,6 @@ const shiftMonth = (month: string, by: number) => isoMonth(addMonths(parseMonth(
 
 const monthLabel = (month: string) => format(parseMonth(month), "MMMM yyyy", { locale: es })
 
-// El año solo se aclara si no es el actual
-const monthName = (month: string, today = new Date()) =>
-  format(parseMonth(month), month.startsWith(format(today, "yyyy")) ? "MMMM" : "MMMM 'de' yyyy", { locale: es })
-
 const longDay = (day: string) => format(parseDay(day), "d 'de' MMMM 'de' yyyy", { locale: es })
 
 function dayLabel(day: string, today = new Date()) {
@@ -36,4 +32,4 @@ function dayLabel(day: string, today = new Date()) {
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
-export { dayLabel, isoDay, isoMonth, longDay, monthFrom, monthLabel, monthName, shiftMonth }
+export { dayLabel, isoDay, isoMonth, longDay, monthFrom, monthLabel, shiftMonth }
