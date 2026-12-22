@@ -1,4 +1,5 @@
 import type { MonthExpense } from "@/features/expenses/api/expenses"
+import { isoMonth } from "@/features/expenses/utils/months"
 
 // Cuánto tiene que subir una categoría para nombrarla: respecto de sí misma y del total del mes anterior
 const RISE_OF_CATEGORY = 0.25
@@ -38,13 +39,21 @@ function cumulative(expenses: readonly MonthExpense[], days: number) {
 
 const daysIn = (year: number, month: number) => new Date(year, month + 1, 0).getDate()
 
-// Cómo viene el mes contra el anterior a la misma altura
-function monthPace(current: readonly MonthExpense[], previous: readonly MonthExpense[], today = new Date()) {
-  const day = today.getDate()
-  const [year, month] = [today.getFullYear(), today.getMonth()]
+// Cómo viene el mes contra el anterior: el mes en curso a la misma altura, y uno ya cerrado completo
+function monthPace(
+  current: readonly MonthExpense[],
+  previous: readonly MonthExpense[],
+  today = new Date(),
+  shown = isoMonth(today),
+) {
+  const closed = shown < isoMonth(today)
+  const [year, month] = closed
+    ? [Number(shown.slice(0, 4)), Number(shown.slice(5)) - 1]
+    : [today.getFullYear(), today.getMonth()]
+  const day = closed ? daysIn(year, month) : today.getDate()
   const now = comparable(current)
   const before = comparable(previous)
-  const beforeToDate = before.filter((expense) => dayOf(expense) <= day)
+  const beforeToDate = closed ? before : before.filter((expense) => dayOf(expense) <= day)
   const hasPrevious = before.length > 0
 
   const nowLine = cumulative(now.filter((expense) => dayOf(expense) <= day), day)

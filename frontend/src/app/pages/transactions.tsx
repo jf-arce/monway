@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
-import { ChevronLeft, ChevronRight, Wallet } from "lucide-react"
+import { Wallet } from "lucide-react"
 import { useState } from "react"
 import { Outlet, useSearchParams } from "react-router"
 import { ExpenseRowActions } from "@/app/pages/expense-row-actions"
@@ -12,35 +12,14 @@ import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { ExpenseFilters } from "@/features/expenses/components/expense-filters"
 import { ExpenseTable } from "@/features/expenses/components/expense-table"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
+import { MonthPicker } from "@/features/expenses/components/month-picker"
 import { TRANSACTIONS } from "@/features/expenses/constants"
 import { filterExpenses, isFiltering, NO_FILTER } from "@/features/expenses/utils/filter-expenses"
-import { isoMonth, monthFrom, monthLabel, shiftMonth } from "@/features/expenses/utils/months"
+import { monthFrom } from "@/features/expenses/utils/months"
 import { useSpace } from "@/hooks/use-space"
 import { formatAmount } from "@/lib/money"
 
 const MONTH_PARAM = "month"
-
-function MonthPicker({ month, onChange }: { month: string; onChange: (month: string) => void }) {
-  return (
-    <div className="flex items-center gap-1">
-      <Button variant="ghost" size="icon" aria-label={TRANSACTIONS.previousMonth} onClick={() => onChange(shiftMonth(month, -1))}>
-        <ChevronLeft aria-hidden />
-      </Button>
-      <span aria-live="polite" className="min-w-36 text-center font-medium tabular-nums first-letter:uppercase">
-        {monthLabel(month)}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={TRANSACTIONS.nextMonth}
-        disabled={month >= isoMonth(new Date())}
-        onClick={() => onChange(shiftMonth(month, 1))}
-      >
-        <ChevronRight aria-hidden />
-      </Button>
-    </div>
-  )
-}
 
 function MonthContent({ month }: { month: string }) {
   const space = useSpace()

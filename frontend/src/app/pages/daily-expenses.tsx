@@ -2,33 +2,27 @@ import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
-import { ExpenseRowActions } from "@/app/pages/expense-row-actions"
+import { ExpenseList } from "@/app/pages/expense-list"
 import { AddCard } from "@/components/add-card"
-import { ListGroup } from "@/components/list-group"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { RECURRING_EXPENSES_PATH, spacePath, withCopy, withNew } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { CategoryBreakdown } from "@/features/expenses/components/category-breakdown"
-import { ExpenseFilters } from "@/features/expenses/components/expense-filters"
-import { ExpenseRow } from "@/features/expenses/components/expense-row"
 import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
 import { MonthHeader } from "@/features/expenses/components/month-header"
 import { RepeatChips } from "@/features/expenses/components/repeat-chips"
-import { DAILY, EXPENSE_FORM, TRANSACTIONS } from "@/features/expenses/constants"
+import { DAILY, EXPENSE_FORM, MONTH_SUMMARY } from "@/features/expenses/constants"
 import { categoryShares } from "@/features/expenses/utils/category-shares"
-import { filterExpenses, isFiltering, NO_FILTER } from "@/features/expenses/utils/filter-expenses"
+import { NO_FILTER } from "@/features/expenses/utils/filter-expenses"
 import { frequentExpenses } from "@/features/expenses/utils/frequent-expenses"
-import { dayGroups } from "@/features/expenses/utils/group-by-day"
 import { monthPace } from "@/features/expenses/utils/month-pace"
 import { isoMonth, shiftMonth } from "@/features/expenses/utils/months"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { DueNotices } from "@/features/recurring-expenses/components/due-notice"
 import { dueStatus } from "@/features/recurring-expenses/utils/due-status"
-import { MethodIcon } from "@/features/payment-methods/components/method-icon"
 import { useSpace } from "@/hooks/use-space"
 import { formatDueDate } from "@/lib/format-due-date"
-import { formatAmount } from "@/lib/money"
 
 const MAX_CHIPS = 4
 const MAX_NOTICES = 3
@@ -76,12 +70,6 @@ function MonthContent() {
     )
   }
   const categoryNames = new Map(categories.data.map(({ id, name }) => [id, name]))
-  const categoryById = new Map(categories.data.map((category) => [category.id, category]))
-  const usedCategories = new Set(expenses.map((expense) => expense.category_id))
-  // En un hogar los medios de los demás solo se conocen por sus gastos
-  const usedMethods = new Map(
-    expenses.flatMap(({ payment_method: method }) => (method ? [[method.id, method] as const] : [])),
-  )
   const pace = monthPace(expenses, previous.data?.expenses ?? [])
   const breakdown = categoryShares(expenses, MAX_CATEGORIES).map((share) => ({
     id: share.categoryId ?? "others",
@@ -89,7 +77,6 @@ function MonthContent() {
     cents: share.cents,
     percent: share.percent,
   }))
-  const visible = filterExpenses(expenses, filter, categoryNames)
   const chips = canAddExpense
     ? frequentExpenses([...expenses, ...(previous.data?.expenses ?? [])], MAX_CHIPS).map((expense) => ({
         id: expense.id,
@@ -117,55 +104,18 @@ function MonthContent() {
 
   return (
     <>
-      <MonthHeader totalCents={total} todayCents={today ?? 0} difference={pace.difference} />
+      <MonthHeader label={DAILY.spent} comparisonDetail={MONTH_SUMMARY.comparisonDetail} totalCents={total} todayCents={today ?? 0} difference={pace.difference} />
       <CategoryBreakdown items={breakdown} />
       <DueNotices notices={notices} />
       <RepeatChips chips={chips} />
-      <div className="@container flex flex-col gap-2">
-        <ExpenseFilters
-          categories={categories.data.filter((category) => usedCategories.has(category.id))}
-          methods={[...usedMethods.values()]}
-          value={filter}
-          onChange={setFilter}
-        />
-        {isFiltering(filter) && (
-          <p role="status" className="sr-only">
-            {DAILY.results(visible.length)}
-          </p>
-        )}
-      </div>
-      {visible.length === 0 && (
-        <ListEmpty title={DAILY.noResults}>
-          <Button variant="outline" onClick={() => setFilter(NO_FILTER)}>
-            {TRANSACTIONS.clearFilters}
-          </Button>
-        </ListEmpty>
-      )}
-      {dayGroups(visible).map((group) => (
-        <ListGroup
-          key={group.id}
-          title={group.title}
-          // Con un solo gasto el total repetiría el monto de la fila
-          total={group.expenses.length > 1 ? formatAmount(group.expenses.reduce((sum, expense) => sum + expense.month_ars_cents, 0)) : undefined}
-        >
-          {group.expenses.map((expense) => (
-            <ExpenseRow
-              key={expense.id}
-              expense={expense}
-              category={categoryById.get(expense.category_id)}
-              methodIcon={expense.payment_method && <MethodIcon method={expense.payment_method} size="xs" />}
-              menu={
-                <ExpenseRowActions
-                  expense={expense}
-                  categoryName={categoryNames.get(expense.category_id)}
-                  editTo={`${spacePath(space, "expenses")}/${expense.id}/edit`}
-                  menu={{ duplicateTo: { pathname, search: withCopy(search, "duplicate", expense.id) } }}
-                />
-              }
-            />
-          ))}
-        </ListGroup>
-      ))}
+      <ExpenseList
+        expenses={expenses}
+        categories={categories.data}
+        filter={filter}
+        onFilterChange={setFilter}
+        editTo={(id) => `${spacePath(space, "expenses")}/${id}/edit`}
+        duplicateTo={(id) => ({ pathname, search: withCopy(search, "duplicate", id) })}
+      />
       {previousMonths}
     </>
   )

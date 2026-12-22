@@ -67,3 +67,15 @@ test("nombra hasta dos categorías que subieron fuerte", () => {
     { categoryId: "salud", cents: 2000 },
   ])
 })
+
+test("un mes cerrado se compara completo, aunque el anterior tenga más días", () => {
+  const pace = monthPace(
+    [spent("2026-11-30", 500)],
+    [spent("2026-10-31", 300)],
+    today,
+    "2026-11",
+  )
+
+  expect(pace.difference).toBe(200)
+  expect(pace.series[29]).toEqual({ day: 30, current: 500, previous: 0 })
+})
