@@ -43,7 +43,8 @@ function ListRow({ icon, title, lead, details, amount, amountDetail, action, men
           ))}
           {action && isCompact && <div className="mt-2 flex flex-wrap gap-2">{action}</div>}
         </ItemContent>
-        <ItemActions className="shrink-0 gap-3">
+        {/* En filas muy angostas el menú va arriba del monto, para dejarle lugar al nombre */}
+        <ItemActions className="shrink-0 gap-3 @max-[18rem]:flex-col-reverse @max-[18rem]:items-end @max-[18rem]:gap-1">
           {action && !isCompact && <span className="flex gap-2">{action}</span>}
           <span className="flex flex-col items-end text-right">
             <span className="text-lg leading-6 font-semibold tabular-nums">{amount}</span>
