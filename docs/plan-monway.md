@@ -129,18 +129,18 @@ Un avatar con la foto de Google o, si no hay, las iniciales, arriba a la derecha
 
 | Espacio | Barra inferior | "Más" contiene |
 |---|---|---|
-| Personal | Inicio · Gastos · **+** · Ingresos · Más | Resumen, Movimientos, Medios de pago, Hogar, Comprobantes |
-| Hogar | Inicio · Gastos · **+** · Movimientos · Más | Resumen, Hogar, Comprobantes |
+| Personal | Inicio · Gastos · **+** · Ingresos · Más | Resumen, Medios de pago, Hogar, Comprobantes |
+| Hogar | Inicio · Gastos · **+** · Hogar · Más | Resumen, Comprobantes |
 
 **Escritorio (barra lateral):**
 
 | Espacio | Principal | Más |
 |---|---|---|
-| Personal | Inicio, Gastos, Ingresos | Resumen, Movimientos, Medios de pago, Hogar, Comprobantes |
-| Hogar | Inicio, Gastos, Movimientos | Resumen, Hogar, Comprobantes |
+| Personal | Inicio, Gastos, Ingresos | Resumen, Medios de pago, Hogar, Comprobantes |
+| Hogar | Inicio, Gastos, Hogar | Resumen, Comprobantes |
 
 - En modo Hogar **lo que no aplica no se muestra** (no se deja en gris): no hay Ingresos, Facturas, Monotributo ni Medios de pago.
-- En el celular, Hogar usa 5 lugares porque Movimientos reemplaza a Ingresos.
+- En el celular, Hogar usa 5 lugares porque Hogar reemplaza a Ingresos.
 - Facturas y Monotributo se abren desde Ingresos (tarjetas de acceso). **Solo las ve quien factura** (condición fiscal Monotributo en Ajustes).
 - Pantallas de detalle (Facturas, Monotributo, Detalle de tarjeta, formularios) usan una barra con flecha atrás y título, sin barra de espacio.
 - **Tablet:** dos columnas (a diseñar, ver [apartado 18](#18-lo-que-falta-diseñar)). Mientras tanto usa el layout de celular.
@@ -164,7 +164,7 @@ Usarlo igual en toda la app:
 
 | Concepto | Texto en pantalla |
 |---|---|
-| Sección de pagos | **Gastos** (pestañas **Día a día** · **Recurrentes**, y vista Calendario) |
+| Sección de pagos | **Gastos** (pestañas **Todos** · **Día a día** · **Recurrentes**, y vista Calendario) |
 | Un pago que se repite | **Gasto recurrente**, con el mismo monto o con uno que cambia. El que ya se pagó es **Gasto del día a día**, y se puede marcar como **puntual** si fue algo aislado |
 | Lista de pendientes | **Gastos recurrentes por pagar** |
 | Totales | **Gastado**, **Por pagar**, **Libre este mes** |
@@ -202,7 +202,8 @@ Por ahora Inicio tiene solo lo gastado en el mes contra el anterior, los próxim
 Una sola sección con estas vistas:
 
 - **Recurrentes:** resumen (Por pagar, Pagado, próximo vencimiento) y una sola grilla ordenada por fecha, con lo vencido primero y sin grupos, porque con pocos gastos cada uno dejaría lugares vacíos. Cada card: ícono, nombre, monto, estado (Vence en X días, ¿Se debitó?, Vencido), frecuencia, medio y **Ya lo pagué**. Los filtros quedan para más adelante.
-- **Día a día:** resumen del mes (Gastado, comparación con el mes pasado a esta altura, Hoy, gráfico acumulado y hasta 2 categorías que subieron) y una tabla con los gastos agrupados por día. El ranking completo de categorías va en Resumen y los meses anteriores, en Movimientos.
+- **Todos:** cualquier mes hasta el actual, con los dos tipos, en qué se fue, buscador y filtros.
+- **Día a día:** para cargar rápido, solo el mes en curso y sin los pagos de recurrentes. El gráfico acumulado y las categorías que subieron van en Inicio, y el ranking completo de categorías, en Resumen.
 - **Calendario:** una vista mensual con todos los gastos. Filtro **Todos · Día a día · Recurrentes**. Cada día muestra marcas (barra para recurrentes, punto para los del día a día) y su estado. Al tocar un día se abre su detalle (hoja o popover) con **Ya lo pagué**, **Ir a pagar** o **Cargar gasto**.
 
 Se cambia entre Lista y Calendario con un botón en el encabezado.
@@ -236,7 +237,7 @@ Botón **+** del centro (celular) o **Cargar gasto** en la barra lateral (escrit
 - **Carga rápida** de un toque para lo frecuente (a diseñar, ver apartado 18).
 
 ### 4.4 Movimientos
-Historial de todo lo que entró y salió en el mes: buscador, filtros (Categoría, Medio), selector de mes, totales **Entró / Salió** y tabla agrupada por día. Ingresos con «+». Los gastos recurrentes llevan la marca «Recurrente». Cada fila muestra todo el gasto (categoría, medio, moneda, nota y, más adelante, el comprobante) y tiene **Editar**, **Pasar a Hogar** y **Eliminar**, sin pantalla de detalle. Borrar pide confirmación.
+Ya no es una sección: lo que salió se ve en **Gastos · Todos** y los cobros, en **Ingresos**.
 
 ### 4.5 Ingresos
 - Cobrado y por cobrar del mes, con **Agregar**.
@@ -375,12 +376,12 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 | 1b | Inicio (Hogar) | Inicio-hogar (C), D-Inicio-hogar (E) | `/home` en un hogar | Base | Hecho |
 | 3 | Cargar gasto | Cargar-gasto, Cargar-gasto-categoria (C); D-Cargar-gasto (E) | `/expenses/new` (hoja o diálogo) | V1A | Hecho |
 | 4 | Gastos · Recurrentes | Pagos, Pagos-filtros (C); D-Pagos (E) | `/expenses?view=recurring` | V1A | Hecho |
-| 4 | Gastos · Día a día | Gastos-dia (C); D-Gastos-dia (E) | `/expenses?view=daily` | V1A | Hecho |
+| 4 | Gastos · Día a día | Gastos-dia (C); D-Gastos-dia (E) | `/expenses/daily` | V1A | Hecho |
 | 4 | Gastos · Calendario | Pagos-calendario, Pagos-calendario-dia (C); D-Pagos-calendario (E) | `/expenses?view=calendar` | V1A | Hecho |
 | 5 | Nuevo gasto recurrente | Pago-recurrente (C); D-Pago-recurrente (E) | `/expenses/recurring/new` | V1A | Hecho |
 | 6 | Detalle de gasto recurrente y «Ya lo pagué» | Pagar-luz, Pagar-luz-confirmar (C); D-Pagar-luz, D-Pagar-luz-confirmar (E) | `/expenses/recurring/:id` | V1A | Hecho |
 | 7 | Escanear | Escanear, Escanear-confirmar (C); D-Escanear (E) | `/scan` | V1B | Hecho |
-| 8 | Movimientos (tabla, sin detalle) | Movimientos, Movimientos-detalle (C); D-Movimientos (E) | `/transactions` | V1A | Hecho |
+| 8 | Gastos · Todos (antes Movimientos) | Movimientos, Movimientos-detalle (C); D-Movimientos (E) | `/expenses` | V1A | Hecho |
 | 9 | Ingresos | Ingresos, Ingresos-vacio (C); D-Ingresos (E) | `/income` | V1A | Hecho |
 | 10 | Agregar ingreso | Ingreso-agregar, Ingreso-otro (C); D-Ingreso-agregar (E) | `/income/new` | V1A | Hecho |
 | 11 | Facturas | Facturas (C); D-Facturas (E) | `/income/invoices` | V1B | Hecho |
@@ -403,7 +404,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 
 | Ruta | Personal `/personal/...` | Hogar `/households/:householdId/...` |
 |---|---|---|
-| `home`, `expenses`, `transactions`, `more` | Sí | Sí |
+| `home`, `expenses`, `more` | Sí | Sí |
 | `income` (con `invoices` y `monotributo`) | Sí | Redirige a Personal |
 | `payment-methods` | Sí | Redirige a Personal |
 | `members`, `members/invite`, `members/transfer`, `members/delete`, `members/edit` | No existe | Sí |
@@ -443,7 +444,7 @@ Cada fila indica el tablero del lienzo y la ruta propuesta (en inglés; el texto
 3. El dueño ve «Nora aceptó tu invitación» en Inicio y Hogar y toca **Aprobar** (o Rechazar).
 
 ### Compartir un gasto que se cargó en Personal
-Movimientos → **Pasar a Hogar** en la fila del gasto. Deja de contar en Personal y pasa a Hogar con «pagó» = quien lo cargó.
+Gastos → **Pasar a Hogar** en el menú del gasto. Deja de contar en Personal y pasa a Hogar con «pagó» = quien lo cargó.
 
 ### Empezar (primera vez)
 Crear cuenta → Inicio, que la manda a Primeros pasos (3 pasos, salteables) → Listo → Inicio con «Completá tu configuración» si quedaron pasos.
@@ -484,7 +485,7 @@ Con presupuesto en lugar de ingresos (sin ingresos propios): Libre = presupuesto
 > - **A · Caja (recomendada para "Libre").** Libre refleja plata que sale de verdad: las compras con crédito no restan hasta que vence el resumen. «Gastado» de Inicio excluye las compras con crédito sin cerrar; los reportes por categoría sí las incluyen (se ven por fecha de compra).
 > - **B · Devengado.** Gastado incluye las compras con crédito al comprarlas, y el resumen que vence **no** se suma a Por pagar (ya se contó antes). Es más fiel a "en qué se me fue la plata", pero «Por pagar» deja de mostrar cuánta plata hay que sacar.
 >
-> Si se elige A o B, hay que actualizar las cifras de ejemplo de las pantallas (Inicio, Gastos, Movimientos, Medios, Resumen). El cálculo se escribe como **una única función pura con pruebas** (apartado 14), para poder cambiarlo sin tocar las pantallas.
+> Si se elige A o B, hay que actualizar las cifras de ejemplo de las pantallas (Inicio, Gastos, Medios, Resumen). El cálculo se escribe como **una única función pura con pruebas** (apartado 14), para poder cambiarlo sin tocar las pantallas.
 
 ### Gastos recurrentes y vencimientos
 
@@ -834,10 +835,10 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - **Listo cuando:** una persona nueva completa o saltea los pasos y llega a un Inicio vacío con «Completá tu configuración».
 
 ### Hito 5 · Gastos del día a día (1–2 semanas) — **V1A**
-- Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). Las pestañas son **Día a día** y **Recurrentes**, y Movimientos muestra solo lo que salió hasta que existan los cobros (Hito 7).
+- Hecho, salvo la cola sin conexión (pasa a su propio hito) y el comprobante adjunto (Hito 9). Las pestañas son **Todos**, **Día a día** y **Recurrentes**.
 - `expenses`, `installment_plans`, moneda y cotización (`fx_rates`).
 - **Cargar gasto** (con hoja de categoría), cuotas, dólares, comprobante adjunto.
-- **Movimientos** con búsqueda, filtros, editar, eliminar con confirmación y **Pasar a Hogar**.
+- **Gastos · Todos** con búsqueda, filtros, editar, eliminar con confirmación y **Pasar a Hogar**.
 - **Gastos · Día a día**.
 - Aviso «Guardado en <espacio>» con Deshacer, y cola sin conexión.
 - **Listo cuando:** se carga un gasto en Personal y en Hogar, se pasa de uno a otro, se deshace y se carga sin conexión.
@@ -859,7 +860,7 @@ El diseño está cerrado para V1. La propuesta es **dividir la V1 en V1A y V1B**
 - `month_summary` (en `backend/calculos`) con pruebas (**decidir antes la fórmula**, apartado 17).
 - **Inicio** (celular y escritorio) en Personal y en Hogar, con «Para revisar», línea de tiempo, Gastos recurrentes por pagar y Gastos de hoy; variante sin ingresos; «Completá tu configuración».
 - **Estados:** vacío, cargando, error, sin conexión.
-- **Listo cuando:** las cifras de Inicio coinciden con la suma de las pantallas de Gastos, Ingresos y Movimientos con datos de prueba.
+- **Listo cuando:** las cifras de Inicio coinciden con la suma de las pantallas de Gastos e Ingresos con datos de prueba.
 
 ### Hito 9 · Ajustes, comprobantes y Excel (1 semana) — **V1A**
 - **Ajustes** (perfil, categorías, notificaciones, dólar, apariencia, conexiones, cuenta) y **Exportar mis datos**.
@@ -993,7 +994,7 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 
 | Qué falta | Hito en que hace falta |
 |---|---|
-| **Gastos y Movimientos en modo Hogar** (hoy se ve Inicio de Hogar y la administración, pero no las pestañas compartidas) | 5 y 6 |
+| **Recurrentes en modo Hogar** | 6 |
 | **Mi perfil** y **Ayuda** (opciones del menú de cuenta) | 9 |
 | **Campana de avisos** (lista de notificaciones) | 8 |
 | **Carga rápida** de un toque para gastos frecuentes | 5 |
@@ -1020,7 +1021,7 @@ Pantallas o piezas que el plan menciona pero todavía no tienen diseño. Ninguna
 | Calendario | Dentro de Pagos | Vista propia dentro de Gastos, con filtro Todos · Día a día · Recurrentes y hoja o popover del día |
 | Selector Personal / Hogar | En cada formulario y filtro | **Control global** arriba (chip de espacio) y menú; los formularios no lo repiten y el aviso dice dónde se guardó |
 | Ajustes, Ayuda, Cerrar sesión | En «Más» y en la barra lateral | En el **menú del avatar** (Mi perfil, Ajustes, Ayuda, Cerrar sesión) |
-| Navegación celular | Inicio · Pagos · + · Ingresos · Más | Personal: Inicio · Gastos · + · Ingresos · Más. Hogar: Inicio · Gastos · + · Movimientos · Más |
+| Navegación celular | Inicio · Pagos · + · Ingresos · Más | Personal: Inicio · Gastos · + · Ingresos · Más. Hogar: Inicio · Gastos · + · Hogar · Más |
 | Modo Hogar | Solo un selector | Espacio completo: Inicio propio y menús que ocultan lo que no aplica |
 | Detalles y formularios | Sin criterio definido | Hojas inferiores en celular; diálogo si es corto y panel lateral si es largo en escritorio; popover para el día del calendario |
 | Pagar un gasto | «Pagar» | **Ir a pagar** y **Ya lo pagué** (con diálogo de confirmación) |
