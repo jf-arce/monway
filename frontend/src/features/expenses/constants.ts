@@ -34,7 +34,7 @@ const EXPENSE_FORM = {
   installmentsInvalid: `Escribí un número del 1 al ${MAX_INSTALLMENTS}.`,
   spentOn: "Fecha",
   note: "Nota (opcional)",
-  notePlaceholder: "Supermercado",
+  notePlaceholder: "Ej: Compra de la semana en Coto",
   noteTooLong: `Usá hasta ${EXPENSE_NOTE_MAX_LENGTH} caracteres.`,
   noteFullNumber: "No escribas el número completo de una tarjeta.",
   oneOff: "Es un gasto puntual",
