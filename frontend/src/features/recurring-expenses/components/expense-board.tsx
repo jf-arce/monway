@@ -108,7 +108,6 @@ function ExpenseBoard({
           title={GROUPS[group.id]}
           total={totalOf(group.expenses)}
           urgent={group.id === "now" && !!paymentOf}
-          collapsed={group.id === "next" && groups.length > 1}
         >
           {group.expenses.map((expense) => {
             const method = expense.payment_method_id ? paymentMethods.get(expense.payment_method_id) : undefined

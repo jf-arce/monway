@@ -136,9 +136,8 @@ test("agrupa por estado y atenúa lo ya pagado con la fecha del pago", async () 
   const paid = screen.getByRole("region", { name: "Ya pagado" })
   expect(within(paid).getByText("Internet").closest("li")).toHaveTextContent(/Pagado\s*5 dic/)
   expect(within(paid).queryByRole("link", { name: /Ya lo pagué/ })).not.toBeInTheDocument()
-  // Lo del mes que viene arranca cerrado cuando hay otras cosas que mirar
-  expect(screen.queryByText("Alquiler")).not.toBeInTheDocument()
-  await userEvent.setup().click(screen.getByRole("button", { name: /Próximo mes/ }))
+  // Lo del mes que viene se ve sin abrir nada
+  expect(screen.queryByRole("button", { name: /Próximo mes/ })).not.toBeInTheDocument()
   expect(within(screen.getByRole("region", { name: "Próximo mes" })).getByText("Alquiler")).toBeInTheDocument()
 })
 
@@ -156,7 +155,6 @@ test("si el monto cambia muestra el último, o Monto variable si no hay", async 
   expect(light).toHaveTextContent("Próximo pago: 20 dic")
   expect(light).toHaveTextContent("Sin medio de pago")
   expect(light).not.toHaveTextContent("Se debita solo")
-  await userEvent.setup().click(screen.getByRole("button", { name: /Próximo mes/ }))
   expect(screen.getByText("Gas").closest("li")).toHaveTextContent("Último monto")
 })
 
