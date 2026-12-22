@@ -295,3 +295,16 @@ def test_the_summary_leaves_out_other_peoples_expenses(logged: Client, client: C
     client.force_login(User.objects.create_user('beto@example.com'))
 
     assert summary(client)['pending_ars_cents'] == 0
+
+
+def test_the_list_says_when_it_was_paid_this_month(logged: Client, on_day: OnDay) -> None:
+    paid = add(logged)
+    unpaid = add(logged, name='Gas')
+    pay(logged, paid, '2026-12-21', spent_on='2026-12-20')
+
+    rows = {row['id']: row['paid_on'] for row in logged.get(RECURRING).json()}
+    on_day('2027-01-02')
+    next_month = {row['id']: row['paid_on'] for row in logged.get(RECURRING).json()}
+
+    assert rows == {paid: '2026-12-20', unpaid: None}
+    assert next_month == {paid: None, unpaid: None}

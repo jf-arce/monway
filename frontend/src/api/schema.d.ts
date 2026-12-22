@@ -1056,6 +1056,8 @@ export interface components {
             is_auto_debit: boolean;
             /** Payment Method Id */
             payment_method_id: string | null;
+            /** Paid On */
+            paid_on: string | null;
         };
         /** FixedIn */
         FixedIn: {

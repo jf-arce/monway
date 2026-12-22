@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.http import Http404, HttpRequest
 from django.utils import timezone
 from ninja import Router, Schema, Status
@@ -17,7 +17,7 @@ from apps.payment_methods.models import PaymentMethod, PaymentMethodKind
 
 from .amount_history import record_amount
 from .models import NAME_MAX_LENGTH, AmountKind, Currency, RecurringExpense
-from .recurrence import Frequency, pending_due_on
+from .recurrence import Frequency, add_months, pending_due_on
 
 router = Router()
 
@@ -75,6 +75,8 @@ class RecurringExpenseOut(Schema):
     next_due_on: date
     is_auto_debit: bool
     payment_method_id: UUID | None
+    # El día del último pago de este mes, si lo hubo.
+    paid_on: date | None
 
 
 class AmountOut(Schema):
@@ -89,7 +91,18 @@ def next_payment_of(expense: RecurringExpense) -> date:
     return pending_due_on(expense.starts_on, Frequency(expense.frequency), expense.tracked_from, last_paid)
 
 
-def expense_out(expense: RecurringExpense, next_due_on: date) -> RecurringExpenseOut:
+def month_payments(today: date) -> Q:
+    first_day = today.replace(day=1)
+    return Q(payments__spent_on__gte=first_day, payments__spent_on__lt=add_months(first_day, 1))
+
+
+def paid_on_of(expense: RecurringExpense, today: date) -> date | None:
+    return expense.payments.filter(
+        spent_on__gte=today.replace(day=1), spent_on__lt=add_months(today.replace(day=1), 1)
+    ).aggregate(last=Max('spent_on'))['last']
+
+
+def expense_out(expense: RecurringExpense, next_due_on: date, paid_on: date | None) -> RecurringExpenseOut:
     return RecurringExpenseOut(
         id=expense.id,
         name=expense.name,
@@ -102,6 +115,7 @@ def expense_out(expense: RecurringExpense, next_due_on: date) -> RecurringExpens
         next_due_on=next_due_on,
         is_auto_debit=expense.is_auto_debit,
         payment_method_id=expense.payment_method_id,
+        paid_on=paid_on,
     )
 
 
@@ -145,13 +159,20 @@ def get_expense(expense_id: UUID, space: Space, *, lock: bool = False) -> Recurr
 @router.get('', response=list[RecurringExpenseOut])
 def list_recurring_expenses(request: HttpRequest) -> list[RecurringExpenseOut]:
     expenses = scoped_queryset(RecurringExpense.objects.all(), space_of(request))
+    today = timezone.localdate()
     last_paid = dict(expenses.order_by().annotate(last=Max('payments__due_on')).values_list('id', 'last'))
+    paid_on = dict(
+        expenses.order_by()
+        .annotate(paid=Max('payments__spent_on', filter=month_payments(today)))
+        .values_list('id', 'paid')
+    )
     return [
         expense_out(
             expense,
             pending_due_on(
                 expense.starts_on, Frequency(expense.frequency), expense.tracked_from, last_paid.get(expense.id)
             ),
+            paid_on.get(expense.id),
         )
         for expense in expenses
     ]
@@ -164,7 +185,7 @@ def create_recurring_expense(request: HttpRequest, payload: RecurringExpenseIn) 
     with transaction.atomic():
         expense = RecurringExpense.objects.create(owner=space.user, **fields_of(payload, space))
         record_amount(expense, today)
-    return Status(201, expense_out(expense, next_payment_of(expense)))
+    return Status(201, expense_out(expense, next_payment_of(expense), None))
 
 
 @router.get('/{uuid:expense_id}/amounts', response=list[AmountOut])
@@ -195,7 +216,7 @@ def update_recurring_expense(
         expense.save(force_update=True)
         if (expense.amount_cents, expense.currency) != amount_before:
             record_amount(expense, today)
-    return expense_out(expense, next_payment_of(expense))
+    return expense_out(expense, next_payment_of(expense), paid_on_of(expense, today))
 
 
 @router.delete('/{uuid:expense_id}', response={204: None})
