@@ -31,7 +31,7 @@ function Overlay({ open, onOpenChange, onOpenChangeComplete, title, description,
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          className="mx-auto max-h-[90dvh] max-w-xl gap-0 overflow-y-auto rounded-t-2xl px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+          className="mx-auto max-h-[90dvh] max-w-xl gap-0 overflow-y-auto rounded-t-2xl px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-nested:max-w-lg"
         >
           <SheetHeader className="p-0 pr-12 pb-4">
             <SheetTitle className="text-lg font-semibold">{title}</SheetTitle>
@@ -51,7 +51,7 @@ function Overlay({ open, onOpenChange, onOpenChangeComplete, title, description,
     <Dialog open={open} onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[calc(100dvh-4rem)] gap-5 overflow-y-auto p-6 sm:max-w-lg"
+        className="max-h-[calc(100dvh-4rem)] gap-5 overflow-y-auto p-6 sm:max-w-lg data-nested:sm:max-w-md"
       >
         <DialogHeader className="pr-10">
           <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
