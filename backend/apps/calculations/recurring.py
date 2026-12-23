@@ -23,6 +23,10 @@ class RecurringMonth:
     missing_amount_count: int
 
 
+def month_end(day: date) -> date:
+    return add_months(day.replace(day=1), 1) - timedelta(days=1)
+
+
 def unpaid_count(starts_on: date, frequency: Frequency, first: date, last: date) -> int:
     """Cuántos vencimientos hay desde `first`, que es uno de ellos, hasta `last` inclusive."""
     count = 0
@@ -38,7 +42,7 @@ def recurring_month(
 ) -> RecurringMonth:
     """Lo que falta pagar hasta fin de mes, con lo vencido de antes, y lo que ya se pagó en el mes."""
     first_day = today.replace(day=1)
-    last_day = add_months(first_day, 1) - timedelta(days=1)
+    last_day = month_end(today)
 
     pending: dict[str, int] = {Currency.ARS: 0, Currency.USD: 0}
     missing = 0

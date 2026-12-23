@@ -13,6 +13,7 @@ from ninja.errors import ValidationError
 from ninja.files import UploadedFile
 from pydantic import BeforeValidator, ConfigDict, Field, StringConstraints
 
+from apps.calculations.recurring import month_end, unpaid_count
 from apps.categories.models import Category
 from apps.households.permissions import Space, scoped_queryset, space_of
 from apps.payment_methods.models import PaymentMethod, PaymentMethodKind
@@ -76,6 +77,8 @@ class RecurringExpenseOut(Schema):
     starts_on: date
     # El primer vencimiento sin pagar. Si ya pasó, está vencido.
     next_due_on: date
+    # Cuántos vencimientos faltan pagar hasta fin de mes, contando los vencidos.
+    pending_count: int
     is_auto_debit: bool
     payment_method_id: UUID | None
     # El día del último pago de este mes, si lo hubo.
@@ -106,7 +109,9 @@ def paid_on_of(expense: RecurringExpense, today: date) -> date | None:
     ).aggregate(last=Max('spent_on'))['last']
 
 
-def expense_out(expense: RecurringExpense, next_due_on: date, paid_on: date | None) -> RecurringExpenseOut:
+def expense_out(
+    expense: RecurringExpense, next_due_on: date, paid_on: date | None, today: date
+) -> RecurringExpenseOut:
     return RecurringExpenseOut(
         id=expense.id,
         name=expense.name,
@@ -117,6 +122,7 @@ def expense_out(expense: RecurringExpense, next_due_on: date, paid_on: date | No
         frequency=Frequency(expense.frequency),
         starts_on=expense.starts_on,
         next_due_on=next_due_on,
+        pending_count=unpaid_count(expense.starts_on, Frequency(expense.frequency), next_due_on, month_end(today)),
         is_auto_debit=expense.is_auto_debit,
         payment_method_id=expense.payment_method_id,
         paid_on=paid_on,
@@ -178,6 +184,7 @@ def list_recurring_expenses(request: HttpRequest) -> list[RecurringExpenseOut]:
                 expense.starts_on, Frequency(expense.frequency), expense.tracked_from, last_paid.get(expense.id)
             ),
             paid_on.get(expense.id),
+            today,
         )
         for expense in expenses
     ]
@@ -190,7 +197,7 @@ def create_recurring_expense(request: HttpRequest, payload: RecurringExpenseIn) 
     with transaction.atomic():
         expense = RecurringExpense.objects.create(owner=space.user, **fields_of(payload, space))
         record_amount(expense, today)
-    return Status(201, expense_out(expense, next_payment_of(expense), None))
+    return Status(201, expense_out(expense, next_payment_of(expense), None, today))
 
 
 @router.get('/{uuid:expense_id}/amounts', response=list[AmountOut])
@@ -221,7 +228,7 @@ def update_recurring_expense(
         expense.save(force_update=True)
         if (expense.amount_cents, expense.currency) != amount_before:
             record_amount(expense, today)
-    return expense_out(expense, next_payment_of(expense), paid_on_of(expense, today))
+    return expense_out(expense, next_payment_of(expense), paid_on_of(expense, today), today)
 
 
 @router.delete('/{uuid:expense_id}', response={204: None})
@@ -268,7 +275,8 @@ def upload_image(request: HttpRequest, expense_id: UUID, image: File[UploadedFil
     with transaction.atomic():
         expense = get_expense(expense_id, space, lock=True)
         replace_image(expense, content)
-    return expense_out(expense, next_payment_of(expense), paid_on_of(expense, timezone.localdate()))
+    today = timezone.localdate()
+    return expense_out(expense, next_payment_of(expense), paid_on_of(expense, today), today)
 
 
 @router.delete('/{uuid:expense_id}/image', response={204: None})

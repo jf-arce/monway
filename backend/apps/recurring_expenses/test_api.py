@@ -101,11 +101,33 @@ def test_creates_and_lists_only_my_personal_expenses(
     assert fixed.json() | {'id': None} == {
         'id': None, 'name': 'Luz', 'category_id': payload['category_id'], 'amount_kind': 'fixed',
         'amount_cents': 1200, 'currency': 'USD', 'frequency': 'monthly', 'starts_on': '2026-01-31',
-        'next_due_on': '2026-02-28', 'is_auto_debit': False, 'payment_method_id': None, 'paid_on': None, 'image_url': None,
+        'next_due_on': '2026-02-28', 'pending_count': 1, 'is_auto_debit': False, 'payment_method_id': None, 'paid_on': None, 'image_url': None,
     }
     assert variable.json()['amount_kind'] == 'variable'
     assert variable.json()['amount_cents'] is None
     assert listing.json() == [fixed.json(), variable.json()]
+
+
+@pytest.mark.parametrize(
+    ('frequency', 'starts_on', 'count'),
+    [
+        ('weekly', date(2026, 2, 2), 4),
+        # Lo vencido de meses anteriores también se debe.
+        ('monthly', date(2026, 1, 10), 2),
+        ('monthly', date(2026, 3, 10), 0),
+    ],
+)
+def test_lists_how_many_payments_are_left_this_month(
+    logged: Client, expense: RecurringExpense, frequency: str, starts_on: date, count: int
+) -> None:
+    RecurringExpense.objects.filter(id=expense.id).update(
+        frequency=frequency, starts_on=starts_on, tracked_from=starts_on
+    )
+
+    with patch('apps.recurring_expenses.api.timezone.localdate', return_value=date(2026, 2, 15)):
+        [listed] = logged.get(URL).json()
+
+    assert listed['pending_count'] == count
 
 
 def test_edits_and_deletes_an_expense(
