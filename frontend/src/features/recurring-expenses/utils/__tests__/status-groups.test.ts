@@ -17,6 +17,7 @@ const expense = (name: string, changes: Partial<RecurringExpense>): RecurringExp
   is_auto_debit: false,
   payment_method_id: null,
   paid_on: null,
+  image_url: null,
   ...changes,
 })
 

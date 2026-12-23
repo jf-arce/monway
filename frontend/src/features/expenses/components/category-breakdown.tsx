@@ -33,12 +33,12 @@ function RowContent({ item, color, selected, children }: RowProps & { selected?:
       <span aria-hidden className="flex size-4 shrink-0 items-center justify-center">
         {selected ? <Check className="size-4 text-primary" /> : <span className={cn("size-2.5 rounded-full", color)} />}
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-1 leading-tight wrap-anywhere">
+      <span className="flex min-w-0 flex-1 items-center gap-1 leading-tight wrap-break-word">
         {item.name}
         {children}
       </span>
       <span className="text-muted-foreground tabular-nums">{item.percent} %</span>
-      <span className="min-w-20 shrink-0 text-right tabular-nums sm:w-28">{formatAmount(item.cents)}</span>
+      <span className="min-w-24 shrink-0 text-right tabular-nums">{formatAmount(item.cents)}</span>
     </>
   )
 }
@@ -99,7 +99,7 @@ function CategoryBreakdown({ items, selected, onToggle }: CategoryBreakdownProps
           />
         ))}
       </div>
-      <ul id={listId} className="grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2">
+      <ul id={listId} className="flex flex-col text-sm">
         {items.flatMap((item, index) => {
           const { rest } = item
           if (!rest) return [categoryRow(item, index)]

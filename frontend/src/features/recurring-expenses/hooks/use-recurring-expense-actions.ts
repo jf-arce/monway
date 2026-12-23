@@ -2,9 +2,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import {
   createRecurringExpense,
   deleteRecurringExpense,
+  deleteRecurringImage,
   type RecurringExpenseBody,
   recurringExpensesQuery,
   updateRecurringExpense,
+  uploadRecurringImage,
 } from "@/features/recurring-expenses/api/recurring-expenses"
 
 function useRecurringExpenseActions() {
@@ -17,6 +19,11 @@ function useRecurringExpenseActions() {
       mutationFn: ({ id, body }: { id: string; body: RecurringExpenseBody }) => updateRecurringExpense(id, body),
       onSuccess: refresh,
     }),
+    uploadImage: useMutation({
+      mutationFn: ({ id, image }: { id: string; image: Blob }) => uploadRecurringImage(id, image),
+      onSuccess: refresh,
+    }),
+    removeImage: useMutation({ mutationFn: (id: string) => deleteRecurringImage(id), onSuccess: refresh }),
     remove: useMutation({
       mutationFn: (id: string) => deleteRecurringExpense(id),
       // Sin el historial del que se borró, que ya no existe

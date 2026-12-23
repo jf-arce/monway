@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest"
 import type { components } from "@/api/schema"
 import { routes } from "@/app/router"
 import { queryClient } from "@/lib/query-client"
+import { MOBILE_WIDTH, setViewportWidth } from "@/testing/viewport"
 
 type Expense = components["schemas"]["MonthExpenseOut"]
 type Recurring = components["schemas"]["RecurringExpenseOut"]
@@ -35,6 +36,7 @@ const expense = (id: string, changes: Partial<Expense> = {}): Expense => ({
   note: "",
   is_one_off: false,
   is_recurring_payment: false,
+  image_url: null,
   payment_method: null,
   installments: null,
   paid_by: null,
@@ -59,6 +61,7 @@ const RECURRING: Recurring = {
   is_auto_debit: false,
   payment_method_id: null,
   paid_on: null,
+  image_url: null,
 }
 
 const member = (id: string, name: string, changes: Partial<Member> = {}): Member => ({
@@ -389,7 +392,7 @@ test("Día a día muestra los totales, los días y las cuotas de compras anterio
   const installments = screen.getByRole("region", { name: "Cuotas de compras anteriores" })
   expect(within(installments).getByRole("listitem")).toHaveTextContent(/Visa.*Cuota 4 de 12/)
   expect(screen.getByRole("region", { name: "Resumen del mes" })).toHaveTextContent("$ 12.501")
-  expect(screen.getByRole("link", { name: "Ver meses anteriores" })).toHaveAttribute("href", "/personal/expenses?month=2026-11")
+  expect(screen.getByRole("link", { name: "Ver noviembre" })).toHaveAttribute("href", "/personal/expenses?month=2026-11")
 })
 
 test("Día a día filtra por categoría y busca, y avisa si nada coincide", async () => {
@@ -644,7 +647,7 @@ test("Todos suma los dos tipos, dice cuánto es de cada uno y filtra por tipo", 
 
   const summary = await screen.findByRole("region", { name: "Resumen del mes" })
   expect(summary).toHaveTextContent("Gastado$ 13.500")
-  expect(summary).toHaveTextContent("Día a día$ 12.500Recurrentes$ 1.000Por pagar$ 0")
+  expect(summary).toHaveTextContent("Día a día$ 12.500Recurrentes$ 1.000Por pagarAl día")
 
   await choose(user, "Filtrar por tipo", "Recurrentes")
   await user.keyboard("{Escape}")
@@ -760,4 +763,29 @@ test("Resto despliega las demás categorías y limpiar los filtros las suelta", 
   await user.click(await screen.findByRole("button", { name: "Limpiar filtros" }))
   expect(within(breakdown).queryByRole("button", { pressed: true })).not.toBeInTheDocument()
   expect(screen.getByText("Gasto 0")).toBeInTheDocument()
+})
+
+test("en celular los filtros van en una hoja y el botón dice cuántos hay", async () => {
+  setViewportWidth(MOBILE_WIDTH)
+  const { user } = setup({ expenses: BOTH_KINDS })
+
+  await user.click(await screen.findByRole("button", { name: "Filtros" }))
+  await screen.findByRole("dialog", { name: "Filtros" })
+  await choose(user, "Filtrar por tipo", "Recurrentes")
+  await user.keyboard("{Escape}")
+  await user.click(screen.getByRole("button", { name: "Listo" }))
+
+  expect(await screen.findByRole("button", { name: "Filtros (1)" })).toBeInTheDocument()
+  expect(screen.queryByText("Coto")).not.toBeInTheDocument()
+  await user.click(screen.getByRole("button", { name: "Limpiar filtros" }))
+  expect(await screen.findByText("Coto")).toBeInTheDocument()
+})
+
+test("en otro mes se puede volver al actual", async () => {
+  const { user, router } = setup({ path: "/personal/expenses?month=2026-11", expenses: BOTH_KINDS })
+
+  await user.click(await screen.findByRole("button", { name: "Volver a este mes" }))
+
+  await waitFor(() => expect(router.state.location.search).toBe("?month=2026-12"))
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Volver a este mes" })).not.toBeInTheDocument())
 })

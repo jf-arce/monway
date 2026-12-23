@@ -69,6 +69,7 @@ const ALL_EXPENSES = {
   daily: "Día a día",
   recurring: "Recurrentes",
   pending: "Por pagar",
+  upToDate: "Al día",
   closedComparisonDetail: "que el mes anterior",
   emptyMonth: "No hay gastos en este mes",
 }
@@ -78,11 +79,12 @@ const DAILY = {
   daily: "Día a día",
   recurring: "Recurrentes",
   views: "Vista de gastos",
-  previousMonths: "Ver meses anteriores",
+  previousMonth: (month: string) => `Ver ${month}`,
   emptyTitle: "Todavía no cargaste gastos este mes",
   emptyDescription: "Los que cargues aparecen acá, agrupados por día.",
   spent: "Gastado del día a día",
   today: "Hoy",
+  noneToday: "Hoy sin gastos",
   byCategory: "En qué se fue",
   others: "Resto",
   repeatTitle: "Repetir",
@@ -131,6 +133,7 @@ const RECENT = {
 }
 
 const MONTH_PICKER = {
+  current: "Volver a este mes",
   previous: "Mes anterior",
   next: "Mes siguiente",
 }
@@ -139,6 +142,9 @@ const EXPENSE_FILTERS = {
   searchLabel: "Buscar gastos",
   searchPlaceholder: "Buscar",
   clear: "Limpiar filtros",
+  title: "Filtros",
+  filters: (active: number) => (active > 0 ? `Filtros (${active})` : "Filtros"),
+  done: "Listo",
   categoriesLabel: "Filtrar por categoría",
   allCategories: "Todas las categorías",
   manyCategories: (count: number) => `${count} categorías`,

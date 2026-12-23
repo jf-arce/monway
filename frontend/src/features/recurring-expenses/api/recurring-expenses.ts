@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query"
 import type { components } from "@/api/schema"
 import { PERSONAL } from "@/config/paths"
-import { apiDelete, apiGet, apiPatch, apiPost } from "@/lib/api-client"
+import { apiDelete, apiGet, apiPatch, apiPost, apiPostForm } from "@/lib/api-client"
 
 type RecurringExpense = components["schemas"]["RecurringExpenseOut"]
 type RecurringExpenseAmount = components["schemas"]["AmountOut"]
@@ -33,14 +33,24 @@ const createRecurringExpense = (body: RecurringExpenseBody) =>
 const updateRecurringExpense = (id: string, body: RecurringExpenseBody) =>
   apiPatch<RecurringExpense>(`recurring-expenses/${id}`, body, PERSONAL)
 
+function uploadRecurringImage(id: string, image: Blob) {
+  const body = new FormData()
+  body.append("image", image, "image")
+  return apiPostForm<RecurringExpense>(`recurring-expenses/${id}/image`, body, PERSONAL)
+}
+
+const deleteRecurringImage = (id: string) => apiDelete(`recurring-expenses/${id}/image`, PERSONAL)
+
 const deleteRecurringExpense = (id: string) => apiDelete(`recurring-expenses/${id}`, PERSONAL)
 
 export {
   createRecurringExpense,
   deleteRecurringExpense,
+  deleteRecurringImage,
   recurringExpenseAmountsQuery,
   recurringExpensesQuery,
   recurringSummaryQuery,
   updateRecurringExpense,
+  uploadRecurringImage,
 }
 export type { RecurringExpense, RecurringExpenseAmount, RecurringExpenseBody, RecurringSummary }

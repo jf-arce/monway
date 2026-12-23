@@ -1,5 +1,7 @@
 import { Minus, TrendingDown, TrendingUp } from "lucide-react"
 import { cn } from "cn"
+import type { ReactNode } from "react"
+import { SummaryCard } from "@/components/summary-card"
 import { DAILY, MONTH_SUMMARY } from "@/features/expenses/constants"
 import { formatAmount } from "@/lib/money"
 
@@ -33,19 +35,20 @@ type MonthHeaderProps = ComparisonProps & {
   label: string
   totalCents: number
   todayCents: number
+  // Los atajos para volver a cargar, pegados al resumen
+  children?: ReactNode
 }
 
-// Lo gastado en el mes como cifra principal, con cómo viene respecto del mes pasado
-function MonthHeader({ label, totalCents, todayCents, ...comparison }: MonthHeaderProps) {
+// Lo gastado en el mes como cifra principal, con lo de hoy y cómo viene respecto del mes pasado
+function MonthHeader({ label, totalCents, todayCents, children, ...comparison }: MonthHeaderProps) {
   return (
-    <section aria-label={MONTH_SUMMARY.title} className="flex flex-col gap-1 tabular-nums">
-      <span className="text-sm text-muted-foreground">{label}</span>
-      <span className="text-4xl font-semibold tracking-tight">{formatAmount(totalCents)}</span>
+    <SummaryCard region={MONTH_SUMMARY.title} label={label} value={formatAmount(totalCents)}>
       <p className="text-sm text-muted-foreground">
-        {DAILY.today} {formatAmount(todayCents)}
+        {todayCents === 0 ? DAILY.noneToday : `${DAILY.today} ${formatAmount(todayCents)}`}
       </p>
       <MonthComparison {...comparison} />
-    </section>
+      {children}
+    </SummaryCard>
   )
 }
 

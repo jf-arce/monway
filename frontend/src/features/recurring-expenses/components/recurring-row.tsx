@@ -1,6 +1,8 @@
 import { CircleCheck } from "lucide-react"
 import type { ReactNode } from "react"
 import { CategoryIcon } from "@/components/category-icon"
+import { ExpenseImage } from "@/components/expense-image"
+import { ImageButton } from "@/features/recurring-expenses/components/image-button"
 import { Badge } from "@/components/reui/badge"
 import { ListRow } from "@/components/list-row"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
@@ -24,35 +26,44 @@ type RecurringRowProps = {
   // Ya pagado este mes: se ve atenuado, con la fecha del pago, y no pide nada
   settled: boolean
   menu: ReactNode
+  // Con esto el recuadro de la izquierda abre la personalización
+  imagePath?: string
 }
 
-function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, payment, settled, menu }: RecurringRowProps) {
+// Con débito automático no hay nada que pagar: la fecha dice cuándo se cobra
+function whenLabel({ next_due_on, is_auto_debit }: RecurringExpense, days: number) {
+  const date = formatDueDate(next_due_on)
+  if (is_auto_debit) return days < 0 ? EXPENSES.wasDebitedOn(date) : EXPENSES.debitsOn(date)
+  return days < 0 ? EXPENSES.wasDue(date) : EXPENSES.nextDue(date)
+}
+
+function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, payment, settled, menu, imagePath }: RecurringRowProps) {
   const status = dueStatus(expense)
-  const due = formatDueDate(expense.next_due_on)
+  const picture = <ExpenseImage url={expense.image_url} fallback={<CategoryIcon name={categoryIcon} />} />
   const value = expense.amount_cents === null ? null : formatAmount(expense.amount_cents, expense.currency)
-  const when = status.days < 0 ? EXPENSES.wasDue(due) : EXPENSES.nextDue(due)
 
   return (
     <ListRow
-      icon={<CategoryIcon name={categoryIcon} />}
-      title={
-        <>
-          {expense.name}
-          {!settled && <DueBadge status={status} />}
-        </>
-      }
+      icon={picture}
+      media={imagePath && <ImageButton to={imagePath} name={expense.name}>{picture}</ImageButton>}
+      dimmed={settled}
+      title={expense.name}
+      badges={!settled && status.kind !== "later" && <DueBadge status={status} />}
       lead={
+        // La fecha va primero: es lo que se busca. El medio se corta si no entra
         <>
-          <span className="inline-flex items-center gap-1.5">
+          <span className="shrink-0">{whenLabel(expense, status.days)}</span>
+          <span aria-hidden>·</span>
+          <span className="flex min-w-0 items-center gap-1.5">
             {paymentMethodName !== undefined && methodIcon}
-            {paymentMethodName ?? EXPENSES.noPaymentMethod}
+            <span className="truncate">{paymentMethodName ?? EXPENSES.noPaymentMethod}</span>
           </span>
-          {expense.is_auto_debit && <span>· {EXPENSES.autoDebit}</span>}
         </>
       }
-      details={[settled ? FREQUENCY_LABELS[expense.frequency] : `${FREQUENCY_LABELS[expense.frequency]} · ${when}`]}
+      // Aparte, para no dejar sin lugar al medio
+      details={expense.frequency === "monthly" ? [] : [FREQUENCY_LABELS[expense.frequency]]}
       amount={value ?? EXPENSES.variableAmount}
-      amountDetail={value !== null && expense.amount_kind === "variable" && EXPENSES.lastAmount}
+      amountDetail={!settled && value !== null && expense.amount_kind === "variable" && EXPENSES.lastAmount}
       action={
         settled ? (
           <Badge variant="primary-light" size="xl" radius="full" className="tabular-nums">

@@ -50,8 +50,11 @@ const apiPatch = <T>(path: string, body: unknown, space?: Space) => request<T>(p
 
 const apiPut = <T>(path: string, body: unknown, space?: Space) => request<T>(path, space, sendJson("PUT", body))
 
+// Sin `Content-Type`: el navegador pone el del formulario con su separador
+const apiPostForm = <T>(path: string, body: FormData, space?: Space) => request<T>(path, space, { method: "POST", body })
+
 const apiDelete = (path: string, space?: Space) => requestVoid(path, space, { method: "DELETE" })
 
 const apiPostVoid = (path: string, body: unknown, space?: Space) => requestVoid(path, space, sendJson("POST", body))
 
-export { ApiError, apiDelete, apiGet, apiPatch, apiPost, apiPostVoid, apiPut }
+export { ApiError, apiDelete, apiGet, apiPatch, apiPost, apiPostForm, apiPostVoid, apiPut }

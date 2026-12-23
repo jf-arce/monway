@@ -28,6 +28,7 @@ const recurring = (changes: Partial<Recurring> = {}): Recurring => ({
   is_auto_debit: false,
   payment_method_id: ACCOUNT,
   paid_on: null,
+  image_url: null,
   ...changes,
 })
 

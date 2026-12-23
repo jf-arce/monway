@@ -1,6 +1,7 @@
 import { Link } from "react-router"
 import { CARD_ROWS, CardRow, CardSection } from "@/components/card-section"
 import { CategoryIcon } from "@/components/category-icon"
+import { ExpenseImage } from "@/components/expense-image"
 import { IconTile } from "@/components/reui/icon-tile"
 import { buttonVariants } from "@/components/ui/button"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
@@ -43,7 +44,10 @@ function UpcomingDues({ expenses, categoryIcons, allPath }: UpcomingDuesProps) {
                 <Item className="flex-nowrap">
                   <ItemMedia>
                     <IconTile>
-                      <CategoryIcon name={categoryIcons.get(expense.category_id)} />
+                      <ExpenseImage
+                        url={expense.image_url}
+                        fallback={<CategoryIcon name={categoryIcons.get(expense.category_id)} />}
+                      />
                     </IconTile>
                   </ItemMedia>
                   <ItemContent className="min-w-0 gap-1">

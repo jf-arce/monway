@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { SummarySkeleton } from "@/components/expenses-skeleton"
 import { useRecurringPayment } from "@/app/hooks/use-recurring-payment"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { EXPENSE_FORM, RECURRING_PAYMENT } from "@/features/expenses/constants"
@@ -14,6 +14,7 @@ import { DELETE_EXPENSE, EXPENSES, SUMMARY } from "@/features/recurring-expenses
 import { amountsLabel } from "@/features/recurring-expenses/utils/amount-totals"
 import { statusGroups } from "@/features/recurring-expenses/utils/status-groups"
 import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
+import { formatDueDate } from "@/lib/format-due-date"
 
 // El tablero que usan Gastos y el paso 2 de Primeros pasos; `base` es la ruta de cada una
 function ExpensesContent({ base, canPay = false }: { base: string; canPay?: boolean }) {
@@ -38,7 +39,8 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
   const onlyDollars = !!totals && totals.paid_ars_cents + totals.pending_ars_cents === 0
   const paid = totals && (onlyDollars ? totals.paid_usd_cents : totals.paid_ars_cents)
   const pending = totals && (onlyDollars ? totals.pending_usd_cents : totals.pending_ars_cents)
-  let progress = <Skeleton className="h-12 rounded-xl" aria-busy />
+  const next = expenses.data?.toSorted((a, b) => a.next_due_on.localeCompare(b.next_due_on))[0]
+  let progress = <SummarySkeleton />
   if (summary.isError) {
     progress = (
       <div className="flex flex-col items-start gap-3">
@@ -57,6 +59,8 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
         fraction={paid + pending === 0 ? 0 : paid / (paid + pending)}
         remaining={remaining}
         missing={totals.missing_amount_count}
+        nothingPaid={totals.paid_ars_cents + totals.paid_usd_cents === 0}
+        next={next && `${next.name}, ${formatDueDate(next.next_due_on)}`}
       />
     )
   }
@@ -72,6 +76,7 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
       newPath={`${base}/new`}
       suggestionPath={(name) => `${base}/new?${new URLSearchParams({ suggestion: name })}`}
       editPath={(expense) => `${base}/${expense.id}`}
+      imagePath={canPay ? (expense) => `${base}/${expense.id}/image` : undefined}
       keepAddCard={!canPay}
       // En Gastos la pestaña ya dice que es recurrente
       addLabel={canPay ? EXPENSE_FORM.newTitle : EXPENSES.add}

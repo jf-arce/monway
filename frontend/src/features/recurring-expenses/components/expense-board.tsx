@@ -3,9 +3,9 @@ import { type ReactNode, useId, useState } from "react"
 import { Link } from "react-router"
 import { ActionsMenu } from "@/components/actions-menu"
 import { AddCard } from "@/components/add-card"
+import { RowsSkeleton, SummarySkeleton } from "@/components/expenses-skeleton"
 import { ListGroup } from "@/components/list-group"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
 import type { RowPayment } from "@/features/recurring-expenses/components/payment-actions"
 import { RecurringRow } from "@/features/recurring-expenses/components/recurring-row"
@@ -18,7 +18,7 @@ import { scrollSideways } from "@/lib/scroll-sideways"
 const FIRST_SUGGESTIONS = 6
 
 const CHIP =
-  "inline-flex h-(--input-button-height) items-center gap-1.5 rounded-full border px-4 text-sm outline-none transition-colors hover:bg-muted focus-visible:border-ring"
+  "inline-flex h-(--input-button-height) items-center gap-1.5 rounded-full border px-4 text-sm outline-none transition-[color,background-color,border-color,scale] hover:border-primary/40 hover:bg-primary/10 focus-visible:border-ring pressable"
 
 type ExpenseBoardProps = {
   expenses: RecurringExpense[] | undefined
@@ -31,6 +31,8 @@ type ExpenseBoardProps = {
   newPath: string
   suggestionPath: (suggestion: string) => string
   editPath: (expense: RecurringExpense) => string
+  // Sin esto la imagen no se edita, como en Primeros pasos
+  imagePath?: (expense: RecurringExpense) => string
   onDelete: (expense: RecurringExpense) => Promise<void>
   // Primeros pasos la mantiene aunque ya haya gastos: no tiene otro botón para sumar
   keepAddCard: boolean
@@ -51,6 +53,7 @@ function ExpenseBoard({
   newPath,
   suggestionPath,
   editPath,
+  imagePath,
   onDelete,
   keepAddCard,
   addLabel,
@@ -60,7 +63,14 @@ function ExpenseBoard({
   const [showingAll, setShowingAll] = useState(false)
   const suggestionsId = useId()
 
-  if (isPending) return <Skeleton className="h-64 rounded-xl" aria-busy />
+  if (isPending) {
+    return (
+      <div className="flex flex-col gap-8">
+        {!!summary && <SummarySkeleton />}
+        <RowsSkeleton />
+      </div>
+    )
+  }
 
   if (isError || !expenses) {
     return (
@@ -101,23 +111,25 @@ function ExpenseBoard({
       <h2 className="px-1 text-sm font-medium">{EXPENSES.missingSomething}</h2>
       <ul id={suggestionsId} className="flex flex-wrap gap-2">
         {(showingAll ? suggestions : suggestions.slice(0, FIRST_SUGGESTIONS)).map(chip)}
+        {suggestions.length > FIRST_SUGGESTIONS && (
+          <li>
+            <Button
+              variant="ghost"
+              className="rounded-full"
+              aria-expanded={showingAll}
+              aria-controls={suggestionsId}
+              onClick={() => setShowingAll(!showingAll)}
+            >
+              {showingAll ? EXPENSES.fewerSuggestions : EXPENSES.moreSuggestions}
+            </Button>
+          </li>
+        )}
       </ul>
-      {suggestions.length > FIRST_SUGGESTIONS && (
-        <Button
-          variant="ghost"
-          className="self-start"
-          aria-expanded={showingAll}
-          aria-controls={suggestionsId}
-          onClick={() => setShowingAll(!showingAll)}
-        >
-          {showingAll ? EXPENSES.fewerSuggestions : EXPENSES.moreSuggestions}
-        </Button>
-      )}
     </section>
   )
 
   return (
-    <div className="@container flex flex-col gap-4">
+    <div className="@container flex flex-col gap-8">
       {expenses.length > 0 && summary}
       {expenses.length === 0 && <p className="text-sm text-muted-foreground">{EXPENSES.none}</p>}
       {atTop && suggestionRow}
@@ -139,6 +151,7 @@ function ExpenseBoard({
               categoryIcon={categoryIcons.get(expense.category_id)}
               paymentMethodName={method?.name}
               methodIcon={method?.icon}
+              imagePath={imagePath?.(expense)}
               // Lo del mes que viene todavía no se paga
               payment={group.id === "next" ? undefined : paymentOf?.(expense)}
               menu={

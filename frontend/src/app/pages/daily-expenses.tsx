@@ -1,21 +1,22 @@
 import { useQuery } from "@tanstack/react-query"
+import { ArrowRight } from "lucide-react"
 import { useState } from "react"
 import { Link, Outlet, useLocation } from "react-router"
 import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 import { ExpenseList } from "@/app/pages/expense-list"
 import { AddCard } from "@/components/add-card"
-import { buttonVariants } from "@/components/ui/button"
+import { RowsSkeleton, SummarySkeleton } from "@/components/expenses-skeleton"
 import { DAILY_EXPENSES_PATH, MONTH_PARAM, RECURRING_EXPENSES_PATH, spacePath, withCopy, withNew } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
-import { ListEmpty, ListError, ListLoading } from "@/features/expenses/components/list-status"
+import { ListEmpty, ListError } from "@/features/expenses/components/list-status"
 import { MonthHeader } from "@/features/expenses/components/month-header"
 import { RepeatChips } from "@/features/expenses/components/repeat-chips"
 import { DAILY, EXPENSE_FORM, MONTH_SUMMARY } from "@/features/expenses/constants"
 import { NO_FILTER } from "@/features/expenses/utils/filter-expenses"
 import { frequentExpenses } from "@/features/expenses/utils/frequent-expenses"
 import { monthPace } from "@/features/expenses/utils/month-pace"
-import { isoMonth, shiftMonth } from "@/features/expenses/utils/months"
+import { isoMonth, monthName, shiftMonth } from "@/features/expenses/utils/months"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { DueNotices } from "@/features/recurring-expenses/components/due-notice"
 import { dueStatus } from "@/features/recurring-expenses/utils/due-status"
@@ -38,7 +39,12 @@ function MonthContent() {
   const recurring = useQuery(recurringExpensesQuery)
   const [filter, setFilter] = useState(NO_FILTER)
 
-  if (month.isPending || previous.isPending || categories.isPending) return <ListLoading />
+  if (month.isPending || previous.isPending || categories.isPending) return (
+      <>
+        <SummarySkeleton />
+        <RowsSkeleton />
+      </>
+    )
   if (!month.data || !categories.data) {
     return <ListError onRetry={() => void Promise.all([month.refetch(), categories.refetch()])} />
   }
@@ -46,12 +52,14 @@ function MonthContent() {
   // Los pagos de recurrentes se ven en Todos y en su pestaña
   const expenses = month.data.expenses.filter((expense) => !expense.is_recurring_payment)
   const { daily_ars_cents: total, today_daily_ars_cents: today } = month.data
+  const lastMonth = shiftMonth(currentMonth, -1)
   const previousMonths = (
     <Link
-      to={{ pathname: spacePath(space, "expenses"), search: `?${MONTH_PARAM}=${shiftMonth(currentMonth, -1)}` }}
-      className={buttonVariants({ variant: "ghost", className: "self-center" })}
+      to={{ pathname: spacePath(space, "expenses"), search: `?${MONTH_PARAM}=${lastMonth}` }}
+      className="flex min-h-12 items-center justify-center gap-2 px-4 text-sm font-medium outline-none transition-colors hover:bg-muted/50 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      {DAILY.previousMonths}
+      {DAILY.previousMonth(monthName(lastMonth))}
+      <ArrowRight aria-hidden className="size-4" />
     </Link>
   )
   if (expenses.length === 0) {
@@ -103,9 +111,10 @@ function MonthContent() {
         todayCents={today ?? 0}
         difference={pace.difference}
         comparisonDetail={MONTH_SUMMARY.comparisonDetail}
-      />
+      >
+        <RepeatChips chips={chips} />
+      </MonthHeader>
       <DueNotices notices={notices} />
-      <RepeatChips chips={chips} />
       <ExpenseList
         expenses={expenses}
         categories={categories.data}
@@ -113,8 +122,8 @@ function MonthContent() {
         onFilterChange={setFilter}
         editTo={(id) => ({ pathname: `${DAILY_EXPENSES_PATH}/${id}/edit`, search })}
         duplicateTo={(id) => ({ pathname, search: withCopy(search, "duplicate", id) })}
+        footer={previousMonths}
       />
-      {previousMonths}
     </>
   )
 }

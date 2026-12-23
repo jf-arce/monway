@@ -26,6 +26,7 @@ type Expense = {
   is_auto_debit: boolean
   payment_method_id: string | null
   paid_on: string | null
+  image_url: string | null
 }
 
 const expense = (id: string, name: string, extra: Partial<Expense> = {}): Expense => ({
@@ -41,6 +42,7 @@ const expense = (id: string, name: string, extra: Partial<Expense> = {}): Expens
   is_auto_debit: false,
   payment_method_id: null,
   paid_on: null,
+  image_url: null,
   ...extra,
 })
 
@@ -114,10 +116,8 @@ test("Recurrentes muestra cada gasto con su monto, frecuencia, próximo pago y m
   const next = await screen.findByRole("region", { name: "Próximo mes" })
   const rent = within(next).getByText("Alquiler").closest("li")
   expect(rent).toHaveTextContent("$ 420.000")
-  expect(rent).toHaveTextContent("Próximo pago: 5 ene 2027")
-  expect(rent).toHaveTextContent("Mensual · Próximo pago: 5 ene 2027")
-  expect(rent).toHaveTextContent("Cuenta sueldo")
-  expect(rent).toHaveTextContent("Se debita solo")
+  expect(rent).toHaveTextContent("Se debita el 5 ene 2027·Cuenta sueldo")
+  expect(rent).not.toHaveTextContent("Mensual")
   expect(within(next).getByText("Hosting").closest("li")).toHaveTextContent("US$ 15")
 })
 
@@ -154,7 +154,7 @@ test("si el monto cambia muestra el último, o Monto variable si no hay", async 
   expect(light).toHaveTextContent("Monto variable")
   expect(light).toHaveTextContent("Próximo pago: 20 dic")
   expect(light).toHaveTextContent("Sin medio de pago")
-  expect(light).not.toHaveTextContent("Se debita solo")
+  expect(light).toHaveTextContent("Bimestral")
   expect(screen.getByText("Gas").closest("li")).toHaveTextContent("Último monto")
 })
 

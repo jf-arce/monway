@@ -20,6 +20,7 @@ const expense = (id: string, changes: Partial<MonthExpense> = {}): MonthExpense 
   note: "",
   is_one_off: false,
   is_recurring_payment: false,
+  image_url: null,
   payment_method: null,
   installments: null,
   paid_by: null,

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { CategoryIcon } from "@/components/category-icon"
+import { ExpenseImage } from "@/components/expense-image"
 import type { CategoryOption } from "@/components/category-picker"
 import { ListRow } from "@/components/list-row"
 import { Badge } from "@/components/reui/badge"
@@ -26,31 +27,33 @@ function ExpenseRow({ expense, category, methodIcon, menu, as }: ExpenseRowProps
   return (
     <ListRow
       as={as}
-      icon={<CategoryIcon name={category?.icon} />}
-      title={
-        <>
-          {expense.note || category?.name}
-          {expense.is_one_off && (
-            <Badge variant="outline" size="lg" radius="full">
-              {EXPENSE_ROW.oneOff}
-            </Badge>
-          )}
-          {expense.is_recurring_payment && (
-            <Badge variant="outline" size="lg" radius="full">
-              {EXPENSE_ROW.recurring}
-            </Badge>
-          )}
-        </>
+      icon={<ExpenseImage url={expense.image_url} fallback={<CategoryIcon name={category?.icon} />} />}
+      title={expense.note || category?.name}
+      badges={
+        (expense.is_one_off || expense.is_recurring_payment) && (
+          <>
+            {expense.is_one_off && (
+              <Badge variant="outline" size="lg" radius="full">
+                {EXPENSE_ROW.oneOff}
+              </Badge>
+            )}
+            {expense.is_recurring_payment && (
+              <Badge variant="outline" size="lg" radius="full">
+                {EXPENSE_ROW.recurring}
+              </Badge>
+            )}
+          </>
+        )
       }
       lead={
         (expense.note !== "" || method) && (
           <>
-            {expense.note !== "" && category?.name}
+            {expense.note !== "" && <span className="max-w-1/2 shrink-0 truncate">{category?.name}</span>}
             {expense.note !== "" && method && <span aria-hidden>·</span>}
             {method && (
-              <span className="inline-flex items-center gap-1.5">
+              <span className="flex min-w-0 items-center gap-1.5">
                 {methodIcon}
-                {method.name}
+                <span className="truncate">{method.name}</span>
               </span>
             )}
           </>

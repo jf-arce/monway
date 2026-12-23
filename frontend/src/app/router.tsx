@@ -15,6 +15,7 @@ import { EditDailyExpenseOverlay } from "@/app/pages/edit-daily-expense-overlay"
 import { EditRecurringExpenseOverlay } from "@/app/pages/edit-recurring-expense-overlay"
 import { ExpensesLayout } from "@/app/pages/expenses-layout"
 import { PayRecurringExpenseOverlay } from "@/app/pages/pay-recurring-expense-overlay"
+import { RecurringImageOverlay } from "@/app/pages/recurring-image-overlay"
 import { RecurringExpensesPage } from "@/app/pages/recurring-expenses"
 import { NewRecurringExpenseOverlay } from "@/app/pages/new-recurring-expense-overlay"
 import { DeleteOverlay } from "@/app/pages/delete-overlay"
@@ -123,6 +124,7 @@ const routes: RouteObject[] = [
                       { path: "new", element: <NewRecurringExpenseOverlay back={RECURRING_EXPENSES_PATH} /> },
                       { path: ":expenseId", element: <EditRecurringExpenseOverlay base={RECURRING_EXPENSES_PATH} /> },
                       { path: ":expenseId/pay", Component: PayRecurringExpenseOverlay },
+                      { path: ":expenseId/image", Component: RecurringImageOverlay },
                     ],
                   },
                 ],

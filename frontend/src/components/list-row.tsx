@@ -1,57 +1,113 @@
+import { cn } from "cn"
 import type { ReactNode } from "react"
 import { IconTile } from "@/components/reui/icon-tile"
-import { useIsCompact } from "@/hooks/use-mobile"
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
+import { useIsCompact } from "@/hooks/use-mobile"
 
 type ListRowProps = {
   icon: ReactNode
+  // Reemplaza al recuadro del ícono cuando se puede tocar
+  media?: ReactNode
   title: ReactNode
-  // Una línea por cosa, debajo del título
+  badges?: ReactNode
   // Primera línea de detalle, para lo que lleva más que texto, como el medio de pago con su ícono
   lead?: ReactNode
-  details: readonly string[]
+  details?: readonly string[]
   amount: string
   // Segunda línea del monto, por ejemplo el equivalente en pesos
   amountDetail?: ReactNode
   // El botón propio de la fila: a la derecha del monto y, en angosto, debajo
   action?: ReactNode
   menu?: ReactNode
+  // Lo que ya no pide nada
+  dimmed?: boolean
   // Quien anima la lista ya pone el `li` por fuera
   as?: "li" | "div"
 }
 
-function ListRow({ icon, title, lead, details, amount, amountDetail, action, menu, as: Root = "li" }: ListRowProps) {
+function ListRow({
+  icon,
+  media,
+  title,
+  badges,
+  lead,
+  details = [],
+  amount,
+  amountDetail,
+  action,
+  menu,
+  dimmed = false,
+  as: Root = "li",
+}: ListRowProps) {
   const isCompact = useIsCompact()
+
+  const heading = (
+    <ItemTitle
+      className={cn(
+        "line-clamp-none !flex min-w-0 flex-wrap gap-x-2 gap-y-1 text-base leading-6 font-semibold wrap-anywhere",
+        dimmed && "font-medium text-muted-foreground",
+      )}
+    >
+      {title}
+      {!isCompact && badges}
+    </ItemTitle>
+  )
+  const value = (
+    <span className="flex shrink-0 flex-col items-end text-right tabular-nums">
+      <span
+        className={cn(
+          "leading-6 font-semibold",
+          // En celular el monto comparte la línea con el nombre: más chico para dejarle lugar
+          isCompact ? "text-base" : "text-lg",
+          dimmed && "font-medium text-muted-foreground",
+        )}
+      >
+        {amount}
+      </span>
+      {amountDetail && <span className="text-xs text-muted-foreground">{amountDetail}</span>}
+    </span>
+  )
+  const below = (
+    <>
+      {lead && <ItemDescription className="line-clamp-none flex min-w-0 items-center gap-x-1">{lead}</ItemDescription>}
+      {details.map((detail) => (
+        <ItemDescription key={detail} className="line-clamp-none wrap-anywhere">
+          {detail}
+        </ItemDescription>
+      ))}
+    </>
+  )
 
   return (
     <Root>
-      <Item className={"@container flex-nowrap items-center rounded-none border-0 px-4 py-3"}>
-        <ItemMedia>
-          <IconTile>{icon}</IconTile>
-        </ItemMedia>
-        <ItemContent className="min-w-0 gap-0.5">
-          <ItemTitle className="line-clamp-none !flex flex-wrap gap-x-2 gap-y-1 text-base leading-6 font-semibold wrap-anywhere">{title}</ItemTitle>
-          {lead && (
-            <ItemDescription className="line-clamp-none flex flex-wrap items-center gap-x-1 wrap-anywhere">
-              {lead}
-            </ItemDescription>
-          )}
-          {details.map((detail) => (
-            <ItemDescription key={detail} className="line-clamp-none wrap-anywhere">
-              {detail}
-            </ItemDescription>
-          ))}
-          {action && isCompact && <div className="mt-2 flex flex-wrap gap-2">{action}</div>}
-        </ItemContent>
-        {/* En filas muy angostas el menú va arriba del monto, para dejarle lugar al nombre */}
-        <ItemActions className="shrink-0 gap-3 @max-[18rem]:flex-col-reverse @max-[18rem]:items-end @max-[18rem]:gap-1">
-          {action && !isCompact && <span className="flex gap-2">{action}</span>}
-          <span className="flex flex-col items-end text-right">
-            <span className="text-lg leading-6 font-semibold tabular-nums">{amount}</span>
-            {amountDetail && <span className="text-xs text-muted-foreground tabular-nums">{amountDetail}</span>}
-          </span>
-          {menu}
-        </ItemActions>
+      <Item className={cn("flex-nowrap rounded-none border-0 px-4 py-3", isCompact ? "items-start" : "items-center")}>
+        <ItemMedia>{media ?? <IconTile className={cn(dimmed && "text-muted-foreground")}>{icon}</IconTile>}</ItemMedia>
+        {isCompact ? (
+          // El monto va en la línea del nombre, así el detalle usa todo el ancho
+          <ItemContent className="min-w-0 gap-0.5">
+            <div className="flex items-start gap-1.5">
+              <div className="min-w-0 flex-1">{heading}</div>
+              {value}
+              {/* El botón mide 44 px: sobresale para no separar el nombre del detalle */}
+              {menu && <div className="-my-2.5 -mr-3 -ml-1 shrink-0">{menu}</div>}
+            </div>
+            {badges && <div className="flex flex-wrap gap-1 empty:hidden">{badges}</div>}
+            {below}
+            {action && <div className="mt-2 flex flex-wrap gap-2">{action}</div>}
+          </ItemContent>
+        ) : (
+          <>
+            <ItemContent className="min-w-0 gap-0.5">
+              {heading}
+              {below}
+            </ItemContent>
+            <ItemActions className="shrink-0 gap-3">
+              {action && <span className="flex gap-2">{action}</span>}
+              {value}
+              {menu}
+            </ItemActions>
+          </>
+        )}
       </Item>
     </Root>
   )

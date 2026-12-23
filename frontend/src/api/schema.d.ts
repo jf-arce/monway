@@ -321,6 +321,25 @@ export interface paths {
         patch: operations["personal_apps_recurring_expenses_api_update_recurring_expense"];
         trace?: never;
     };
+    "/api/personal/recurring-expenses/{expense_id}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Image */
+        get: operations["personal_apps_recurring_expenses_api_read_image"];
+        put?: never;
+        /** Upload Image */
+        post: operations["personal_apps_recurring_expenses_api_upload_image"];
+        /** Delete Image */
+        delete: operations["personal_apps_recurring_expenses_api_delete_image"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/personal/recurring-expenses/summary": {
         parameters: {
             query?: never;
@@ -738,6 +757,8 @@ export interface components {
             is_one_off: boolean;
             /** Is Recurring Payment */
             is_recurring_payment: boolean;
+            /** Image Url */
+            image_url: string | null;
             /** Is Mine */
             is_mine: boolean;
             /** Can Edit */
@@ -814,6 +835,8 @@ export interface components {
             is_one_off: boolean;
             /** Is Recurring Payment */
             is_recurring_payment: boolean;
+            /** Image Url */
+            image_url: string | null;
             /** Is Mine */
             is_mine: boolean;
             /** Can Edit */
@@ -1064,6 +1087,8 @@ export interface components {
             payment_method_id: string | null;
             /** Paid On */
             paid_on: string | null;
+            /** Image Url */
+            image_url: string | null;
         };
         /** FixedIn */
         FixedIn: {
@@ -2094,6 +2119,78 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RecurringExpenseOut"];
                 };
+            };
+        };
+    };
+    personal_apps_recurring_expenses_api_read_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    personal_apps_recurring_expenses_api_upload_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Image
+                     * Format: binary
+                     */
+                    image: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecurringExpenseOut"];
+                };
+            };
+        };
+    };
+    personal_apps_recurring_expenses_api_delete_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                expense_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

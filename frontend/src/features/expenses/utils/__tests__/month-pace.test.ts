@@ -18,6 +18,7 @@ const spent = (spent_on: string, cents: number, extra: Partial<MonthExpense> = {
   paid_by: null,
   is_one_off: false,
   is_recurring_payment: false,
+  image_url: null,
   is_mine: true,
   can_edit: true,
   installment: null,

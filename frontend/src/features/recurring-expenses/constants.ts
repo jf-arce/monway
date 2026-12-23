@@ -42,7 +42,8 @@ const EXPENSES = {
   nextDue: (date: string) => `Próximo pago: ${date}`,
   wasDue: (date: string) => `Venció el ${date}`,
   noPaymentMethod: "Sin medio de pago",
-  autoDebit: "Se debita solo",
+  debitsOn: (date: string) => `Se debita el ${date}`,
+  wasDebitedOn: (date: string) => `Débito del ${date}`,
   paid: "Ya lo pagué",
   debited: "Sí, se debitó",
   otherAmount: "Otro monto",
@@ -89,6 +90,23 @@ const EXPENSE_FORM = {
   unexpected: "No pudimos conectarnos. Probá de nuevo en un rato.",
 }
 
+const EXPENSE_IMAGE = {
+  title: "Personalizar imagen",
+  buttonAria: (name: string) => `Personalizar imagen de ${name}`,
+  preview: "Vista previa",
+  upload: "Subir imagen",
+  help: "Elegila o arrastrala. JPG, PNG o WebP de hasta 5 MB.",
+  save: "Guardar",
+  remove: "Quitar imagen",
+  saved: "Imagen guardada",
+  removed: "Imagen quitada",
+  wrongType: "Subí una imagen JPG, PNG o WebP.",
+  tooBig: "La imagen puede pesar hasta 5 MB.",
+  unreadable: "No pudimos leer esa imagen. Probá con otra.",
+  saveFailed: "No pudimos guardar la imagen. Probá de nuevo.",
+  removeFailed: "No pudimos quitar la imagen. Probá de nuevo.",
+}
+
 const DUE_STATUS = {
   overdue: "Vencido",
   today: "Vence hoy",
@@ -114,9 +132,11 @@ const GROUPS = {
 const PROGRESS = {
   label: "Pagado del mes",
   text: (paid: string, total: string, remaining: number) =>
-    `Pagaste ${paid} de ${total} este mes${remaining > 0 ? ` · ${remaining === 1 ? "falta 1" : `faltan ${remaining}`}` : ""}`,
-  left: (amount: string) => `Te faltan ${amount}`,
+    `Pagaste ${paid} de ${total} este mes · ${remaining === 1 ? "falta 1" : `faltan ${remaining}`}`,
+  left: "Te faltan",
   done: "Pagaste todo lo de este mes",
+  nothingDue: "No tenés nada por pagar este mes",
+  next: (expense: string) => `Próximo: ${expense}`,
   paid: "Pagado",
 }
 
@@ -143,6 +163,7 @@ export {
   DUE_STATUS,
   DELETE_EXPENSE,
   EXPENSE_FORM,
+  EXPENSE_IMAGE,
   EXPENSE_NAME_MAX_LENGTH,
   EXPENSES,
   GROUPS,
