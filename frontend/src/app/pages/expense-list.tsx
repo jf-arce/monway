@@ -5,14 +5,13 @@ import type { To } from "react-router"
 import { ExpenseRowActions } from "@/app/pages/expense-row-actions"
 import type { CategoryOption } from "@/components/category-picker"
 import { ListCard, ListSection } from "@/components/list-group"
-import { Button } from "@/components/ui/button"
 import { motionTransition } from "@/config/motion"
 import type { MonthExpense } from "@/features/expenses/api/expenses"
 import { ExpenseFilters } from "@/features/expenses/components/expense-filters"
 import { ExpenseRow } from "@/features/expenses/components/expense-row"
 import { ListEmpty } from "@/features/expenses/components/list-status"
-import { DAILY, EXPENSE_FILTERS } from "@/features/expenses/constants"
-import { type ExpenseFilter, filterExpenses, isFiltering, NO_FILTER } from "@/features/expenses/utils/filter-expenses"
+import { DAILY } from "@/features/expenses/constants"
+import { type ExpenseFilter, filterExpenses, isFiltering } from "@/features/expenses/utils/filter-expenses"
 import { dayGroups } from "@/features/expenses/utils/group-by-day"
 import { MethodIcon } from "@/features/payment-methods/components/method-icon"
 import { formatAmount } from "@/lib/money"
@@ -55,17 +54,12 @@ function ExpenseList({ expenses, categories, filter, onFilterChange, editTo, dup
           withKind={withKind}
         />
         {isFiltering(filter) && (
-          <div className="flex flex-wrap items-center justify-between gap-x-4">
-            <p role="status" className="text-sm text-muted-foreground tabular-nums">
-              {DAILY.filtered(
-                DAILY.results(visible.length),
-                formatAmount(visible.reduce((sum, expense) => sum + expense.month_ars_cents, 0)),
-              )}
-            </p>
-            <Button variant="ghost" onClick={() => onFilterChange(NO_FILTER)}>
-              {EXPENSE_FILTERS.clear}
-            </Button>
-          </div>
+          <p role="status" className="text-sm text-muted-foreground tabular-nums">
+            {DAILY.filtered(
+              DAILY.results(visible.length),
+              formatAmount(visible.reduce((sum, expense) => sum + expense.month_ars_cents, 0)),
+            )}
+          </p>
         )}
       </div>
       {groups.length > 0 && (

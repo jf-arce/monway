@@ -1,11 +1,11 @@
-import { Search, SlidersHorizontal } from "lucide-react"
+import { Search, SlidersHorizontal, X } from "lucide-react"
 import { useState } from "react"
 import { Overlay, OverlayFooter } from "@/components/overlay"
 import { Button } from "@/components/ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DAILY, EXPENSE_FILTERS } from "@/features/expenses/constants"
-import type { ExpenseFilter } from "@/features/expenses/utils/filter-expenses"
+import { type ExpenseFilter, isFiltering, NO_FILTER } from "@/features/expenses/utils/filter-expenses"
 import { useIsCompact } from "@/hooks/use-mobile"
 
 type Option = { id: string; name: string }
@@ -109,10 +109,17 @@ function ExpenseFilters({ categories, methods, value, onChange, withKind = false
     </>
   )
 
+  const clear = isFiltering(value) && (
+    <Button variant="ghost" onClick={() => onChange(NO_FILTER)}>
+      <X aria-hidden />
+      {EXPENSE_FILTERS.clear}
+    </Button>
+  )
+
   // En celular los selectores van en una hoja, para no apilar cuatro controles
   if (isCompact) {
     return (
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <div className="min-w-0 flex-1">{search}</div>
         <Button variant="outline" onClick={() => setOpen(true)}>
           <SlidersHorizontal aria-hidden />
@@ -122,8 +129,11 @@ function ExpenseFilters({ categories, methods, value, onChange, withKind = false
           <div className="flex flex-col gap-3">{selects("w-full")}</div>
           <OverlayFooter className="mt-5">
             <Button onClick={() => setOpen(false)}>{EXPENSE_FILTERS.done}</Button>
+            {clear}
           </OverlayFooter>
         </Overlay>
+        {/* También afuera, para limpiar sin abrir la hoja */}
+        {clear && <div className="flex basis-full justify-end">{clear}</div>}
       </div>
     )
   }
@@ -131,7 +141,8 @@ function ExpenseFilters({ categories, methods, value, onChange, withKind = false
   return (
     <div className="flex flex-col gap-2 @2xl:flex-row @2xl:flex-wrap @4xl:flex-nowrap">
       {search}
-      {selects("@2xl:flex-1 @4xl:w-48 @4xl:flex-none")}
+      {selects("@2xl:flex-auto @4xl:w-48 @4xl:flex-none")}
+      {clear}
     </div>
   )
 }
