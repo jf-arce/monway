@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react"
+import { cn } from "cn"
 import { type ReactNode, useId, useState } from "react"
 import { Link } from "react-router"
 import { ActionsMenu } from "@/components/actions-menu"
@@ -11,7 +12,7 @@ import type { RowPayment } from "@/features/recurring-expenses/components/paymen
 import { RecurringRow } from "@/features/recurring-expenses/components/recurring-row"
 import { DELETE_EXPENSE, EXPENSES, GROUPS, SUGGESTIONS } from "@/features/recurring-expenses/constants"
 import { totalOf } from "@/features/recurring-expenses/utils/amount-totals"
-import { statusGroups } from "@/features/recurring-expenses/utils/status-groups"
+import { type StatusGroup, statusGroups } from "@/features/recurring-expenses/utils/status-groups"
 import { normalizeText } from "@/lib/normalize-text"
 import { scrollSideways } from "@/lib/scroll-sideways"
 
@@ -129,52 +130,63 @@ function ExpenseBoard({
     </section>
   )
 
+  const pending = groups.filter((group) => group.id !== "paid")
+  const paid = groups.find((group) => group.id === "paid")
+  const twoColumns = !!paid && pending.length > 0
+  const groupList = (group: StatusGroup) => (
+    <ListGroup
+      key={group.id}
+      title={GROUPS[group.id]}
+      // Con un solo gasto repetiría el monto, y de los meses que vienen no suma lo ya pagado
+      total={
+        group.expenses.length > 1 && group.id !== "next" && group.id !== "beyond" ? totalOf(group.expenses) : undefined
+      }
+      urgent={group.id === "now" && !!paymentOf}
+    >
+      {group.expenses.map((expense) => {
+        const method = expense.payment_method_id ? paymentMethods.get(expense.payment_method_id) : undefined
+        return (
+        <RecurringRow
+          key={expense.id}
+          expense={expense}
+          highlighted={expense.id === highlightedId}
+          settled={group.id === "paid"}
+          categoryIcon={categoryIcons.get(expense.category_id)}
+          paymentMethodName={method?.name}
+          methodIcon={method?.icon}
+          // Lo de los meses que vienen todavía no se paga
+          payment={group.id === "next" || group.id === "beyond" ? undefined : paymentOf?.(expense)}
+          menu={
+            <ActionsMenu
+              name={expense.name}
+              editTo={editPath(expense)}
+              removal={{
+                title: DELETE_EXPENSE.title,
+                description: DELETE_EXPENSE.description(expense.name),
+                error: DELETE_EXPENSE.failed,
+                onConfirm: () => onDelete(expense),
+              }}
+            />
+          }
+        />
+        )
+      })}
+    </ListGroup>
+  )
+
   return (
     <div className="@container flex flex-col gap-8">
       {expenses.length > 0 && summary}
       {expenses.length === 0 && <p className="text-sm text-muted-foreground">{EXPENSES.none}</p>}
       {atTop && suggestionRow}
       {(keepAddCard || expenses.length === 0) && <AddCard to={newPath} label={addLabel} />}
-      {groups.map((group) => (
-        <ListGroup
-          key={group.id}
-          title={GROUPS[group.id]}
-          // Con un solo gasto repetiría el monto, y de los meses que vienen no suma lo ya pagado
-          total={
-            group.expenses.length > 1 && group.id !== "next" && group.id !== "beyond" ? totalOf(group.expenses) : undefined
-          }
-          urgent={group.id === "now" && !!paymentOf}
-        >
-          {group.expenses.map((expense) => {
-            const method = expense.payment_method_id ? paymentMethods.get(expense.payment_method_id) : undefined
-            return (
-            <RecurringRow
-              key={expense.id}
-              expense={expense}
-              highlighted={expense.id === highlightedId}
-              settled={group.id === "paid"}
-              categoryIcon={categoryIcons.get(expense.category_id)}
-              paymentMethodName={method?.name}
-              methodIcon={method?.icon}
-              // Lo de los meses que vienen todavía no se paga
-              payment={group.id === "next" || group.id === "beyond" ? undefined : paymentOf?.(expense)}
-              menu={
-                <ActionsMenu
-                  name={expense.name}
-                  editTo={editPath(expense)}
-                  removal={{
-                    title: DELETE_EXPENSE.title,
-                    description: DELETE_EXPENSE.description(expense.name),
-                    error: DELETE_EXPENSE.failed,
-                    onConfirm: () => onDelete(expense),
-                  }}
-                />
-              }
-            />
-            )
-          })}
-        </ListGroup>
-      ))}
+      {groups.length > 0 && (
+        // Lo pagado va al lado solo si hay de los dos y entra sin apretar las filas
+        <div className={cn("grid items-start gap-8", twoColumns && "@5xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @5xl:gap-6")}>
+          {pending.length > 0 && <div className="flex flex-col gap-8">{pending.map(groupList)}</div>}
+          {paid && groupList(paid)}
+        </div>
+      )}
       {!atTop && suggestionBlock}
     </div>
   )

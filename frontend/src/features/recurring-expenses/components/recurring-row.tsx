@@ -43,6 +43,7 @@ function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, pa
     <ListRow
       icon={<ExpenseImage url={expense.image_url} fallback={<CategoryIcon name={categoryIcon} />} />}
       dimmed={settled}
+      stacked={settled}
       highlighted={highlighted}
       title={expense.name}
       badges={!settled && status.kind !== "later" && <DueBadge status={status} />}

@@ -21,6 +21,8 @@ type ListRowProps = {
   dimmed?: boolean
   // La que se vino a buscar: se trae a la vista y se resalta un momento
   highlighted?: boolean
+  // La forma de celular también en escritorio, para las que van en una columna angosta
+  stacked?: boolean
   // Quien anima la lista ya pone el `li` por fuera
   as?: "li" | "div"
 }
@@ -40,9 +42,10 @@ function ListRow({
   menu,
   dimmed = false,
   highlighted = false,
+  stacked = false,
   as: Root = "li",
 }: ListRowProps) {
-  const isCompact = useIsCompact()
+  const isCompact = useIsCompact() || stacked
 
   const heading = (
     <ItemTitle
