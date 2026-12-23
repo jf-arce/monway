@@ -35,7 +35,7 @@ function renderAvatar(member: Member) {
 }
 
 // Más angosta que el resto: en filas más anchas el nombre queda lejos de su acción
-const LAYOUT = "mx-auto flex w-full max-w-3xl flex-col gap-4"
+const LAYOUT = "flex w-full flex-col gap-4"
 
 function HouseholdPage() {
   const { householdId = "" } = useParams()

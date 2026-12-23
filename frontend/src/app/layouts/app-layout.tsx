@@ -32,7 +32,7 @@ function AppLayout() {
         {/* El padding de abajo en celular evita que la barra inferior tape contenido */}
         <SidebarInset className="px-5 py-8 max-lg:pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 lg:px-10">
           {/* Se mide el ancho del contenido y no el de la ventana, porque el sidebar se contrae */}
-          <div className="@container mx-auto w-full max-w-6xl">
+          <div className="@container w-full">
             <Outlet />
           </div>
         </SidebarInset>
