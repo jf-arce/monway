@@ -33,11 +33,49 @@ describe("MoneyInput", () => {
     expect(screen.getByLabelText("Monto")).toHaveValue("-5")
   })
 
-  it("ordena el importe al salir del campo", async () => {
+  it.each([
+    ["420000", "420.000"],
+    ["1234567,8", "1.234.567,8"],
+    ["420.000", "420.000"],
+    ["1000.000", "1.000.000"],
+    ["007", "7"],
+    [",5", "0,5"],
+  ])("pone los puntos mientras se escribe %s", async (typed, shown) => {
     render(<Money />)
-    await userEvent.type(screen.getByLabelText("Monto"), "420000")
+    await userEvent.type(screen.getByLabelText("Monto"), typed)
+    expect(screen.getByLabelText("Monto")).toHaveValue(shown)
+  })
+
+  it("los reacomoda al borrar", async () => {
+    render(<Money />)
+    await userEvent.type(screen.getByLabelText("Monto"), "1234{Backspace}")
+    expect(screen.getByLabelText("Monto")).toHaveValue("123")
+  })
+
+  it("no mueve el cursor al final cuando se corrige en el medio", async () => {
+    render(<Money />)
+    const input = screen.getByLabelText("Monto")
+    await userEvent.type(input, "1234")
+    await userEvent.type(input, "56", { initialSelectionStart: 1, initialSelectionEnd: 1 })
+    expect(input).toHaveValue("156.234")
+  })
+
+  it.each([
+    ["1234.5", "1.234,50"],
+    ["1234567.5", "1.234.567,50"],
+  ])("toma como decimal el punto de otro teclado en %s", async (typed, shown) => {
+    render(<Money />)
+    await userEvent.type(screen.getByLabelText("Monto"), typed)
     await userEvent.tab()
-    expect(screen.getByLabelText("Monto")).toHaveValue("420.000")
+    expect(screen.getByLabelText("Monto")).toHaveValue(shown)
+  })
+
+  it("acomoda un importe pegado", async () => {
+    render(<Money />)
+    await userEvent.click(screen.getByLabelText("Monto"))
+    await userEvent.paste("1,234.56")
+    await userEvent.tab()
+    expect(screen.getByLabelText("Monto")).toHaveValue("1.234,56")
   })
 
   it("deja lo que no es un importe para que se vea el error", async () => {
