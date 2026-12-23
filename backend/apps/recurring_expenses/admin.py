@@ -14,3 +14,5 @@ class RecurringExpenseAdmin(admin.ModelAdmin):
     list_filter = ['category', 'frequency']
     search_fields = ['name', 'owner__email']
     inlines = [RecurringExpenseAmountInline]
+    # Las imágenes entran solo por la API, que las valida y las vuelve a codificar.
+    exclude = ['image']

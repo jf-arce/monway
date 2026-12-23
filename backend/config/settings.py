@@ -191,6 +191,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Lo que suben las personas. No se publica como carpeta: se sirve por la API con la sesión iniciada.
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration

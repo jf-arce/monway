@@ -3,12 +3,14 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Max, Q
-from django.http import Http404, HttpRequest
+from django.http import FileResponse, Http404, HttpRequest
 from django.utils import timezone
-from ninja import Router, Schema, Status
+from ninja import File, Router, Schema, Status
 from ninja.errors import ValidationError
+from ninja.files import UploadedFile
 from pydantic import BeforeValidator, ConfigDict, Field, StringConstraints
 
 from apps.categories.models import Category
@@ -16,6 +18,7 @@ from apps.households.permissions import Space, scoped_queryset, space_of
 from apps.payment_methods.models import PaymentMethod, PaymentMethodKind
 
 from .amount_history import record_amount
+from .images import InvalidImage, image_url, square_thumbnail
 from .models import NAME_MAX_LENGTH, AmountKind, Currency, RecurringExpense
 from .recurrence import Frequency, add_months, pending_due_on
 
@@ -77,6 +80,7 @@ class RecurringExpenseOut(Schema):
     payment_method_id: UUID | None
     # El día del último pago de este mes, si lo hubo.
     paid_on: date | None
+    image_url: str | None
 
 
 class AmountOut(Schema):
@@ -116,6 +120,7 @@ def expense_out(expense: RecurringExpense, next_due_on: date, paid_on: date | No
         is_auto_debit=expense.is_auto_debit,
         payment_method_id=expense.payment_method_id,
         paid_on=paid_on,
+        image_url=image_url(expense.id, expense.image.name),
     )
 
 
@@ -222,4 +227,53 @@ def update_recurring_expense(
 @router.delete('/{uuid:expense_id}', response={204: None})
 def delete_recurring_expense(request: HttpRequest, expense_id: UUID) -> Status:
     get_expense(expense_id, space_of(request)).delete()
+    return Status(204, None)
+
+
+def replace_image(expense: RecurringExpense, content: ContentFile | None) -> None:
+    """Va dentro de una transacción, con la fila bloqueada. El archivo anterior se borra al confirmarla."""
+    storage, previous = expense.image.storage, expense.image.name
+    if content is None:
+        expense.image = ''
+    else:
+        expense.image.save('image.webp', content, save=False)
+    expense.save(update_fields=['image'])
+    if previous:
+        transaction.on_commit(lambda: storage.delete(previous))
+
+
+# Se sirve por la API y no desde una carpeta pública: solo la ve su titular.
+@router.get('/{uuid:expense_id}/image')
+def read_image(request: HttpRequest, expense_id: UUID) -> FileResponse:
+    expense = get_expense(expense_id, space_of(request))
+    if not expense.image:
+        raise Http404
+    try:
+        file = expense.image.open('rb')
+    except FileNotFoundError as error:
+        raise Http404 from error
+    response = FileResponse(file, content_type='image/webp')
+    response['Cache-Control'] = 'private, max-age=31536000, immutable'
+    return response
+
+
+@router.post('/{uuid:expense_id}/image', response=RecurringExpenseOut)
+def upload_image(request: HttpRequest, expense_id: UUID, image: File[UploadedFile]) -> RecurringExpenseOut:
+    space = space_of(request)
+    get_expense(expense_id, space)
+    try:
+        content = square_thumbnail(image)
+    except InvalidImage as error:
+        raise ValidationError([{'loc': ['file', 'image'], 'msg': str(error), 'type': 'value_error'}]) from error
+    with transaction.atomic():
+        expense = get_expense(expense_id, space, lock=True)
+        replace_image(expense, content)
+    return expense_out(expense, next_payment_of(expense), paid_on_of(expense, timezone.localdate()))
+
+
+@router.delete('/{uuid:expense_id}/image', response={204: None})
+def delete_image(request: HttpRequest, expense_id: UUID) -> Status:
+    space = space_of(request)
+    with transaction.atomic():
+        replace_image(get_expense(expense_id, space, lock=True), None)
     return Status(204, None)

@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from .images import image_path
 from .recurrence import Frequency
 
 NAME_MAX_LENGTH = 60
@@ -50,6 +51,8 @@ class RecurringExpense(models.Model):
         'payment_methods.PaymentMethod', verbose_name='medio de pago', on_delete=models.RESTRICT,
         related_name='recurring_expenses', null=True, blank=True,
     )
+    # La que sube su titular para reconocerlo; sin ella se ve el ícono de la categoría.
+    image = models.ImageField('imagen', upload_to=image_path, blank=True)
     created_at = models.DateTimeField('creado', auto_now_add=True)
 
     class Meta:

@@ -29,6 +29,7 @@ from apps.payment_methods.models import (
     PaymentMethodKind,
 )
 from apps.recurring_expenses.api import Day, field_error
+from apps.recurring_expenses.images import image_url
 from apps.recurring_expenses.models import Currency
 from apps.users.models import User
 
@@ -117,6 +118,8 @@ class ExpenseOut(Schema):
     is_one_off: bool
     # Paga un gasto recurrente. Solo lo sabe quien lo cargó, porque esos gastos son de Personal.
     is_recurring_payment: bool
+    # La imagen del recurrente que paga. Es personal: en un hogar no viene.
+    image_url: str | None
     is_mine: bool
     can_edit: bool
 
@@ -169,9 +172,17 @@ def expense_out(expense: Expense, space: Space) -> ExpenseOut:
         paid_by=payer_out(expense.paid_by) if expense.paid_by else None,
         is_one_off=expense.is_one_off,
         is_recurring_payment=is_mine and expense.due_on is not None,
+        image_url=recurring_image_url(expense, space) if is_mine else None,
         is_mine=is_mine,
         can_edit=space.role is None or ROLE_RANK[space.role] >= ROLE_RANK[min_role_to_edit(is_mine)],
     )
+
+
+def recurring_image_url(expense: Expense, space: Space) -> str | None:
+    recurring = expense.recurring_expense
+    if space.household is not None or recurring is None:
+        return None
+    return image_url(recurring.id, recurring.image.name)
 
 
 def plan_of(expense: Expense) -> InstallmentPlan | None:
@@ -184,7 +195,7 @@ def min_role_to_edit(is_mine: bool) -> Role:
 
 def expenses_of(space: Space) -> QuerySet[Expense]:
     return scoped_queryset(
-        Expense.objects.select_related('payment_method', 'paid_by', 'installment_plan'), space
+        Expense.objects.select_related('payment_method', 'paid_by', 'installment_plan', 'recurring_expense'), space
     )
 
 

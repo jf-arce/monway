@@ -9,6 +9,7 @@ dependencies = [
     "django-environ>=0.14.0",
     "django-ninja>=1.8.0",
     "phonenumbers>=9.0.45",
+    "pillow>=13.0.0",
 ]
 
 [dependency-groups]

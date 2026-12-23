@@ -101,7 +101,7 @@ def test_creates_and_lists_only_my_personal_expenses(
     assert fixed.json() | {'id': None} == {
         'id': None, 'name': 'Luz', 'category_id': payload['category_id'], 'amount_kind': 'fixed',
         'amount_cents': 1200, 'currency': 'USD', 'frequency': 'monthly', 'starts_on': '2026-01-31',
-        'next_due_on': '2026-02-28', 'is_auto_debit': False, 'payment_method_id': None, 'paid_on': None,
+        'next_due_on': '2026-02-28', 'is_auto_debit': False, 'payment_method_id': None, 'paid_on': None, 'image_url': None,
     }
     assert variable.json()['amount_kind'] == 'variable'
     assert variable.json()['amount_cents'] is None
