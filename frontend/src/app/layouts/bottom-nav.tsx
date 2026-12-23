@@ -11,7 +11,7 @@ function BottomNavLink({ path, label, icon: Icon, isActive }: NavItem) {
     <Link
       to={path}
       aria-current={isActive ? "page" : undefined}
-      className="group relative flex h-full flex-col items-center justify-center gap-1 border border-transparent text-xs text-muted-foreground outline-none focus-visible:border-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+      className="group pressable relative flex h-full flex-col items-center justify-center gap-1 border border-transparent text-xs text-muted-foreground outline-none focus-visible:border-ring aria-[current=page]:font-semibold aria-[current=page]:text-primary"
     >
       <span className="absolute top-0 hidden h-0.5 w-8 rounded-full bg-primary group-aria-[current=page]:block" />
       <Icon className="size-5" />

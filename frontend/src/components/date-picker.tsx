@@ -46,7 +46,7 @@ function DatePicker({ id, value, onChange, placeholder = "Elegí una fecha", inv
             variant="outline"
             aria-invalid={invalid ? true : undefined}
             aria-describedby={describedBy}
-            className="w-full justify-start px-3 font-normal aria-invalid:border-destructive aria-invalid:ring-0 dark:aria-invalid:ring-0"
+            className="w-full justify-start px-3 font-normal active:scale-100 aria-invalid:border-destructive aria-invalid:ring-0 dark:aria-invalid:ring-0"
           />
         }
       >

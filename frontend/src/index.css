@@ -142,3 +142,12 @@
     @apply font-sans;
     }
 }
+@utility pressable {
+  &:active {
+    scale: 0.97;
+
+    @media (prefers-reduced-motion: reduce) {
+      scale: 1;
+    }
+  }
+}
