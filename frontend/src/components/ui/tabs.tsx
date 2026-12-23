@@ -25,7 +25,9 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "rounded-full bg-muted dark:bg-black/30",
+        // En diálogos y hojas el fondo es `muted`, así que ahí va más oscuro
+        default:
+          "rounded-full bg-muted dark:in-data-[slot=dialog-content]:bg-black/30 dark:in-data-[slot=sheet-content]:bg-black/30",
         line: "gap-1 bg-transparent",
       },
     },

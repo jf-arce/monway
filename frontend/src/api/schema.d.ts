@@ -1081,6 +1081,8 @@ export interface components {
              * Format: date
              */
             next_due_on: string;
+            /** Pending Count */
+            pending_count: number;
             /** Is Auto Debit */
             is_auto_debit: boolean;
             /** Payment Method Id */

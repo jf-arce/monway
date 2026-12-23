@@ -30,6 +30,7 @@ const light: Recurring = {
   frequency: "monthly",
   starts_on: "2026-01-20",
   next_due_on: "2026-12-20",
+  pending_count: 1,
   is_auto_debit: false,
   payment_method_id: null,
   paid_on: null,

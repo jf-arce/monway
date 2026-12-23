@@ -39,6 +39,8 @@ type ExpenseBoardProps = {
   addLabel: string
   // Los totales del mes; sin gastos no se muestra
   summary?: ReactNode
+  // El gasto que se vino a buscar desde otra pantalla
+  highlightedId?: string
   // Sin esto las filas no se pueden marcar como pagadas
   paymentOf?: (expense: RecurringExpense) => RowPayment
 }
@@ -58,6 +60,7 @@ function ExpenseBoard({
   keepAddCard,
   addLabel,
   summary,
+  highlightedId,
   paymentOf,
 }: ExpenseBoardProps) {
   const [showingAll, setShowingAll] = useState(false)
@@ -138,7 +141,10 @@ function ExpenseBoard({
         <ListGroup
           key={group.id}
           title={GROUPS[group.id]}
-          total={totalOf(group.expenses)}
+          // Con un solo gasto repetiría el monto, y de los meses que vienen no suma lo ya pagado
+          total={
+            group.expenses.length > 1 && group.id !== "next" && group.id !== "beyond" ? totalOf(group.expenses) : undefined
+          }
           urgent={group.id === "now" && !!paymentOf}
         >
           {group.expenses.map((expense) => {
@@ -147,13 +153,14 @@ function ExpenseBoard({
             <RecurringRow
               key={expense.id}
               expense={expense}
+              highlighted={expense.id === highlightedId}
               settled={group.id === "paid"}
               categoryIcon={categoryIcons.get(expense.category_id)}
               paymentMethodName={method?.name}
               methodIcon={method?.icon}
               imagePath={imagePath?.(expense)}
-              // Lo del mes que viene todavía no se paga
-              payment={group.id === "next" ? undefined : paymentOf?.(expense)}
+              // Lo de los meses que vienen todavía no se paga
+              payment={group.id === "next" || group.id === "beyond" ? undefined : paymentOf?.(expense)}
               menu={
                 <ActionsMenu
                   name={expense.name}

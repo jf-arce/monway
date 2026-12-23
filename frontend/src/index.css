@@ -142,6 +142,17 @@
     @apply font-sans;
     }
 }
+@keyframes row-highlight {
+  0%, 60% {
+    background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@utility row-highlight {
+  animation: row-highlight 2.4s ease-out;
+}
 @utility pressable {
   &:active {
     scale: 0.97;

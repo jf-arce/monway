@@ -1,7 +1,7 @@
 import { Minus, TrendingDown, TrendingUp } from "lucide-react"
 import { cn } from "cn"
 import type { ReactNode } from "react"
-import { SummaryCard } from "@/components/summary-card"
+import { SummaryCard, SummaryMetrics } from "@/components/summary-card"
 import { DAILY, MONTH_SUMMARY } from "@/features/expenses/constants"
 import { formatAmount } from "@/lib/money"
 
@@ -35,20 +35,33 @@ type MonthHeaderProps = ComparisonProps & {
   label: string
   totalCents: number
   todayCents: number
-  // Los atajos para volver a cargar, pegados al resumen
+  oneOffCents: number
+  // Los atajos para volver a cargar, a todo el ancho
   children?: ReactNode
 }
 
-// Lo gastado en el mes como cifra principal, con lo de hoy y cómo viene respecto del mes pasado
-function MonthHeader({ label, totalCents, todayCents, children, ...comparison }: MonthHeaderProps) {
+const spent = (cents: number) => (cents === 0 ? DAILY.none : formatAmount(cents))
+
+// Lo gastado en el mes como cifra principal; al lado, lo de hoy, lo puntual y cómo viene respecto del mes pasado
+function MonthHeader({ label, totalCents, todayCents, oneOffCents, children, ...comparison }: MonthHeaderProps) {
   return (
-    <SummaryCard region={MONTH_SUMMARY.title} label={label} value={formatAmount(totalCents)}>
-      <p className="text-sm text-muted-foreground">
-        {todayCents === 0 ? DAILY.noneToday : `${DAILY.today} ${formatAmount(todayCents)}`}
-      </p>
-      <MonthComparison {...comparison} />
-      {children}
-    </SummaryCard>
+    <SummaryCard
+      region={MONTH_SUMMARY.title}
+      label={label}
+      value={formatAmount(totalCents)}
+      aside={
+        <div className="flex flex-col gap-2">
+          <SummaryMetrics
+            metrics={[
+              { label: DAILY.today, value: spent(todayCents) },
+              { label: DAILY.oneOffs, value: spent(oneOffCents) },
+            ]}
+          />
+          <MonthComparison {...comparison} />
+        </div>
+      }
+      footer={children}
+    />
   )
 }
 

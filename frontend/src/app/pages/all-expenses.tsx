@@ -5,18 +5,20 @@ import { useCanAddExpense } from "@/app/layouts/use-can-add-expense"
 import { ExpenseList } from "@/app/pages/expense-list"
 import { AddCard } from "@/components/add-card"
 import { RowsSkeleton, SummarySkeleton } from "@/components/expenses-skeleton"
+import type { Metric } from "@/components/summary-card"
 import { MONTH_PARAM, spacePath, withCopy, withNew } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
 import { expenseMonthQuery } from "@/features/expenses/api/expenses"
 import { type BreakdownItem, CategoryBreakdown } from "@/features/expenses/components/category-breakdown"
 import { ListEmpty, ListError } from "@/features/expenses/components/list-status"
-import { type Metric, MonthSummary } from "@/features/expenses/components/month-summary"
+import { MonthSummary } from "@/features/expenses/components/month-summary"
 import { ALL_EXPENSES, DAILY, EXPENSE_FORM, MONTH_SUMMARY } from "@/features/expenses/constants"
 import { categoryShares, type Share } from "@/features/expenses/utils/category-shares"
 import { NO_FILTER } from "@/features/expenses/utils/filter-expenses"
 import { monthPace } from "@/features/expenses/utils/month-pace"
 import { isoMonth, monthFrom, shiftMonth } from "@/features/expenses/utils/months"
-import { recurringSummaryQuery } from "@/features/recurring-expenses/api/recurring-expenses"
+import { recurringExpensesQuery, recurringSummaryQuery } from "@/features/recurring-expenses/api/recurring-expenses"
+import { PendingList } from "@/features/recurring-expenses/components/pending-list"
 import { SUMMARY } from "@/features/recurring-expenses/constants"
 import { amountsLabel } from "@/features/recurring-expenses/utils/amount-totals"
 import { useSpace } from "@/hooks/use-space"
@@ -35,6 +37,7 @@ function MonthContent({ month }: { month: string }) {
   const categories = useQuery(categoriesQuery)
   // Lo que falta pagar es siempre del mes en curso. Si falla, no se muestra
   const pending = useQuery({ ...recurringSummaryQuery, enabled: current && space.kind === "personal" })
+  const recurringList = useQuery({ ...recurringExpensesQuery, enabled: current && space.kind === "personal" })
   const [filter, setFilter] = useState(NO_FILTER)
 
   if (shown.isPending || previous.isPending || categories.isPending) return (
@@ -93,6 +96,9 @@ function MonthContent({ month }: { month: string }) {
       value: done ? ALL_EXPENSES.upToDate : amountsLabel(toPay.pending_ars_cents, toPay.pending_usd_cents),
       highlight: owed,
       done,
+      expanded: !done && recurringList.data?.some((expense) => expense.pending_count > 0) && (
+        <PendingList expenses={recurringList.data} />
+      ),
     })
   }
 

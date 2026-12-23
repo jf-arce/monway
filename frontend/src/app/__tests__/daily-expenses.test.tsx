@@ -58,6 +58,7 @@ const RECURRING: Recurring = {
   frequency: "monthly",
   starts_on: "2026-01-01",
   next_due_on: "2026-12-20",
+  pending_count: 1,
   is_auto_debit: false,
   payment_method_id: null,
   paid_on: null,
@@ -97,10 +98,11 @@ type Setup = {
   recurring?: Recurring[]
   households?: { id: string; name: string; role: string }[]
   rates?: unknown[]
+  totals?: components["schemas"]["RecurringSummaryOut"]
   respond?: (verb: string) => Response | undefined
 }
 
-function setup({ path = "/personal/expenses", expenses = [], previous = [], recurring = [], households = [], rates = [], respond }: Setup = {}) {
+function setup({ path = "/personal/expenses", expenses = [], previous = [], recurring = [], households = [], rates = [], totals, respond }: Setup = {}) {
   queryClient.setDefaultOptions({ queries: { retry: false } })
   const calls: { method: string; url: string; body: unknown }[] = []
   const gets: string[] = []
@@ -122,7 +124,7 @@ function setup({ path = "/personal/expenses", expenses = [], previous = [], recu
       { id: HEALTH, slug: "salud", name: "Salud", icon: "heart-pulse" },
     ],
     "/api/personal/payment-methods": () => [visa, cash].map((item) => ({ ...item, last4: "", closing_day: null, due_day: null })),
-    "/api/personal/recurring-expenses/summary": () => ({ pending_ars_cents: 0, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }),
+    "/api/personal/recurring-expenses/summary": () => totals ?? ({ pending_ars_cents: 0, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }),
     "/api/personal/recurring-expenses": () => recurring,
   }
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
@@ -788,4 +790,45 @@ test("en otro mes se puede volver al actual", async () => {
 
   await waitFor(() => expect(router.state.location.search).toBe("?month=2026-12"))
   await waitFor(() => expect(screen.queryByRole("button", { name: "Volver a este mes" })).not.toBeInTheDocument())
+})
+
+test("Por pagar se despliega con lo que falta y lleva a ese gasto en Recurrentes", async () => {
+  const pending: Recurring[] = [
+    { ...RECURRING, id: "gas", name: "Gas", amount_kind: "variable", amount_cents: null, next_due_on: "2026-12-24" },
+    { ...RECURRING, id: "limpieza", name: "Limpieza", frequency: "weekly", next_due_on: "2026-12-10", pending_count: 3 },
+    { ...RECURRING, id: "luz", name: "Luz", next_due_on: "2026-12-05" },
+    { ...RECURRING, id: "alquiler", name: "Alquiler", next_due_on: "2027-01-05", pending_count: 0 },
+  ]
+  const { user, router } = setup({
+    expenses: [expense("a")],
+    recurring: pending,
+    totals: { pending_ars_cents: 4000, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 1 },
+  })
+
+  const button = await screen.findByRole("button", { name: "Por pagar: $ 40" })
+  expect(button).toHaveAttribute("aria-expanded", "false")
+  expect(screen.queryByRole("link", { name: /Luz/ })).not.toBeInTheDocument()
+  await user.click(button)
+
+  const summary = screen.getByRole("region", { name: "Resumen del mes" })
+  const links = within(summary).getAllByRole("link")
+  expect(links.map((link) => link.textContent?.replace(/\s/g, " "))).toEqual([
+    "LuzVenció el 5 dic$ 10",
+    "LimpiezaVence el 10 dic · 3 pagos$ 30",
+    "GasVence el 24 dicMonto variable",
+  ])
+
+  await user.click(within(summary).getByRole("link", { name: /^Limpieza/ }))
+
+  await waitFor(() => expect(router.state.location.pathname).toBe("/personal/expenses/recurring"))
+  const options = await screen.findByRole("button", { name: "Opciones de Limpieza" })
+  expect(options.closest("li")).toHaveClass("row-highlight")
+  expect(screen.getByRole("button", { name: "Opciones de Luz" }).closest("li")).not.toHaveClass("row-highlight")
+})
+
+test("Día a día muestra lo de hoy y lo puntual al lado del total", async () => {
+  setup({ path: DAILY, expenses: [expense("a", { is_one_off: true }), expense("b")] })
+
+  const summary = await screen.findByRole("region", { name: "Resumen del mes" })
+  expect(summary).toHaveTextContent("Gastado del día a día$ 25.000HoySin gastosPuntuales$ 12.500")
 })

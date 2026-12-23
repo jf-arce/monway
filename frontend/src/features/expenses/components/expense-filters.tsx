@@ -62,7 +62,7 @@ function ExpenseFilters({ categories, methods, value, onChange, withKind = false
   const active = value.kinds.length + value.categories.length + value.methods.length
 
   const search = (
-    <InputGroup className="@2xl:basis-full @4xl:flex-1 @4xl:basis-0">
+    <InputGroup className="@2xl:basis-full @4xl:max-w-96 @4xl:flex-1 @4xl:basis-0">
       <InputGroupAddon>
         <Search aria-hidden />
       </InputGroupAddon>

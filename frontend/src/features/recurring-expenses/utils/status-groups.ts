@@ -1,19 +1,23 @@
-import { endOfMonth, format } from "date-fns"
+import { addMonths, endOfMonth, format } from "date-fns"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
 import { dueStatus } from "@/features/recurring-expenses/utils/due-status"
 
 const NOW_DAYS = 3
 
-type StatusGroupId = "now" | "later" | "paid" | "next"
+type StatusGroupId = "now" | "later" | "paid" | "next" | "beyond"
 
 type StatusGroup = { id: StatusGroupId; expenses: RecurringExpense[] }
 
-const ORDER: readonly StatusGroupId[] = ["now", "later", "paid", "next"]
+const ORDER: readonly StatusGroupId[] = ["now", "later", "paid", "next", "beyond"]
 
 // Cada gasto en un solo grupo. Lo pagado este mes cuenta como pagado aunque su próximo vencimiento ya sea del mes siguiente
 function groupOf(expense: RecurringExpense, today: Date): StatusGroupId {
   const monthEnd = format(endOfMonth(today), "yyyy-MM-dd")
-  if (expense.next_due_on > monthEnd) return expense.paid_on ? "paid" : "next"
+  if (expense.next_due_on > monthEnd) {
+    if (expense.paid_on) return "paid"
+    const nextMonthEnd = format(endOfMonth(addMonths(today, 1)), "yyyy-MM-dd")
+    return expense.next_due_on > nextMonthEnd ? "beyond" : "next"
+  }
   const { kind, days } = dueStatus(expense, today)
   return kind === "debited" || days <= NOW_DAYS ? "now" : "later"
 }
@@ -35,7 +39,6 @@ function statusGroups(expenses: readonly RecurringExpense[], today = new Date())
     return [{ id, expenses: sorted }]
   })
 }
-
 
 export { statusGroups }
 export type { StatusGroup, StatusGroupId }

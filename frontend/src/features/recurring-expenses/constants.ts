@@ -41,6 +41,7 @@ const EXPENSES = {
   lastAmount: "Último monto",
   nextDue: (date: string) => `Próximo pago: ${date}`,
   wasDue: (date: string) => `Venció el ${date}`,
+  dueOn: (date: string) => `Vence el ${date}`,
   noPaymentMethod: "Sin medio de pago",
   debitsOn: (date: string) => `Se debita el ${date}`,
   wasDebitedOn: (date: string) => `Débito del ${date}`,
@@ -114,6 +115,10 @@ const DUE_STATUS = {
   soon: (days: number) => (days === 1 ? "Vence mañana" : `Vence en ${days} días`),
 }
 
+const PENDING = {
+  payments: (count: number) => `${count} pagos`,
+}
+
 const SUMMARY = {
   title: "Resumen del mes",
   missing: (count: number) =>
@@ -127,16 +132,16 @@ const GROUPS = {
   later: "Más adelante este mes",
   paid: "Ya pagado",
   next: "Próximo mes",
+  beyond: "Más adelante",
 }
 
 const PROGRESS = {
   label: "Pagado del mes",
-  text: (paid: string, total: string, remaining: number) =>
-    `Pagaste ${paid} de ${total} este mes · ${remaining === 1 ? "falta 1" : `faltan ${remaining}`}`,
   left: "Te faltan",
   done: "Pagaste todo lo de este mes",
   nothingDue: "No tenés nada por pagar este mes",
-  next: (expense: string) => `Próximo: ${expense}`,
+  nextPayment: "Próximo pago",
+  paidOf: (paid: string, total: string) => `${paid} de ${total}`,
   paid: "Pagado",
 }
 
@@ -167,6 +172,7 @@ export {
   EXPENSE_NAME_MAX_LENGTH,
   EXPENSES,
   GROUPS,
+  PENDING,
   PROGRESS,
   SUGGESTIONS,
   SUMMARY,

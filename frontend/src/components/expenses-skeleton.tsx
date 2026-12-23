@@ -6,10 +6,18 @@ import { Skeleton } from "@/components/ui/skeleton"
 function SummarySkeleton() {
   return (
     <Card aria-busy>
-      <CardContent className="flex flex-col gap-2">
-        <Skeleton className="h-5 w-28" />
-        <Skeleton className="h-10 w-52" />
-        <Skeleton className="h-5 w-64 max-w-full" />
+      <CardContent className="@container">
+        <div className="grid gap-4 @2xl:grid-cols-2 @2xl:gap-8">
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-5 w-28" />
+            <Skeleton className="h-10 w-52" />
+            <Skeleton className="h-5 w-64 max-w-full" />
+          </div>
+          <div className="flex flex-col gap-2 border-t pt-4 @2xl:border-t-0 @2xl:border-l @2xl:pt-0 @2xl:pl-8">
+            <Skeleton className="h-7 w-full" />
+            <Skeleton className="h-7 w-full" />
+          </div>
+        </div>
       </CardContent>
     </Card>
   )

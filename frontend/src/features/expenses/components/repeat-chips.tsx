@@ -9,7 +9,7 @@ function RepeatChips({ chips }: { chips: readonly RepeatChip[] }) {
   if (chips.length === 0) return null
 
   return (
-    <section aria-label={DAILY.repeatTitle} className="mt-2 flex flex-wrap items-center gap-2 border-t pt-3">
+    <section aria-label={DAILY.repeatTitle} className="flex flex-wrap items-center gap-2 border-t pt-3">
       <h2 className="mr-1 text-sm text-muted-foreground">{DAILY.repeatTitle}</h2>
       <ul className="flex flex-wrap gap-2">
         {chips.map((chip) => (

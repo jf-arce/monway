@@ -23,6 +23,7 @@ type Expense = {
   frequency: string
   starts_on: string
   next_due_on: string
+  pending_count: number
   is_auto_debit: boolean
   payment_method_id: string | null
   paid_on: string | null
@@ -39,12 +40,17 @@ const expense = (id: string, name: string, extra: Partial<Expense> = {}): Expens
   frequency: "monthly",
   starts_on: "2027-01-05",
   next_due_on: "2027-01-05",
+  pending_count: 1,
   is_auto_debit: false,
   payment_method_id: null,
   paid_on: null,
   image_url: null,
   ...extra,
 })
+
+// El nombre también sale en el resumen: la fila se busca por su menú
+const row = (name: string) => screen.getByRole("button", { name: `Opciones de ${name}` }).closest("li")
+const findRow = async (name: string) => (await screen.findByRole("button", { name: `Opciones de ${name}` })).closest("li")
 
 beforeEach(() => {
   // Solo la fecha: con los timers falsos de todo, las consultas no resuelven
@@ -116,7 +122,7 @@ test("Recurrentes muestra cada gasto con su monto, frecuencia, próximo pago y m
   const next = await screen.findByRole("region", { name: "Próximo mes" })
   const rent = within(next).getByText("Alquiler").closest("li")
   expect(rent).toHaveTextContent("$ 420.000")
-  expect(rent).toHaveTextContent("Se debita el 5 ene 2027·Cuenta sueldo")
+  expect(rent).toHaveTextContent("Se debita el 5 ene·Cuenta sueldo")
   expect(rent).not.toHaveTextContent("Mensual")
   expect(within(next).getByText("Hosting").closest("li")).toHaveTextContent("US$ 15")
 })
@@ -150,12 +156,12 @@ test("si el monto cambia muestra el último, o Monto variable si no hay", async 
     ],
   })
 
-  const light = (await screen.findByText("Luz")).closest("li")
+  const light = await findRow("Luz")
   expect(light).toHaveTextContent("Monto variable")
   expect(light).toHaveTextContent("Próximo pago: 20 dic")
   expect(light).toHaveTextContent("Sin medio de pago")
   expect(light).toHaveTextContent("Bimestral")
-  expect(screen.getByText("Gas").closest("li")).toHaveTextContent("Último monto")
+  expect(row("Gas")).toHaveTextContent("Último monto")
 })
 
 test("con gastos sugiere 6 y el resto con Ver más, sin las ya agregadas, sin importar tildes ni mayúsculas", async () => {
@@ -181,7 +187,7 @@ test("con gastos, agregar pasa de la card punteada a un botón, y cada fila tien
   const user = userEvent.setup()
   setup({ expenses: [expense("1", "Alquiler")] })
 
-  await screen.findByText("Alquiler")
+  await findRow("Alquiler")
   expect(within(screen.getByRole("main")).getAllByRole("link", { name: "Cargar gasto" })).toHaveLength(1)
   expect(screen.queryByRole("link", { name: /Editar/ })).not.toBeInTheDocument()
 
@@ -198,7 +204,7 @@ test("si falla la carga ofrece reintentar", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("No pudimos cargar tus gastos.")
   recover()
   await user.click(screen.getByRole("button", { name: "Reintentar" }))
-  expect(await screen.findByText("Alquiler")).toBeInTheDocument()
+  expect(await findRow("Alquiler")).toBeInTheDocument()
 })
 
 test("bajo un hogar la pantalla sigue vacía", async () => {
@@ -206,4 +212,24 @@ test("bajo un hogar la pantalla sigue vacía", async () => {
 
   expect(await screen.findByRole("heading", { name: "Gastos" })).toBeInTheDocument()
   expect(within(screen.getByRole("main")).queryByRole("link", { name: "Cargar gasto" })).not.toBeInTheDocument()
+})
+
+test("separa lo que vence después del mes que viene y solo totaliza los grupos de este mes con más de un gasto", async () => {
+  setup({
+    expenses: [
+      expense("1", "Luz", { next_due_on: "2026-12-20" }),
+      expense("2", "Gas", { next_due_on: "2026-12-28" }),
+      expense("3", "Alquiler"),
+      expense("4", "Internet"),
+      expense("5", "Seguro del auto", { frequency: "annual", next_due_on: "2027-06-05" }),
+    ],
+  })
+
+  const later = await screen.findByRole("region", { name: "Más adelante este mes" })
+  expect(within(later).getByRole("heading")).toHaveTextContent("Más adelante este mes$ 840.000")
+  expect(within(screen.getByRole("region", { name: "Próximo mes" })).getByRole("heading")).toHaveTextContent(/^Próximo mes$/)
+  const beyond = screen.getByRole("region", { name: "Más adelante" })
+  expect(within(beyond).getByRole("heading")).toHaveTextContent(/^Más adelante$/)
+  expect(within(beyond).getByText("Seguro del auto").closest("li")).toHaveTextContent("5 jun")
+  expect(within(beyond).queryByRole("link", { name: /Ya lo pagué/ })).not.toBeInTheDocument()
 })

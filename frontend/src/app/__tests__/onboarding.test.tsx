@@ -78,6 +78,7 @@ function setup(path: string, { methods = [], expenses = [], tax = NO_TAX, needsO
             frequency: "monthly",
             starts_on: "2027-01-05",
             next_due_on: "2027-01-05",
+            pending_count: 1,
             is_auto_debit: false,
             payment_method_id: null,
           })),

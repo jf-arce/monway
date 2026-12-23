@@ -109,6 +109,7 @@ function MonthContent() {
         label={DAILY.spent}
         totalCents={total ?? 0}
         todayCents={today ?? 0}
+        oneOffCents={expenses.reduce((sum, expense) => sum + (expense.is_one_off ? expense.month_ars_cents : 0), 0)}
         difference={pace.difference}
         comparisonDetail={MONTH_SUMMARY.comparisonDetail}
       >

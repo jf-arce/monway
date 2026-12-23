@@ -21,9 +21,14 @@ type ListRowProps = {
   menu?: ReactNode
   // Lo que ya no pide nada
   dimmed?: boolean
+  // La que se vino a buscar: se trae a la vista y se resalta un momento
+  highlighted?: boolean
   // Quien anima la lista ya pone el `li` por fuera
   as?: "li" | "div"
 }
+
+// Fuera del componente para que no vuelva a desplazar en cada render
+const bringIntoView = (node: HTMLElement | null) => node?.scrollIntoView({ block: "center" })
 
 function ListRow({
   icon,
@@ -37,6 +42,7 @@ function ListRow({
   action,
   menu,
   dimmed = false,
+  highlighted = false,
   as: Root = "li",
 }: ListRowProps) {
   const isCompact = useIsCompact()
@@ -79,7 +85,7 @@ function ListRow({
   )
 
   return (
-    <Root>
+    <Root ref={highlighted ? bringIntoView : undefined} className={cn(highlighted && "row-highlight")}>
       <Item className={cn("flex-nowrap rounded-none border-0 px-4 py-3", isCompact ? "items-start" : "items-center")}>
         <ItemMedia>{media ?? <IconTile className={cn(dimmed && "text-muted-foreground")}>{icon}</IconTile>}</ItemMedia>
         {isCompact ? (

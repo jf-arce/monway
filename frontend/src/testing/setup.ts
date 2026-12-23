@@ -15,5 +15,8 @@ afterEach(() => {
   setViewportWidth(DESKTOP_WIDTH)
 })
 
-// jsdom no la trae y Sonner la llama al tocar un aviso
-if (typeof window !== "undefined") Element.prototype.setPointerCapture ??= () => {}
+// jsdom no las trae: Sonner usa la primera al tocar un aviso y las listas, la segunda al señalar una fila
+if (typeof window !== "undefined") {
+  Element.prototype.setPointerCapture ??= () => {}
+  Element.prototype.scrollIntoView ??= () => {}
+}

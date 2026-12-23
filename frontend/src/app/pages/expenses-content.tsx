@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query"
+import { useLocation } from "react-router"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { SummarySkeleton } from "@/components/expenses-skeleton"
@@ -7,14 +8,23 @@ import { categoriesQuery } from "@/features/categories/api/categories"
 import { EXPENSE_FORM, RECURRING_PAYMENT } from "@/features/expenses/constants"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { MethodIcon } from "@/features/payment-methods/components/method-icon"
-import { recurringExpensesQuery, recurringSummaryQuery } from "@/features/recurring-expenses/api/recurring-expenses"
+import { type RecurringExpense, recurringExpensesQuery, recurringSummaryQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { ExpenseBoard } from "@/features/recurring-expenses/components/expense-board"
-import { RecurringProgress } from "@/features/recurring-expenses/components/recurring-progress"
+import { type NextPayment, RecurringProgress } from "@/features/recurring-expenses/components/recurring-progress"
 import { DELETE_EXPENSE, EXPENSES, SUMMARY } from "@/features/recurring-expenses/constants"
 import { amountsLabel } from "@/features/recurring-expenses/utils/amount-totals"
+import { dueLabel } from "@/features/recurring-expenses/utils/due-label"
+import { highlightedIn } from "@/features/recurring-expenses/utils/highlight"
 import { statusGroups } from "@/features/recurring-expenses/utils/status-groups"
 import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
-import { formatDueDate } from "@/lib/format-due-date"
+import { formatAmount } from "@/lib/money"
+
+function nextPayment(expense: RecurringExpense): NextPayment {
+  const { text, overdue } = dueLabel(expense)
+  const amount =
+    expense.amount_cents === null ? EXPENSES.variableAmount : formatAmount(expense.amount_cents, expense.currency)
+  return { name: expense.name, detail: `${text} · ${amount}`, overdue }
+}
 
 // El tablero que usan Gastos y el paso 2 de Primeros pasos; `base` es la ruta de cada una
 function ExpensesContent({ base, canPay = false }: { base: string; canPay?: boolean }) {
@@ -23,6 +33,7 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
   const methods = useQuery(paymentMethodsQuery)
   const { payAsUsual } = useRecurringPayment()
   const { remove } = useRecurringExpenseActions()
+  const highlightedId = highlightedIn(useLocation().state)
   // Primeros pasos es una carga inicial: ahí no hay totales
   const summary = useQuery({ ...recurringSummaryQuery, enabled: canPay })
 
@@ -60,7 +71,7 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
         remaining={remaining}
         missing={totals.missing_amount_count}
         nothingPaid={totals.paid_ars_cents + totals.paid_usd_cents === 0}
-        next={next && `${next.name}, ${formatDueDate(next.next_due_on)}`}
+        next={next && nextPayment(next)}
       />
     )
   }
@@ -81,6 +92,7 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
       // En Gastos la pestaña ya dice que es recurrente
       addLabel={canPay ? EXPENSE_FORM.newTitle : EXPENSES.add}
       summary={canPay && progress}
+      highlightedId={highlightedId}
       onDelete={async (expense) => {
         await remove.mutateAsync(expense.id)
         toast.success(DELETE_EXPENSE.deleted)

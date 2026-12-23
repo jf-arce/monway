@@ -14,6 +14,7 @@ const expense = (name: string, changes: Partial<RecurringExpense>): RecurringExp
   frequency: "monthly",
   starts_on: "2026-01-01",
   next_due_on: "2026-12-20",
+  pending_count: 1,
   is_auto_debit: false,
   payment_method_id: null,
   paid_on: null,
@@ -24,7 +25,7 @@ const expense = (name: string, changes: Partial<RecurringExpense>): RecurringExp
 const idsByGroup = (expenses: RecurringExpense[]) =>
   Object.fromEntries(statusGroups(expenses, TODAY).map((group) => [group.id, group.expenses.map((item) => item.name)]))
 
-test("separa lo que hay que pagar ahora, lo que viene después, lo pagado y lo del mes que viene", () => {
+test("separa lo que hay que pagar ahora, lo que viene después, lo pagado, lo del mes que viene y lo de más adelante", () => {
   expect(
     idsByGroup([
       expense("vencido", { next_due_on: "2026-12-10" }),
@@ -32,12 +33,14 @@ test("separa lo que hay que pagar ahora, lo que viene después, lo pagado y lo d
       expense("a fin de mes", { next_due_on: "2026-12-30" }),
       expense("pagado", { next_due_on: "2027-01-05", paid_on: "2026-12-05" }),
       expense("del mes que viene", { next_due_on: "2027-01-05" }),
+      expense("de más adelante", { next_due_on: "2027-02-01" }),
     ]),
   ).toEqual({
     now: ["vencido", "en tres días"],
     later: ["a fin de mes"],
     paid: ["pagado"],
     next: ["del mes que viene"],
+    beyond: ["de más adelante"],
   })
 })
 

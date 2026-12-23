@@ -22,6 +22,7 @@ type Expense = {
   frequency: string
   starts_on: string
   next_due_on: string
+  pending_count: number
   is_auto_debit: boolean
   payment_method_id: string | null
 }
@@ -42,6 +43,7 @@ const rent: Expense = {
   frequency: "monthly",
   starts_on: "2026-10-31",
   next_due_on: "2026-12-31",
+  pending_count: 1,
   is_auto_debit: false,
   payment_method_id: null,
 }

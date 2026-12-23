@@ -28,6 +28,7 @@ type RecurringRowProps = {
   menu: ReactNode
   // Con esto el recuadro de la izquierda abre la personalización
   imagePath?: string
+  highlighted?: boolean
 }
 
 // Con débito automático no hay nada que pagar: la fecha dice cuándo se cobra
@@ -37,7 +38,7 @@ function whenLabel({ next_due_on, is_auto_debit }: RecurringExpense, days: numbe
   return days < 0 ? EXPENSES.wasDue(date) : EXPENSES.nextDue(date)
 }
 
-function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, payment, settled, menu, imagePath }: RecurringRowProps) {
+function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, payment, settled, menu, imagePath, highlighted }: RecurringRowProps) {
   const status = dueStatus(expense)
   const picture = <ExpenseImage url={expense.image_url} fallback={<CategoryIcon name={categoryIcon} />} />
   const value = expense.amount_cents === null ? null : formatAmount(expense.amount_cents, expense.currency)
@@ -47,6 +48,7 @@ function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, pa
       icon={picture}
       media={imagePath && <ImageButton to={imagePath} name={expense.name}>{picture}</ImageButton>}
       dimmed={settled}
+      highlighted={highlighted}
       title={expense.name}
       badges={!settled && status.kind !== "later" && <DueBadge status={status} />}
       lead={
@@ -66,7 +68,7 @@ function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, pa
       amountDetail={!settled && value !== null && expense.amount_kind === "variable" && EXPENSES.lastAmount}
       action={
         settled ? (
-          <Badge variant="primary-light" size="xl" radius="full" className="tabular-nums">
+          <Badge variant="secondary" size="xl" radius="full" className="text-muted-foreground tabular-nums">
             <CircleCheck aria-hidden />
             {PROGRESS.paid}
             {expense.paid_on && ` · ${formatDueDate(expense.paid_on)}`}
