@@ -164,7 +164,7 @@ El corte entre celular y escritorio es **1024 px** (`lg`), el mismo del acceso y
 - **Botones del sidebar:** son `SidebarMenuButton`, no `Button`, pero usan el mismo cursor y radio. Contraído, todos miden lo mismo que `SidebarTrigger` y quedan centrados en una columna.
 - **Ítem activo:** `aria-current="page"`, peso semibold y un indicador (fondo en el sidebar, línea arriba del ícono en la barra inferior). Nunca solo el color. En el celular, lo que no tiene lugar propio (Medios de pago) marca **Más**, que es desde donde se llega. En el sidebar son ítems propios (`hooks/use-nav-items.ts`).
 - **Avatar:** la foto de Google y, si no hay, las iniciales de nombre y apellido (`features/users/components/user-avatar.tsx`).
-- **Avisos:** con Sonner (`toast`), abajo a la derecha, en tema oscuro y sin `next-themes`. Llevan color según el tipo (`richColors`), siempre con su ícono, y usan la tipografía de la app. En celular y tablet quedan por encima de la barra inferior.
+- **Avisos:** con Sonner (`toast`), abajo a la derecha, en tema oscuro y sin `next-themes`. Llevan color según el tipo (`richColors`), siempre con su ícono, y usan la tipografía de la app. El botón del aviso (**Deshacer**) va transparente, con borde y texto del color del aviso. En celular y tablet quedan por encima de la barra inferior.
 
 ## Overlay
 

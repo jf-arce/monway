@@ -38,8 +38,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
         style: { fontSize: "0.875rem" },
         classNames: {
           toast: "cn-toast",
-          // El botón que trae Sonner mide 24 px
-          actionButton: "h-(--input-button-height)! shrink-0 px-3!",
+          // El botón que trae Sonner mide 24 px y es un bloque claro: va con borde, del color del aviso
+          actionButton:
+            "h-(--input-button-height)! shrink-0 rounded-lg! border! border-current/40! bg-transparent! px-3! text-inherit! hover:bg-current/10!",
         },
       }}
       {...props}
