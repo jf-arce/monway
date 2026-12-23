@@ -19,7 +19,7 @@ function DueNotices({ notices }: { notices: readonly DueNotice[] }) {
             <CircleAlert aria-hidden className="size-4 shrink-0 text-warning" />
             {notice.text}
           </span>
-          <Link to={notice.to} aria-label={notice.actionAria} className={buttonVariants({ variant: "outline" })}>
+          <Link to={notice.to} aria-label={notice.actionAria} className={buttonVariants({ variant: "accent" })}>
             {notice.actionLabel}
           </Link>
         </li>

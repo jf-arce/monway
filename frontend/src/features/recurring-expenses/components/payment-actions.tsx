@@ -31,7 +31,7 @@ function PaymentActions({ expense, payment }: { expense: RecurringExpense; payme
     return (
       <>
         <Button
-          variant="outline"
+          variant="accent"
           disabled={isSaving}
           aria-busy={isSaving}
           aria-label={EXPENSES.actionAria(EXPENSES.debited, expense.name)}
@@ -55,7 +55,7 @@ function PaymentActions({ expense, payment }: { expense: RecurringExpense; payme
     <Link
       to={payment.to}
       aria-label={EXPENSES.actionAria(label, expense.name)}
-      className={buttonVariants({ variant: "outline" })}
+      className={buttonVariants({ variant: "accent" })}
     >
       {!isDebited && <Check aria-hidden />}
       {label}
