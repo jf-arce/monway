@@ -4,7 +4,6 @@ import { IconTile } from "@/components/reui/icon-tile"
 import { EXPENSE_KIND_PICKER } from "@/config/expense-kinds"
 import { withNew, withoutNew } from "@/config/paths"
 import { useRouteOverlay } from "@/hooks/use-route-overlay"
-import { cn } from "@/lib/utils"
 
 // Cada opción reemplaza este diálogo por el alta, sobre la misma pantalla
 function ExpenseKindOverlay() {
@@ -14,15 +13,12 @@ function ExpenseKindOverlay() {
   return (
     <Overlay {...overlay.props} title={EXPENSE_KIND_PICKER.title}>
       <ul className="flex flex-col gap-3">
-        {EXPENSE_KIND_PICKER.options.map(({ kind, label, description, examples, icon: Icon, isMain }) => (
+        {EXPENSE_KIND_PICKER.options.map(({ kind, label, description, examples, icon: Icon }) => (
           <li key={kind}>
             <Link
               to={{ pathname, search: withNew(search, kind) }}
               replace
-              className={cn(
-                "flex min-h-11 items-start gap-3 rounded-xl border p-4 outline-none transition-colors hover:border-primary/40 hover:bg-primary/10 focus-visible:border-ring",
-                isMain && "border-primary/40 bg-primary/5",
-              )}
+              className="flex min-h-11 items-start gap-3 rounded-xl border p-4 outline-none transition-colors hover:border-primary/40 hover:bg-primary/10 focus-visible:border-ring"
             >
               <IconTile>
                 <Icon aria-hidden />
