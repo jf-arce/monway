@@ -61,6 +61,7 @@ function setup({ path = LIST, expense = light }: { path?: string; expense?: Recu
     "GET /api/personal/recurring-expenses": () => Response.json([current]),
     "GET /api/personal/recurring-expenses/summary": () =>
       Response.json({ pending_ars_cents: 1000, pending_usd_cents: 0, paid_ars_cents: 0, paid_usd_cents: 0, missing_amount_count: 0 }),
+    "GET /api/personal/recurring-expenses/luz/amounts": () => Response.json([]),
     "GET /api/categories": () => Response.json([{ id: "servicios", slug: "servicios", name: "Servicios", icon: "zap" }]),
     "GET /api/personal/payment-methods": () => Response.json([]),
     "POST /api/personal/recurring-expenses/luz/image": () => {
@@ -83,39 +84,47 @@ function setup({ path = LIST, expense = light }: { path?: string; expense?: Recu
   return { router, calls, user: userEvent.setup({ applyAccept: false }) }
 }
 
-const rowImage = () => screen.getByRole("link", { name: "Personalizar imagen de Luz" }).querySelector("img")
+const photo = () => new File(["foto"], "foto.png", { type: "image/png" })
+const editDialog = () => screen.findByRole("dialog", { name: "Editar gasto" })
 
-test("el recuadro abre el diálogo y la imagen subida queda en la fila", async () => {
-  const { user, calls, router } = setup()
+async function openImageDialog(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(within(await editDialog()).getByRole("button", { name: "Personalizar imagen de Luz" }))
+  return screen.findByRole("dialog", { name: "Personalizar imagen" })
+}
 
-  await user.click(await screen.findByRole("link", { name: "Personalizar imagen de Luz" }))
-  const dialog = await screen.findByRole("dialog", { name: "Personalizar imagen" })
+test("el ícono de la edición abre el diálogo y la imagen se guarda sin cerrar la edición", async () => {
+  const { user, calls, router } = setup({ path: `${LIST}/luz` })
+  const dialog = await openImageDialog(user)
   expect(within(dialog).getByRole("button", { name: "Guardar" })).toBeDisabled()
   expect(within(dialog).queryByRole("button", { name: "Quitar imagen" })).not.toBeInTheDocument()
 
-  await user.upload(within(dialog).getByLabelText("Subir imagen"), new File(["foto"], "foto.png", { type: "image/png" }))
+  await user.upload(within(dialog).getByLabelText("Subir imagen"), photo())
   expect(await within(dialog).findByRole("img", { name: "Vista previa" })).toHaveAttribute("src", "blob:vista-previa")
   await user.click(within(dialog).getByRole("button", { name: "Guardar" }))
 
   expect(await screen.findByText("Imagen guardada")).toBeInTheDocument()
   expect(calls).toEqual(["POST"])
-  await waitFor(() => expect(router.state.location.pathname).toBe(LIST))
-  await waitFor(() => expect(rowImage()).toHaveAttribute("src", IMAGE_URL))
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Personalizar imagen" })).not.toBeInTheDocument())
+  expect(router.state.location.pathname).toBe(`${LIST}/luz`)
+  const button = within(await editDialog()).getByRole("button", { name: "Personalizar imagen de Luz" })
+  await waitFor(() => expect(button.querySelector("img")).toHaveAttribute("src", IMAGE_URL))
 })
 
 test("quitar la imagen vuelve al ícono de la categoría", async () => {
-  const { user, calls } = setup({ path: `${LIST}/luz/image`, expense: { ...light, image_url: IMAGE_URL } })
+  const { user, calls } = setup({ path: `${LIST}/luz`, expense: { ...light, image_url: IMAGE_URL } })
+  const dialog = await openImageDialog(user)
 
-  await user.click(await screen.findByRole("button", { name: "Quitar imagen" }))
+  await user.click(within(dialog).getByRole("button", { name: "Quitar imagen" }))
 
   expect(await screen.findByText("Imagen quitada")).toBeInTheDocument()
   expect(calls).toEqual(["DELETE"])
-  await waitFor(() => expect(rowImage()).toBeNull())
+  const button = within(await editDialog()).getByRole("button", { name: "Personalizar imagen de Luz" })
+  await waitFor(() => expect(button.querySelector("img")).toBeNull())
 })
 
 test("no acepta otro tipo de archivo", async () => {
-  const { user } = setup({ path: `${LIST}/luz/image` })
-  const dialog = await screen.findByRole("dialog", { name: "Personalizar imagen" })
+  const { user } = setup({ path: `${LIST}/luz` })
+  const dialog = await openImageDialog(user)
 
   await user.upload(within(dialog).getByLabelText("Subir imagen"), new File(["<svg/>"], "logo.svg", { type: "image/svg+xml" }))
 

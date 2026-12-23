@@ -2,7 +2,6 @@ import { CircleCheck } from "lucide-react"
 import type { ReactNode } from "react"
 import { CategoryIcon } from "@/components/category-icon"
 import { ExpenseImage } from "@/components/expense-image"
-import { ImageButton } from "@/features/recurring-expenses/components/image-button"
 import { Badge } from "@/components/reui/badge"
 import { ListRow } from "@/components/list-row"
 import type { RecurringExpense } from "@/features/recurring-expenses/api/recurring-expenses"
@@ -26,8 +25,6 @@ type RecurringRowProps = {
   // Ya pagado este mes: se ve atenuado, con la fecha del pago, y no pide nada
   settled: boolean
   menu: ReactNode
-  // Con esto el recuadro de la izquierda abre la personalización
-  imagePath?: string
   highlighted?: boolean
 }
 
@@ -38,15 +35,13 @@ function whenLabel({ next_due_on, is_auto_debit }: RecurringExpense, days: numbe
   return days < 0 ? EXPENSES.wasDue(date) : EXPENSES.nextDue(date)
 }
 
-function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, payment, settled, menu, imagePath, highlighted }: RecurringRowProps) {
+function RecurringRow({ expense, categoryIcon, paymentMethodName, methodIcon, payment, settled, menu, highlighted }: RecurringRowProps) {
   const status = dueStatus(expense)
-  const picture = <ExpenseImage url={expense.image_url} fallback={<CategoryIcon name={categoryIcon} />} />
   const value = expense.amount_cents === null ? null : formatAmount(expense.amount_cents, expense.currency)
 
   return (
     <ListRow
-      icon={picture}
-      media={imagePath && <ImageButton to={imagePath} name={expense.name}>{picture}</ImageButton>}
+      icon={<ExpenseImage url={expense.image_url} fallback={<CategoryIcon name={categoryIcon} />} />}
       dimmed={settled}
       highlighted={highlighted}
       title={expense.name}

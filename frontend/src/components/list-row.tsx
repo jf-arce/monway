@@ -6,8 +6,6 @@ import { useIsCompact } from "@/hooks/use-mobile"
 
 type ListRowProps = {
   icon: ReactNode
-  // Reemplaza al recuadro del ícono cuando se puede tocar
-  media?: ReactNode
   title: ReactNode
   badges?: ReactNode
   // Primera línea de detalle, para lo que lleva más que texto, como el medio de pago con su ícono
@@ -32,7 +30,6 @@ const bringIntoView = (node: HTMLElement | null) => node?.scrollIntoView({ block
 
 function ListRow({
   icon,
-  media,
   title,
   badges,
   lead,
@@ -87,7 +84,9 @@ function ListRow({
   return (
     <Root ref={highlighted ? bringIntoView : undefined} className={cn(highlighted && "row-highlight")}>
       <Item className={cn("flex-nowrap rounded-none border-0 px-4 py-3", isCompact ? "items-start" : "items-center")}>
-        <ItemMedia>{media ?? <IconTile className={cn(dimmed && "text-muted-foreground")}>{icon}</IconTile>}</ItemMedia>
+        <ItemMedia>
+          <IconTile className={cn(dimmed && "text-muted-foreground")}>{icon}</IconTile>
+        </ItemMedia>
         {isCompact ? (
           // El monto va en la línea del nombre, así el detalle usa todo el ancho
           <ItemContent className="min-w-0 gap-0.5">

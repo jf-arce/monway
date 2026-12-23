@@ -45,6 +45,7 @@ type RecurringExpenseFormProps = {
   // Solo en el alta: si el próximo pago es hoy, permite darlo por hecho
   canMarkPaid?: boolean
   // Solo en la edición
+  imageButton?: ReactNode
   history?: ReactNode
 }
 
@@ -63,6 +64,7 @@ function RecurringExpenseForm({
   initialValues,
   submitLabel = EXPENSE_FORM.submitNew,
   canMarkPaid = false,
+  imageButton,
   history,
 }: RecurringExpenseFormProps) {
   const {
@@ -98,15 +100,18 @@ function RecurringExpenseForm({
       <form noValidate className="flex flex-col gap-5" onSubmit={handleSubmit(submit)}>
         <Field>
           <FieldLabel htmlFor="expense-name">{EXPENSE_FORM.name}</FieldLabel>
-          <Input
-            id="expense-name"
-            autoComplete="off"
-            maxLength={EXPENSE_NAME_MAX_LENGTH}
-            placeholder={EXPENSE_FORM.namePlaceholder}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={errors.name ? "expense-name-error" : undefined}
-            {...register("name")}
-          />
+          <div className="flex items-center gap-3">
+            {imageButton}
+            <Input
+              id="expense-name"
+              autoComplete="off"
+              maxLength={EXPENSE_NAME_MAX_LENGTH}
+              placeholder={EXPENSE_FORM.namePlaceholder}
+              aria-invalid={errors.name ? true : undefined}
+              aria-describedby={errors.name ? "expense-name-error" : undefined}
+              {...register("name")}
+            />
+          </div>
           <FieldError id="expense-name-error" errors={[errors.name]} />
         </Field>
 

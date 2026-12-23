@@ -1,16 +1,23 @@
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useState } from "react"
 import { Navigate, useParams } from "react-router"
 import { toast } from "sonner"
 import { AddPaymentMethodDialog } from "@/app/pages/add-payment-method-dialog"
 import { toMethodOptions } from "@/app/pages/method-options"
 import { ExpenseLoadError } from "@/app/pages/expense-load-error"
+import { CategoryIcon } from "@/components/category-icon"
+import { ExpenseImage } from "@/components/expense-image"
 import { Overlay } from "@/components/overlay"
+import { RECURRING_EXPENSES_PATH } from "@/config/paths"
 import { categoriesQuery } from "@/features/categories/api/categories"
+import { EXPENSES_KEY } from "@/features/expenses/api/expenses"
 import { paymentMethodsQuery } from "@/features/payment-methods/api/payment-methods"
 import { recurringExpensesQuery } from "@/features/recurring-expenses/api/recurring-expenses"
 import { AmountHistory } from "@/features/recurring-expenses/components/amount-history"
 import { RecurringExpenseForm } from "@/features/recurring-expenses/components/recurring-expense-form"
-import { EXPENSE_FORM } from "@/features/recurring-expenses/constants"
+import { ImageButton } from "@/features/recurring-expenses/components/image-button"
+import { ImageForm } from "@/features/recurring-expenses/components/image-form"
+import { EXPENSE_FORM, EXPENSE_IMAGE } from "@/features/recurring-expenses/constants"
 import { useRecurringExpenseActions } from "@/features/recurring-expenses/hooks/use-recurring-expense-actions"
 import { toBody } from "@/features/recurring-expenses/utils/to-body"
 import { amountToText } from "@/lib/money"
@@ -23,7 +30,9 @@ function EditRecurringExpenseOverlay({ base }: { base: string }) {
   const expenses = useQuery(recurringExpensesQuery)
   const categories = useQuery(categoriesQuery)
   const methods = useQuery(paymentMethodsQuery)
-  const { update } = useRecurringExpenseActions()
+  const { update, uploadImage, removeImage } = useRecurringExpenseActions()
+  const queryClient = useQueryClient()
+  const [editingImage, setEditingImage] = useState(false)
 
   if (expenses.isError || categories.isError || methods.isError) {
     return (
@@ -37,6 +46,19 @@ function EditRecurringExpenseOverlay({ base }: { base: string }) {
   if (expenses.isPending || !categories.data || !methods.data) return null
   const expense = expenses.data?.find((candidate) => candidate.id === expenseId)
   if (!expense) return <Navigate to={base} replace />
+
+  const icon = categories.data.find((category) => category.id === expense.category_id)?.icon
+
+  // La imagen es personal y en Primeros pasos no se edita
+  const canEditImage = base === RECURRING_EXPENSES_PATH
+  const picture = <ExpenseImage url={expense.image_url} fallback={<CategoryIcon name={icon} />} />
+
+  // Sus pagos también muestran la imagen
+  const imageDone = async (message: string) => {
+    await queryClient.invalidateQueries({ queryKey: [EXPENSES_KEY] })
+    toast.success(message)
+    setEditingImage(false)
+  }
 
   return (
     <Overlay {...overlay.props} title={EXPENSE_FORM.editTitle}>
@@ -67,8 +89,29 @@ function EditRecurringExpenseOverlay({ base }: { base: string }) {
           overlay.close()
         }}
         onCancel={overlay.close}
+        imageButton={
+          canEditImage && (
+            <ImageButton name={expense.name} onClick={() => setEditingImage(true)}>
+              {picture}
+            </ImageButton>
+          )
+        }
         history={<AmountHistory expenseId={expense.id} />}
       />
+      <Overlay open={editingImage} onOpenChange={setEditingImage} title={EXPENSE_IMAGE.title} description={expense.name}>
+        <ImageForm
+          current={picture}
+          hasImage={expense.image_url !== null}
+          onSave={async (image) => {
+            await uploadImage.mutateAsync({ id: expense.id, image })
+            await imageDone(EXPENSE_IMAGE.saved)
+          }}
+          onRemove={async () => {
+            await removeImage.mutateAsync(expense.id)
+            await imageDone(EXPENSE_IMAGE.removed)
+          }}
+        />
+      </Overlay>
     </Overlay>
   )
 }

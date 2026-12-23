@@ -87,7 +87,6 @@ function ExpensesContent({ base, canPay = false }: { base: string; canPay?: bool
       newPath={`${base}/new`}
       suggestionPath={(name) => `${base}/new?${new URLSearchParams({ suggestion: name })}`}
       editPath={(expense) => `${base}/${expense.id}`}
-      imagePath={canPay ? (expense) => `${base}/${expense.id}/image` : undefined}
       keepAddCard={!canPay}
       // En Gastos la pestaña ya dice que es recurrente
       addLabel={canPay ? EXPENSE_FORM.newTitle : EXPENSES.add}

@@ -32,7 +32,6 @@ type ExpenseBoardProps = {
   suggestionPath: (suggestion: string) => string
   editPath: (expense: RecurringExpense) => string
   // Sin esto la imagen no se edita, como en Primeros pasos
-  imagePath?: (expense: RecurringExpense) => string
   onDelete: (expense: RecurringExpense) => Promise<void>
   // Primeros pasos la mantiene aunque ya haya gastos: no tiene otro botón para sumar
   keepAddCard: boolean
@@ -55,7 +54,6 @@ function ExpenseBoard({
   newPath,
   suggestionPath,
   editPath,
-  imagePath,
   onDelete,
   keepAddCard,
   addLabel,
@@ -158,7 +156,6 @@ function ExpenseBoard({
               categoryIcon={categoryIcons.get(expense.category_id)}
               paymentMethodName={method?.name}
               methodIcon={method?.icon}
-              imagePath={imagePath?.(expense)}
               // Lo de los meses que vienen todavía no se paga
               payment={group.id === "next" || group.id === "beyond" ? undefined : paymentOf?.(expense)}
               menu={
