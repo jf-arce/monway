@@ -115,33 +115,59 @@ function RecurringExpenseForm({
           <FieldError id="expense-name-error" errors={[errors.name]} />
         </Field>
 
-        <Field>
-          <FieldLabel htmlFor="expense-category">{EXPENSE_FORM.category}</FieldLabel>
-          <Select
-            items={categoryItems}
-            value={categoryId === "" ? null : categoryId}
-            onValueChange={(next) => {
-              if (next) setValue("category_id", next, { shouldValidate: true })
-            }}
-          >
-            <SelectTrigger
-              id="expense-category"
-              aria-invalid={errors.category_id ? true : undefined}
-              aria-describedby={errors.category_id ? "expense-category-error" : undefined}
-            >
-              <SelectValue placeholder={EXPENSE_FORM.categoryPlaceholder} />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((category) => (
-                <SelectItem key={category.id} value={category.id}>
-                  <CategoryIcon name={category.icon} className="size-4 text-muted-foreground" />
-                  {category.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <FieldError id="expense-category-error" errors={[errors.category_id]} />
-        </Field>
+        <div className="@container">
+          <div className="grid items-start gap-5 @md:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="expense-category">{EXPENSE_FORM.category}</FieldLabel>
+              <Select
+                items={categoryItems}
+                value={categoryId === "" ? null : categoryId}
+                onValueChange={(next) => {
+                  if (next) setValue("category_id", next, { shouldValidate: true })
+                }}
+              >
+                <SelectTrigger
+                  id="expense-category"
+                  aria-invalid={errors.category_id ? true : undefined}
+                  aria-describedby={errors.category_id ? "expense-category-error" : undefined}
+                >
+                  <SelectValue placeholder={EXPENSE_FORM.categoryPlaceholder} />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      <CategoryIcon name={category.icon} className="size-4 text-muted-foreground" />
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldError id="expense-category-error" errors={[errors.category_id]} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="expense-frequency">{EXPENSE_FORM.frequency}</FieldLabel>
+              <Select
+                items={FREQUENCY_ITEMS}
+                value={frequency}
+                onValueChange={(next) => {
+                  const chosen = FREQUENCIES.find((option) => option === next)
+                  if (chosen) setValue("frequency", chosen)
+                }}
+              >
+                <SelectTrigger id="expense-frequency">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {FREQUENCY_ITEMS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+          </div>
+        </div>
 
         <div className="grid grid-cols-[1fr_auto] items-start gap-3">
           <Field>
@@ -175,72 +201,53 @@ function RecurringExpenseForm({
           <FieldLabel htmlFor="expense-variable-amount">{EXPENSE_FORM.variableAmount}</FieldLabel>
         </Field>
 
-        <Field>
-          <FieldLabel htmlFor="expense-frequency">{EXPENSE_FORM.frequency}</FieldLabel>
-          <Select
-            items={FREQUENCY_ITEMS}
-            value={frequency}
-            onValueChange={(next) => {
-              const chosen = FREQUENCIES.find((option) => option === next)
-              if (chosen) setValue("frequency", chosen)
-            }}
-          >
-            <SelectTrigger id="expense-frequency">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {FREQUENCY_ITEMS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel htmlFor="expense-starts-on">{EXPENSE_FORM.startsOn}</FieldLabel>
-          <DatePicker
-            id="expense-starts-on"
-            value={startsOn}
-            placeholder={EXPENSE_FORM.startsOnPlaceholder}
-            onChange={(next) => {
-              setValue("starts_on", next, { shouldValidate: true })
-              if (!isToday(next)) setValue("already_paid", false)
-            }}
-            invalid={!!errors.starts_on}
-            describedBy={errors.starts_on ? "expense-starts-on-error" : undefined}
-          />
-          <FieldError id="expense-starts-on-error" errors={[errors.starts_on]} />
-        </Field>
-
-        {canMarkPaid && isToday(startsOn) && (
-          <Field orientation="horizontal">
-            <Switch
-              id="expense-already-paid"
-              checked={alreadyPaid}
-              onCheckedChange={(next) => setValue("already_paid", next, { shouldValidate: !!errors.amount })}
-            />
-            <FieldLabel htmlFor="expense-already-paid">{EXPENSE_FORM.alreadyPaid}</FieldLabel>
-          </Field>
-        )}
-
-        <Field>
-          <FieldLabel htmlFor="expense-method">{EXPENSE_FORM.paymentMethod}</FieldLabel>
-          <PaymentMethodSelect
-            id="expense-method"
-            methods={methods}
-            value={methodId}
-            noneLabel={EXPENSE_FORM.noPaymentMethod}
-            addLabel={EXPENSE_FORM.addPaymentMethod}
-            onAdd={() => setAdding(true)}
-            onChange={(next) => {
-              setValue("payment_method_id", next)
-              // El débito automático no existe con efectivo ni sin medio
-              if (methods.find((option) => option.id === next)?.kind === CASH || next === "") setValue("is_auto_debit", false)
-            }}
-          />
-        </Field>
+        <div className="@container">
+          <div className="grid items-start gap-5 @md:grid-cols-2">
+            <div className="flex flex-col gap-5">
+              <Field>
+                <FieldLabel htmlFor="expense-starts-on">{EXPENSE_FORM.startsOn}</FieldLabel>
+                <DatePicker
+                  id="expense-starts-on"
+                  value={startsOn}
+                  placeholder={EXPENSE_FORM.startsOnPlaceholder}
+                  onChange={(next) => {
+                    setValue("starts_on", next, { shouldValidate: true })
+                    if (!isToday(next)) setValue("already_paid", false)
+                  }}
+                  invalid={!!errors.starts_on}
+                  describedBy={errors.starts_on ? "expense-starts-on-error" : undefined}
+                />
+                <FieldError id="expense-starts-on-error" errors={[errors.starts_on]} />
+              </Field>
+              {canMarkPaid && isToday(startsOn) && (
+                <Field orientation="horizontal">
+                  <Switch
+                    id="expense-already-paid"
+                    checked={alreadyPaid}
+                    onCheckedChange={(next) => setValue("already_paid", next, { shouldValidate: !!errors.amount })}
+                  />
+                  <FieldLabel htmlFor="expense-already-paid">{EXPENSE_FORM.alreadyPaid}</FieldLabel>
+                </Field>
+              )}
+            </div>
+            <Field>
+              <FieldLabel htmlFor="expense-method">{EXPENSE_FORM.paymentMethod}</FieldLabel>
+              <PaymentMethodSelect
+                id="expense-method"
+                methods={methods}
+                value={methodId}
+                noneLabel={EXPENSE_FORM.noPaymentMethod}
+                addLabel={EXPENSE_FORM.addPaymentMethod}
+                onAdd={() => setAdding(true)}
+                onChange={(next) => {
+                  setValue("payment_method_id", next)
+                  // El débito automático no existe con efectivo ni sin medio
+                  if (methods.find((option) => option.id === next)?.kind === CASH || next === "") setValue("is_auto_debit", false)
+                }}
+              />
+            </Field>
+          </div>
+        </div>
 
         {canAutoDebit && (
           <Field orientation="horizontal">
